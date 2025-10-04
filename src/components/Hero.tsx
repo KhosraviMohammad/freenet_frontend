@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Play, Zap } from "lucide-react";
+import Link from "next/link";
 
 export default function Hero() {
   return (
@@ -20,10 +21,12 @@ export default function Hero() {
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <Button size="lg" className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-lg px-8 py-6 shadow-lg hover:shadow-xl transition-all">
-              <Play className="w-5 h-5 ml-2" />
-              ورود به حساب کاربری
-            </Button>
+            <Link href="/login">
+              <Button size="lg" className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-lg px-8 py-6 shadow-lg hover:shadow-xl transition-all">
+                <Play className="w-5 h-5 ml-2" />
+                ورود به حساب کاربری
+              </Button>
+            </Link>
             <Button size="lg" variant="outline" className="text-lg px-8 py-6 border-2">
               درباره ما
             </Button>
