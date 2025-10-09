@@ -28,6 +28,8 @@ deploy:
   image: docker:latest
   services:
     - docker:dind
+  before_script:
+    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
   script:
     - docker compose -f docker-compose.yml pull
     - docker compose -f docker-compose.yml up -d --build
