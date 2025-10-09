@@ -31,6 +31,8 @@ deploy:
   script:
     - docker compose -f docker-compose.yml pull
     - docker compose -f docker-compose.yml up -d --build
+  tags:
+    - docker
   rules:
     - if: '$CI_COMMIT_BRANCH == "develop"'       
     - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"'  
