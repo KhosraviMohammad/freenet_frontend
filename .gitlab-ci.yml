@@ -19,23 +19,15 @@
 stages:
   - deploy
 
-variables:
-  DOCKER_HOST: tcp://docker:2375
-  DOCKER_DRIVER: overlay2
-
 deploy:
   stage: deploy
-  image: docker:latest
-  services:
-    - docker:dind
-  before_script:
-    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+  tags:
+    - shell
   script:
     - docker compose -f docker-compose.yml pull
     - docker compose -f docker-compose.yml up -d --build
-  tags:
-    - docker
   rules:
-    - if: '$CI_COMMIT_BRANCH == "develop"'       
-    - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"'  
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+    - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"'
+
 
