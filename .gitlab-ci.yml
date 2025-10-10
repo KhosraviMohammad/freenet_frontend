@@ -27,13 +27,11 @@ deploy:
   tags:
     - shell
   rules:
-    - if: '$CI_COMMIT_BRANCH == "develop"' 
-    - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"'
+    - if: '$CI_COMMIT_BRANCH == "develop" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"'
   script:
     - echo "Starting deploy on develop branch..."
     - cd $CI_PROJECT_DIR
-    - if [ "$USE_SUDO" = "true" ]; then sudo docker compose -f docker-compose.yml pull; else docker compose -f docker-compose.yml pull; fi
-    - if [ "$USE_SUDO" = "true" ]; then sudo docker compose -f docker-compose.yml up -d --build; else docker compose -f docker-compose.yml up -d --build; fi
+    - docker compose -f docker-compose.yml pull
+    - docker compose -f docker-compose.yml up -d --build
     - echo "Deploy finished!"
-
 
