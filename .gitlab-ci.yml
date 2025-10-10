@@ -25,7 +25,7 @@ variables:
 deploy:
   stage: deploy
   rules:
-    - if: '$CI_COMMIT_BRANCH == "develop"'
+    - if: '$CI_COMMIT_BRANCH == "develop"' 
     - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"'
   script:
     - echo "Starting deploy on develop branch..."
