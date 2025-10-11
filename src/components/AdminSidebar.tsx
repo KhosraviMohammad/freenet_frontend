@@ -14,7 +14,7 @@ export default function AdminSidebar() {
   };
 
   return (
-    <aside className="w-64 bg-white shadow-lg">
+    <aside className="w-64 bg-white shadow-lg relative">
       <div className="p-6 border-b">
         <h2 className="text-2xl font-bold text-gray-800 text-center">پنل مدیریت</h2>
       </div>
