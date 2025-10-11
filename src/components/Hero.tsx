@@ -9,15 +9,15 @@ export default function Hero() {
         <div className="text-center">
           <div className="inline-flex items-center gap-2 bg-purple-100 text-purple-700 px-4 py-2 rounded-full mb-6">
             <Zap className="w-4 h-4" />
-            <span className="text-sm font-medium">جدیدترین روش کسب هدیه</span>
+            <span className="text-sm font-medium">راهکار نوآورانه لوتوس‌تل</span>
           </div>
           
           <h1 className="text-5xl md:text-7xl font-extrabold mb-6 bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 bg-clip-text text-transparent leading-tight">
-            تبلیغ ببین، هدیه بگیر!
+            فری‌نت ... هر تعامل، یک اینترنت هدیه!
           </h1>
           
           <p className="text-xl md:text-2xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
-            با تماشای تبلیغات کوتاه و جذاب، امتیاز جمع کنید و آن‌ها را به هدایای ارزشمند تبدیل کنید
+            راهکار نوآورانه تبلیغاتی از لوتوس‌تل - دریافت اینترنت رایگان در ازای تعامل با تبلیغات هدفمند
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
@@ -27,9 +27,11 @@ export default function Hero() {
                 ورود به حساب کاربری
               </Button>
             </Link>
-            <Button size="lg" variant="outline" className="text-lg px-8 py-6 border-2">
-              درباره ما
-            </Button>
+            <Link href="/about">
+              <Button size="lg" variant="outline" className="text-lg px-8 py-6 border-2">
+                درباره فری‌نت
+              </Button>
+            </Link>
           </div>
         </div>
       </div>
