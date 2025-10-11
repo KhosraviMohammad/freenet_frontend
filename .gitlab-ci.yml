@@ -26,7 +26,7 @@ deploy:
   rules:
     - if: '$CI_COMMIT_BRANCH == "develop" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"'
   script:
-    - whoami
+    - whoami 
     - id
     - echo $PATH 
     - cd $CI_PROJECT_DIR 
