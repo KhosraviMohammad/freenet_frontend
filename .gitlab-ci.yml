@@ -19,14 +19,6 @@
 stages:
   - deploy
 
-variables:
-  USE_SUDO: "true"
-
-before_script:
-  - echo "Preparing environment..."
-  - docker --version
-  - docker compose version
-
 deploy:
   stage: deploy
   tags:
@@ -34,11 +26,12 @@ deploy:
   rules:
     - if: '$CI_COMMIT_BRANCH == "develop" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"'
   script:
-    - echo "Starting deploy on develop branch..."
+    - whoami
+    - id
+    - echo $PATH
     - cd $CI_PROJECT_DIR
-    - if [ "$USE_SUDO" = "true" ]; then SUDO='sudo'; else SUDO=''; fi
-    - $SUDO docker compose -f docker-compose.yml pull
-    - $SUDO docker compose -f docker-compose.yml up -d --build
-    - echo "Deploy finished!"
+    - docker compose -f docker-compose.yml pull
+    - docker compose -f docker-compose.yml up -d --build
+
 
 
