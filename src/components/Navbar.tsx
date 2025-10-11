@@ -14,7 +14,15 @@ export default function Navbar() {
             </span>
           </Link>
           <div className="flex gap-4">
-            <Button variant="ghost">درباره ما</Button>
+            <Link href="/about">
+              <Button variant="ghost">درباره فری‌نت</Button>
+            </Link>
+            <Link href="/business">
+              <Button variant="ghost">مشتریان تجاری</Button>
+            </Link>
+            <Link href="/users">
+              <Button variant="ghost">کاربران</Button>
+            </Link>
             <Link href="/login">
               <Button className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700">
                 ورود به حساب کاربری

@@ -8,8 +8,8 @@ const vazirmatn = Vazirmatn({
 });
 
 export const metadata: Metadata = {
-  title: "فری‌نت - هدیه بگیر با تماشای تبلیغات",
-  description: "با تماشای تبلیغات، هدیه و جایزه دریافت کنید",
+  title: "فری‌نت - هر تعامل، یک اینترنت هدیه!",
+  description: "راهکار نوآورانه تبلیغاتی از لوتوس‌تل - دریافت اینترنت رایگان در ازای تعامل با تبلیغات",
 };
 
 export default function RootLayout({
