@@ -29,7 +29,7 @@ deploy:
     - whoami
     - id
     - echo $PATH
-    - cd $CI_PROJECT_DIR
+    - cd $CI_PROJECT_DIR 
     - docker compose -f docker-compose.yml pull
     - docker compose -f docker-compose.yml up -d --build
 
