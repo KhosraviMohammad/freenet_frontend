@@ -1,3 +1,4 @@
+// @collapse
 import { Target, Zap, Shield, TrendingUp, Users, Gift } from "lucide-react";
 
 export default function AboutPageFeatures() {

@@ -1,3 +1,4 @@
+// @collapse
 import { Play, Gift, Smartphone } from "lucide-react";
 
 export default function HowItWorks() {

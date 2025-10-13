@@ -1,3 +1,4 @@
+// @collapse
 import { Gift, Clock, Repeat, User, Shield, Smartphone, Users, Brain, BarChart3 } from "lucide-react";
 
 export default function UserBenefits() {

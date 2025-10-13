@@ -1,3 +1,4 @@
+// @collapse
 import { Button } from "@/components/ui/button";
 import { Play, Zap } from "lucide-react";
 import Link from "next/link";

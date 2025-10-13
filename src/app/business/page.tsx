@@ -1,3 +1,4 @@
+// @collapse
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BusinessPageHero from "@/components/BusinessPageHero";

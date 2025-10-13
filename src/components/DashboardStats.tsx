@@ -1,3 +1,4 @@
+// @collapse
 import { Users, Wifi } from "lucide-react";
 
 interface StatItem {

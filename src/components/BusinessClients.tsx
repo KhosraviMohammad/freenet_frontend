@@ -1,3 +1,4 @@
+// @collapse
 import { Building2, Target, TrendingUp, Users, Zap, Shield, BarChart3, Smartphone } from "lucide-react";
 
 export default function BusinessClients() {

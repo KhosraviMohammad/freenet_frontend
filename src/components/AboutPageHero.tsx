@@ -1,3 +1,4 @@
+// @collapse``
 import { Button } from "@/components/ui/button";
 import { Target, Zap, Shield, TrendingUp, Users, Gift } from "lucide-react";
 import Link from "next/link";

@@ -1,3 +1,4 @@
+// @collapse
 "use client";
 
 import { useState } from "react";

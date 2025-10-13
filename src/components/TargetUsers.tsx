@@ -1,3 +1,4 @@
+// @collapse
 import { Users, Smartphone } from "lucide-react";
 
 export default function TargetUsers() {

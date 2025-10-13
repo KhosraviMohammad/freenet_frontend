@@ -1,3 +1,4 @@
+// @collapse
 import DashboardStats from "@/components/DashboardStats";
 import RecentActivity from "@/components/RecentActivity";
 

@@ -1,3 +1,4 @@
+// @collapse
 import { Award, Zap, Users, Smartphone, Gift } from "lucide-react";
 
 export default function Features() {

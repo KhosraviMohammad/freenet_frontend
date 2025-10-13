@@ -1,3 +1,4 @@
+// @collapse
 export default function Stats() {
   return (
     <div className="grid grid-cols-3 gap-8 max-w-3xl mx-auto mt-16">
