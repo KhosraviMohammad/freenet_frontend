@@ -114,6 +114,7 @@ export default function AdminSidebar() {
                   : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
               }`}
             >
+              {/* eslint-disable-next-line jsx-a11y/alt-text */}
               <Image className="w-5 h-5" />
               <span>رسانه</span>
             </Link>

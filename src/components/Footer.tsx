@@ -1,5 +1,4 @@
 // @collapse
-import { Button } from "@/components/ui/button";
 import { Gift } from "lucide-react";
 
 export default function Footer() {

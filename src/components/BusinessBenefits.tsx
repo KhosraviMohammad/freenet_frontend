@@ -1,7 +1,5 @@
 // @collapse
-import { Button } from "@/components/ui/button";
 import { Target, TrendingUp, BarChart3, Zap, Users, Shield } from "lucide-react";
-import Link from "next/link";
 
 export default function BusinessBenefits() {
   return (

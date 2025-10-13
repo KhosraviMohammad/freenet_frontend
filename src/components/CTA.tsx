@@ -1,6 +1,6 @@
 // @collapse
 import { Button } from "@/components/ui/button";
-import { Gift, Zap } from "lucide-react";
+import { Zap } from "lucide-react";
 import Link from "next/link";
 
 export default function CTA() {
