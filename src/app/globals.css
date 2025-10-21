@@ -119,3 +119,24 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Toast styles for proper color display */
+.toaster [data-sonner-toast][data-type="error"] {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+  color: #dc2626;
+}
+
+.toaster [data-sonner-toast][data-type="error"] [data-icon] {
+  color: #dc2626;
+}
+
+.toaster [data-sonner-toast][data-type="success"] {
+  background-color: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #16a34a;
+}
+
+.toaster [data-sonner-toast][data-type="success"] [data-icon] {
+  color: #16a34a;
+}

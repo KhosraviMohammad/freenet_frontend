@@ -20,17 +20,25 @@ export default function Navbar() {
           </Link>
           <div className="hidden sm:flex gap-4">
             <Link href="/about">
-              <Button variant="ghost">درباره فری‌نت</Button>
+              <Button variant="ghost" className="cursor-pointer">درباره فری‌نت</Button>
             </Link>
             <Link href="/business">
-              <Button variant="ghost">مشتریان تجاری</Button>
+              <Button variant="ghost" className="cursor-pointer">مشتریان تجاری</Button>
             </Link>
             <Link href="/users">
-              <Button variant="ghost">کاربران</Button>
+              <Button variant="ghost" className="cursor-pointer">کاربران</Button>
             </Link>
             <Link href="/login">
-              <Button className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700">
+              <Button className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 cursor-pointer border-2 border-pink-400 shadow-md">
                 ورود به حساب کاربری
+              </Button>
+            </Link>
+            <Link href="/providers/register">
+              <Button
+                variant="outline"
+                className="cursor-pointer border-2 border-purple-400 text-purple-700 hover:border-purple-600 hover:text-purple-900"
+              >
+                ثبت‌نام
               </Button>
             </Link>
           </div>
@@ -57,6 +65,9 @@ export default function Navbar() {
               </Link>
               <Link href="/login" onClick={() => setIsOpen(false)}>
                 <Button className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700">ورود به حساب کاربری</Button>
+              </Link>
+              <Link href="/providers/register" onClick={() => setIsOpen(false)}>
+                <Button variant="outline" className="w-full">ثبت‌نام</Button>
               </Link>
             </div>
           </div>

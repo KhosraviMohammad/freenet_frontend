@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Vazirmatn } from "next/font/google";
 import "./globals.css";
+import { Toaster } from "@/components/ui/sonner";
 
 const vazirmatn = Vazirmatn({
   variable: "--font-vazirmatn",
@@ -23,6 +24,7 @@ export default function RootLayout({
         className={`${vazirmatn.variable} antialiased`}
       >
         {children}
+        <Toaster />
       </body>
     </html>
   );
