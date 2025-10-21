@@ -1,6 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import connectDB from '@/lib/mongodb';
-import Wallet from '@/models/Wallet';
 
 export async function GET() {
   try {

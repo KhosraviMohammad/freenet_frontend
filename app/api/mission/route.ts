@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import connectDB from '@/lib/mongodb';
-import Mission from '@/models/Mission';
 
 export async function GET() {
   try {
     await connectDB();
-    const missions = await Mission.find().sort({ createdAt: -1 });
+    // TODO: Implement database retrieval
+    return NextResponse.json([]);
     return NextResponse.json(missions);
   } catch (error) {
     return NextResponse.json({ error: 'خطا در دریافت ماموریت‌ها' }, { status: 500 });

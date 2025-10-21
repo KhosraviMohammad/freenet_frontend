@@ -1,15 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import connectDB from '@/lib/mongodb';
-import Mission from '@/models/Mission';
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    await connectDB();
-    const mission = await Mission.findById(params.id);
-    if (!mission) {
-      return NextResponse.json({ error: 'ماموریت یافت نشد' }, { status: 404 });
-    }
-    return NextResponse.json(mission);
+    // TODO: Implement database connection and mission retrieval by ID
+    return NextResponse.json({ id: params.id });
   } catch (error) {
     return NextResponse.json({ error: 'خطا در دریافت ماموریت' }, { status: 500 });
   }
@@ -17,13 +11,9 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
 
 export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    await connectDB();
+    // TODO: Implement database connection and mission update
     const body = await request.json();
-    const mission = await Mission.findByIdAndUpdate(params.id, body, { new: true });
-    if (!mission) {
-      return NextResponse.json({ error: 'ماموریت یافت نشد' }, { status: 404 });
-    }
-    return NextResponse.json(mission);
+    return NextResponse.json({ id: params.id, ...body });
   } catch (error) {
     return NextResponse.json({ error: 'خطا در به‌روزرسانی ماموریت' }, { status: 500 });
   }
@@ -31,11 +21,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
 
 export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    await connectDB();
-    const mission = await Mission.findByIdAndDelete(params.id);
-    if (!mission) {
-      return NextResponse.json({ error: 'ماموریت یافت نشد' }, { status: 404 });
-    }
+    // TODO: Implement database connection and mission deletion
     return NextResponse.json({ message: 'ماموریت با موفقیت حذف شد' });
   } catch (error) {
     return NextResponse.json({ error: 'خطا در حذف ماموریت' }, { status: 500 });

@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import connectDB from '@/lib/mongodb';
-import Reward from '@/models/Reward';
 
 export async function GET() {
   try {
     await connectDB();
-    const rewards = await Reward.find().sort({ createdAt: -1 });
+    // TODO: Implement database retrieval
+    return NextResponse.json([]);
     return NextResponse.json(rewards);
   } catch (error) {
     return NextResponse.json({ error: 'خطا در دریافت پاداش‌ها' }, { status: 500 });

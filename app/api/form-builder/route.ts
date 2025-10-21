@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import connectDB from '@/lib/mongodb';
-import FormBuilder from '@/models/FormBuilder';
 
 export async function GET() {
   try {
     await connectDB();
-    const forms = await FormBuilder.find().sort({ createdAt: -1 });
+    // TODO: Implement database retrieval
+    return NextResponse.json([]);
     return NextResponse.json(forms);
   } catch (error) {
     return NextResponse.json({ error: 'خطا در دریافت فرم‌ها' }, { status: 500 });

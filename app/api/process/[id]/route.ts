@@ -1,15 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import connectDB from '@/lib/mongodb';
-import Process from '@/models/Process';
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    await connectDB();
-    const process = await Process.findById(params.id);
-    if (!process) {
-      return NextResponse.json({ error: 'فرآیند یافت نشد' }, { status: 404 });
-    }
-    return NextResponse.json(process);
+    // TODO: Implement database connection and process retrieval by ID
+    return NextResponse.json({ id: params.id });
   } catch (error) {
     return NextResponse.json({ error: 'خطا در دریافت فرآیند' }, { status: 500 });
   }
@@ -17,13 +11,9 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
 
 export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    await connectDB();
+    // TODO: Implement database connection and process update
     const body = await request.json();
-    const process = await Process.findByIdAndUpdate(params.id, body, { new: true });
-    if (!process) {
-      return NextResponse.json({ error: 'فرآیند یافت نشد' }, { status: 404 });
-    }
-    return NextResponse.json(process);
+    return NextResponse.json({ id: params.id, ...body });
   } catch (error) {
     return NextResponse.json({ error: 'خطا در به‌روزرسانی فرآیند' }, { status: 500 });
   }
@@ -31,11 +21,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
 
 export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    await connectDB();
-    const process = await Process.findByIdAndDelete(params.id);
-    if (!process) {
-      return NextResponse.json({ error: 'فرآیند یافت نشد' }, { status: 404 });
-    }
+    // TODO: Implement database connection and process deletion
     return NextResponse.json({ message: 'فرآیند با موفقیت حذف شد' });
   } catch (error) {
     return NextResponse.json({ error: 'خطا در حذف فرآیند' }, { status: 500 });

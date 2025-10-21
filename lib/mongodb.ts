@@ -40,5 +40,8 @@ async function connectDB() {
 export default connectDB;
 
 declare global {
-  var mongoose: any;
+  var mongoose: {
+    conn: typeof mongoose | null;
+    promise: Promise<typeof mongoose> | null;
+  };
 }

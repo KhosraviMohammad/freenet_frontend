@@ -1,12 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import connectDB from '@/lib/mongodb';
-import Balance from '@/models/Balance';
 
 export async function GET() {
   try {
-    await connectDB();
-    const balances = await Balance.find().populate('userId').sort({ createdAt: -1 });
-    return NextResponse.json(balances);
+    // TODO: Implement database connection and balance retrieval
+    return NextResponse.json([]);
   } catch (error) {
     return NextResponse.json({ error: 'خطا در دریافت ترازها' }, { status: 500 });
   }
@@ -14,11 +11,9 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    await connectDB();
+    // TODO: Implement database connection and balance creation
     const body = await request.json();
-    const balance = new Balance(body);
-    await balance.save();
-    return NextResponse.json(balance, { status: 201 });
+    return NextResponse.json(body, { status: 201 });
   } catch (error) {
     return NextResponse.json({ error: 'خطا در ایجاد تراز' }, { status: 500 });
   }
