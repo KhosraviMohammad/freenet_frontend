@@ -19,17 +19,16 @@ function isValidIranMobile(mobile: string): boolean {
   return /^09\d{9}$/.test(mobile);
 }
 
-function parseUrls(input: string): string[] {
-  const parts = input
-    .split(/\n|,/) // split by newline or comma
-    .map((s) => s.trim())
-    .filter(Boolean);
-  return parts;
-}
+// function parseUrls(input: string): string[] {
+//   const parts = input
+//     .split(/\n|,/) // split by newline or comma
+//     .map((s) => s.trim())
+//     .filter(Boolean);
+//   return parts;
+// }
 
 function isValidUrl(url: string): boolean {
   try {
-    // eslint-disable-next-line no-new
     new URL(url);
     return true;
   } catch {
@@ -128,9 +127,9 @@ export default function ProviderRegisterForm() {
     });
   }
 
-  function goToStep(step: Step) {
-    setCurrentStep(step);
-  }
+  // function goToStep(step: Step) {
+  //   setCurrentStep(step);
+  // }
 
   // Individual field validation
   const validateField = (fieldName: string, value: string) => {

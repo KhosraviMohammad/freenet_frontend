@@ -1,27 +1,30 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     // TODO: Implement database connection and balance retrieval by ID
-    return NextResponse.json({ id: params.id });
+    const { id } = await params;
+    return NextResponse.json({ id });
   } catch (error) {
     return NextResponse.json({ error: 'خطا در دریافت تراز' }, { status: 500 });
   }
 }
 
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     // TODO: Implement database connection and balance update
+    const { id } = await params;
     const body = await request.json();
-    return NextResponse.json({ id: params.id, ...body });
+    return NextResponse.json({ id, ...body });
   } catch (error) {
     return NextResponse.json({ error: 'خطا در به‌روزرسانی تراز' }, { status: 500 });
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     // TODO: Implement database connection and balance deletion
+    await params; // Await params to avoid unused variable warning
     return NextResponse.json({ message: 'تراز با موفقیت حذف شد' });
   } catch (error) {
     return NextResponse.json({ error: 'خطا در حذف تراز' }, { status: 500 });

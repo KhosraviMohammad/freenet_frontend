@@ -55,8 +55,7 @@ export default function LoginForm() {
         toast.success("ورود با موفقیت انجام شد");
         router.push("/admin/dashboard");
       } else {
-        const errorData = await response.json();
-        
+        // Handle error response
         switch (response.status) {
           case 400:
             toast.error("درخواست نامعتبر");
