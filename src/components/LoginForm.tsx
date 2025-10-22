@@ -8,11 +8,7 @@ import Link from "next/link";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast, Toaster } from "sonner";
-
-interface LoginResponse {
-  access_token: string;
-  refresh_token: string;
-}
+import { authService } from "@/services/auth";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -27,52 +23,36 @@ export default function LoginForm() {
     setIsLoading(true);
 
     try {
-      const response = await fetch("https://freenetstaging.lotustel.ir/api/user-management/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          mobile,
-          password,
-        }),
-      });
+      const data = await authService.login({ mobile, password });
+      
+      // Store tokens
+      authService.storeTokens(data, rememberMe);
 
-      if (response.ok) {
-        const data: LoginResponse = await response.json();
-        
-        // Store tokens
-        if (rememberMe) {
-          localStorage.setItem("access_token", data.access_token);
-          localStorage.setItem("refresh_token", data.refresh_token);
-          localStorage.setItem("isAuthenticated", "true");
-        } else {
-          sessionStorage.setItem("access_token", data.access_token);
-          sessionStorage.setItem("refresh_token", data.refresh_token);
-          sessionStorage.setItem("isAuthenticated", "true");
-        }
-
-        toast.success("ورود با موفقیت انجام شد");
-        router.push("/admin/dashboard");
-      } else {
-        // Handle error response
-        switch (response.status) {
-          case 400:
+      toast.success("ورود با موفقیت انجام شد");
+      router.push("/admin/dashboard");
+    } catch (error: unknown) {
+      console.error("Login error:", error);
+      
+      const errorMessage = error instanceof Error ? error.message : "خطا در ورود";
+      
+      // Handle error response
+      if (errorMessage) {
+        switch (errorMessage) {
+          case "HTTP 400: Bad Request":
             toast.error("درخواست نامعتبر");
             break;
-          case 401:
+          case "HTTP 401: Unauthorized":
             toast.error("اطلاعات کاربری اشتباه است");
             break;
-          case 404:
+          case "HTTP 404: Not Found":
             toast.error("کاربر یافت نشد");
             break;
           default:
-            toast.error("خطا در ورود");
+            toast.error(errorMessage || "خطا در ورود");
         }
+      } else {
+        toast.error("خطا در اتصال به سرور");
       }
-    } catch (error) {
-      console.error("Login error:", error);
-      toast.error("خطا در اتصال به سرور");
     } finally {
       setIsLoading(false);
     }
@@ -168,7 +148,7 @@ export default function LoginForm() {
 
       <p className="text-center text-sm text-gray-600 mt-2">
         حساب ندارید؟ {" "}
-        <Link href="#" className="text-purple-600 hover:text-purple-700 font-medium">ثبت‌نام</Link>
+        <Link href="/providers/register" className="text-purple-600 hover:text-purple-700 font-medium">ثبت‌نام</Link>
       </p>
       {/* Toast component - with proper colors for success (green) and error (red) */}
       <Toaster theme="light" richColors className="toaster"/>

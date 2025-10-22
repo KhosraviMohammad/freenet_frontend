@@ -7,11 +7,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 import { useRouter } from "next/navigation";
-
-type ApiError = {
-  message?: string;
-  errors?: Record<string, string[]>;
-};
+import { providerService } from "@/services/providers";
 
 type Step = "personal-info" | "company-info" | "files" | "confirm";
 
@@ -263,54 +259,18 @@ export default function ProviderRegisterForm() {
     setLoading(true);
     try {
       const validFilesUrl = filesUrls.filter((u) => u.trim().length > 0);
-      const res = await fetch(
-        "https://freenetstaging.lotustel.ir/api/user-management/providers/register",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            name,
-            family,
-            national_id: nationalId,
-            mobile,
-            password,
-            company_name: companyName,
-            representative_name: representativeName,
-            address,
-            field_of_activity: fieldOfActivity,
-            files_url: validFilesUrl,
-          }),
-        }
-      );
-
-      if (!res.ok) {
-        const data: ApiError | undefined = await res.json().catch(() => undefined);
-        const detail = data?.message || Object.values(data?.errors || {})[0]?.[0];
-        
-        // Convert common API errors to Persian and show toast
-        let persianError = detail || "خطا در ثبت‌نام";
-        if (detail?.includes("already exists")) {
-          persianError = "این شماره موبایل قبلاً ثبت شده است";
-        } else if (detail?.includes("invalid")) {
-          persianError = "اطلاعات وارد شده نامعتبر است";
-        } else if (detail?.includes("network")) {
-          persianError = "خطا در اتصال به سرور";
-        } else if (detail?.includes("mobile")) {
-          persianError = "شماره موبایل نامعتبر است";
-        } else if (detail?.includes("password")) {
-          persianError = "رمز عبور نامعتبر است";
-        } else if (detail?.includes("company")) {
-          persianError = "اطلاعات شرکت نامعتبر است";
-        }
-        
-        toast.error("خطا در ثبت‌نام", {
-          description: persianError,
-          duration: 5000,
-        });
-        return;
-      }
+      await providerService.registerProvider({
+        name,
+        family,
+        national_id: nationalId,
+        mobile,
+        password,
+        company_name: companyName,
+        representative_name: representativeName,
+        address,
+        field_of_activity: fieldOfActivity,
+        files_url: validFilesUrl,
+      });
 
       toast.success("ثبت‌نام موفق", {
         description: "ثبت‌نام با موفقیت انجام شد",
@@ -331,9 +291,31 @@ export default function ProviderRegisterForm() {
         router.push("/login");
       }, 2000);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "خطای نامشخص رخ داده است";
+      console.error("Registration error:", err);
+      
+      // Convert common API errors to Persian and show toast
+      let persianError = "خطا در ثبت‌نام";
+      if (err instanceof Error) {
+        const errorMessage = err.message;
+        if (errorMessage?.includes("already exists")) {
+          persianError = "این شماره موبایل قبلاً ثبت شده است";
+        } else if (errorMessage?.includes("invalid")) {
+          persianError = "اطلاعات وارد شده نامعتبر است";
+        } else if (errorMessage?.includes("network")) {
+          persianError = "خطا در اتصال به سرور";
+        } else if (errorMessage?.includes("mobile")) {
+          persianError = "شماره موبایل نامعتبر است";
+        } else if (errorMessage?.includes("password")) {
+          persianError = "رمز عبور نامعتبر است";
+        } else if (errorMessage?.includes("company")) {
+          persianError = "اطلاعات شرکت نامعتبر است";
+        } else {
+          persianError = errorMessage;
+        }
+      }
+      
       toast.error("خطا در ثبت‌نام", {
-        description: message,
+        description: persianError,
         duration: 5000,
       });
     } finally {
