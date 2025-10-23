@@ -1,6 +1,4 @@
-interface AdminEmptyTableProps {
-  headers: string[];
-}
+import { AdminEmptyTableProps } from "@/interfaces";
 
 export default function AdminEmptyTable({ headers }: AdminEmptyTableProps) {
   return (

@@ -1,19 +1,5 @@
 import { apiClient } from './api';
-
-export interface LoginRequest {
-  mobile: string;
-  password: string;
-}
-
-export interface LoginResponse {
-  access_token: string;
-  refresh_token: string;
-}
-
-export interface TokenStorage {
-  access_token: string;
-  refresh_token: string;
-}
+import { LoginRequest, LoginResponse, TokenStorage } from '@/interfaces';
 
 class AuthService {
   async login(credentials: LoginRequest): Promise<LoginResponse> {

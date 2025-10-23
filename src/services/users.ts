@@ -1,28 +1,21 @@
 import { apiClient } from './api';
-
-export interface User {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  role?: string;
-}
+import { ServiceUser } from '@/interfaces';
 
 class UserService {
-  async getUsers(): Promise<User[]> {
-    return apiClient.get<User[]>('/api/user-management/users');
+  async getUsers(): Promise<ServiceUser[]> {
+    return apiClient.get<ServiceUser[]>('/api/user-management/users');
   }
 
-  async getUser(id: string): Promise<User> {
-    return apiClient.get<User>(`/api/user-management/users/${id}`);
+  async getUser(id: string): Promise<ServiceUser> {
+    return apiClient.get<ServiceUser>(`/api/user-management/users/${id}`);
   }
 
-  async createUser(data: Partial<User>): Promise<User> {
-    return apiClient.post<User>('/api/user-management/users', data);
+  async createUser(data: Partial<ServiceUser>): Promise<ServiceUser> {
+    return apiClient.post<ServiceUser>('/api/user-management/users', data);
   }
 
-  async updateUser(id: string, data: Partial<User>): Promise<User> {
-    return apiClient.put<User>(`/api/user-management/users/${id}`, data);
+  async updateUser(id: string, data: Partial<ServiceUser>): Promise<ServiceUser> {
+    return apiClient.put<ServiceUser>(`/api/user-management/users/${id}`, data);
   }
 
   async deleteUser(id: string): Promise<void> {

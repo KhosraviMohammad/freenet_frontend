@@ -1,12 +1,6 @@
 // @collapse
 import { Users, Wifi } from "lucide-react";
-
-interface StatItem {
-  title: string;
-  value: string;
-  icon: React.ComponentType<{ className?: string }>;
-  color: string;
-}
+import { StatItem } from "@/interfaces";
 
 export default function DashboardStats() {
   const stats: StatItem[] = [

@@ -4,19 +4,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
-
-interface User {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-}
-
-interface AddUserModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onAddUser: (user: Omit<User, 'id'>) => void;
-}
+import { AddUserModalProps } from "@/interfaces";
 
 export default function AddUserModal({ isOpen, onClose, onAddUser }: AddUserModalProps) {
   const [formData, setFormData] = useState({

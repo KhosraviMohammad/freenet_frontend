@@ -3,26 +3,10 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
-
-interface User {
-  _id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  role: 'admin' | 'user' | 'moderator';
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface EditUserModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onUpdateUser: (userData: Partial<User>) => void;
-  user: User | null;
-}
+import { EditUserModalProps, UserWithRole } from "@/interfaces";
 
 export default function EditUserModal({ isOpen, onClose, onUpdateUser, user }: EditUserModalProps) {
-  const [formData, setFormData] = useState<Partial<User>>({
+  const [formData, setFormData] = useState<Partial<UserWithRole>>({
     firstName: "",
     lastName: "",
     email: "",

@@ -1,17 +1,7 @@
 // Base API client configuration and HTTP methods
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://freenetstaging.lotustel.ir';
 
-export interface ApiResponse<T = unknown> {
-  data?: T;
-  error?: string;
-  message?: string;
-  errors?: Record<string, string[]>;
-}
-
-export interface ApiError {
-  message?: string;
-  errors?: Record<string, string[]>;
-}
+import { ApiResponse, ApiError } from '@/interfaces';
 
 class ApiClient {
   private baseURL: string;

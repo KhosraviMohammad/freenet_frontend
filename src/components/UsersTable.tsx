@@ -1,14 +1,5 @@
 // @collapse
-interface User {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-}
-
-interface UsersTableProps {
-  users: User[];
-}
+import { UsersTableProps } from "@/interfaces";
 
 export default function UsersTable({ users }: UsersTableProps) {
   return (
