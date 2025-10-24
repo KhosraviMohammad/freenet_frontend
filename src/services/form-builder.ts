@@ -2,23 +2,28 @@ import { apiClient } from './api';
 
 class FormBuilderService {
   async getForms(): Promise<unknown[]> {
-    return apiClient.get<unknown[]>('/api/form-builder');
+    // empty for now
+    return [] as unknown[];
   }
 
   async getForm(id: string): Promise<unknown> {
-    return apiClient.get<unknown>(`/api/form-builder/${id}`);
+    // empty for now
+    return {} as unknown;
   }
 
   async createForm(data: unknown): Promise<unknown> {
-    return apiClient.post<unknown>('/api/form-builder', data);
+    // empty for now
+    return {} as unknown;
   }
 
   async updateForm(id: string, data: unknown): Promise<unknown> {
-    return apiClient.put<unknown>(`/api/form-builder/${id}`, data);
+    // empty for now
+    return {} as unknown;
   }
 
   async deleteForm(id: string): Promise<void> {
-    return apiClient.delete<void>(`/api/form-builder/${id}`);
+    // empty for now
+    return;
   }
 }
 

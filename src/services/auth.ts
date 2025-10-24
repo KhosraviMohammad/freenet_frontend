@@ -55,10 +55,14 @@ class AuthService {
       refresh_token: tokens.refresh_token,
     });
   }
+
+  async logoutFromServer(): Promise<{ message: string }> {
+    return apiClient.post<{ message: string }>('/auth/logout');
+  }
 }
 
 // Export singleton instance
 export const authService = new AuthService();
 
 // Export individual methods for convenience
-export const { login, storeTokens, getStoredTokens, isAuthenticated, logout, refreshToken } = authService;
+export const { login, storeTokens, getStoredTokens, isAuthenticated, logout, refreshToken, logoutFromServer } = authService;

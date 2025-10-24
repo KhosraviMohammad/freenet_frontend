@@ -3,23 +3,28 @@ import { AccountingRecord, CreateAccountingRequest, UpdateAccountingRequest } fr
 
 class AccountingService {
   async getAccountingRecords(): Promise<AccountingRecord[]> {
-    return apiClient.get<AccountingRecord[]>('/api/accounting');
+    // empty for now
+    return [] as AccountingRecord[];
   }
 
   async getAccountingRecord(id: string): Promise<AccountingRecord> {
-    return apiClient.get<AccountingRecord>(`/api/accounting/${id}`);
+    // empty for now
+    return {} as AccountingRecord;
   }
 
   async createAccountingRecord(data: CreateAccountingRequest): Promise<AccountingRecord> {
-    return apiClient.post<AccountingRecord>('/api/accounting', data);
+    // empty for now
+    return {} as AccountingRecord;
   }
 
   async updateAccountingRecord(data: UpdateAccountingRequest): Promise<AccountingRecord> {
-    return apiClient.put<AccountingRecord>(`/api/accounting/${data.id}`, data);
+    // empty for now
+    return {} as AccountingRecord;
   }
 
   async deleteAccountingRecord(id: string): Promise<void> {
-    return apiClient.delete<void>(`/api/accounting/${id}`);
+    // empty for now
+    return;
   }
 }
 

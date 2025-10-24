@@ -2,23 +2,28 @@ import { apiClient } from './api';
 
 class ReportService {
   async getReports(): Promise<unknown[]> {
-    return apiClient.get<unknown[]>('/api/report');
+    // empty for now
+    return [] as unknown[];
   }
 
   async getReport(id: string): Promise<unknown> {
-    return apiClient.get<unknown>(`/api/report/${id}`);
+    // empty for now
+    return {} as unknown;
   }
 
   async createReport(data: unknown): Promise<unknown> {
-    return apiClient.post<unknown>('/api/report', data);
+    // empty for now
+    return {} as unknown;
   }
 
   async updateReport(id: string, data: unknown): Promise<unknown> {
-    return apiClient.put<unknown>(`/api/report/${id}`, data);
+    // empty for now
+    return {} as unknown;
   }
 
   async deleteReport(id: string): Promise<void> {
-    return apiClient.delete<void>(`/api/report/${id}`);
+    // empty for now
+    return;
   }
 }
 

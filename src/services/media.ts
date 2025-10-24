@@ -2,23 +2,28 @@ import { apiClient } from './api';
 
 class MediaService {
   async getMediaItems(): Promise<unknown[]> {
-    return apiClient.get<unknown[]>('/api/media');
+    // empty for now
+    return [] as unknown[];
   }
 
   async getMediaItem(id: string): Promise<unknown> {
-    return apiClient.get<unknown>(`/api/media/${id}`);
+    // empty for now
+    return {} as unknown;
   }
 
   async createMediaItem(data: unknown): Promise<unknown> {
-    return apiClient.post<unknown>('/api/media', data);
+    // empty for now
+    return {} as unknown;
   }
 
   async updateMediaItem(id: string, data: unknown): Promise<unknown> {
-    return apiClient.put<unknown>(`/api/media/${id}`, data);
+    // empty for now
+    return {} as unknown;
   }
 
   async deleteMediaItem(id: string): Promise<void> {
-    return apiClient.delete<void>(`/api/media/${id}`);
+    // empty for now
+    return;
   }
 }
 
