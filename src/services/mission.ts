@@ -1,6 +1,21 @@
 import { apiClient } from './api';
+import { MissionConfigResponse, MissionConfigsResponse, MissionPriceCalculationRequest, MissionPriceCalculationResponse } from '@/interfaces';
 
 class MissionService {
+  // Mission configuration methods
+  async getMissionConfig(missionTypeId: string): Promise<MissionConfigResponse> {
+    return apiClient.get<MissionConfigResponse>(`/missions/config/${missionTypeId}`);
+  }
+
+  async getMissionConfigs(): Promise<MissionConfigsResponse> {
+    return apiClient.get<MissionConfigsResponse>('/missions/config');
+  }
+
+  async calculateMissionPrice(data: MissionPriceCalculationRequest): Promise<MissionPriceCalculationResponse> {
+    return apiClient.post<MissionPriceCalculationResponse>('/missions/calc-price', data);
+  }
+
+  // Legacy methods (keeping for backward compatibility)
   async getMissions(): Promise<unknown[]> {
     // empty for now
     return [] as unknown[];
@@ -28,4 +43,4 @@ class MissionService {
 }
 
 export const missionService = new MissionService();
-export const { getMissions, getMission, createMission, updateMission, deleteMission } = missionService;
+export const { getMissionConfig, getMissionConfigs, calculateMissionPrice, getMissions, getMission, createMission, updateMission, deleteMission } = missionService;
