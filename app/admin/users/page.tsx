@@ -18,12 +18,9 @@ export default function UsersPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [showAddModal, setShowAddModal] = useState(false);
 
-  const handleAddUser = (userData: Omit<User, 'id'>) => {
-    const newUser: User = {
-      id: Date.now().toString(),
-      ...userData,
-    };
-    setUsers([...users, newUser]);
+  const handleUserAdded = () => {
+    // The UsersTable will automatically reload when a user is added
+    // since it manages its own state
   };
 
   return (
@@ -42,11 +39,11 @@ export default function UsersPage() {
         </Button>
       </div>
 
-      <UsersTable users={users} />
+      <UsersTable />
       <AddUserModal
         isOpen={showAddModal}
         onClose={() => setShowAddModal(false)}
-        onAddUser={handleAddUser}
+        onUserAdded={handleUserAdded}
       />
     </div>
   );

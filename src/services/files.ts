@@ -1,5 +1,5 @@
 import { apiClient } from './api';
-import { FileUploadResponse, PresignedUrlResponse, PublicUrlResponse, FileDeleteResponse, FileUploadOptions } from '@/interfaces';
+import { FileUploadResponse, PresignedUrlResponse, PublicUrlResponse, FileDeleteResponse, FileUploadOptions, FileErrorResponse } from '@/interfaces';
 
 class FileService {
   async uploadFile(file: File, options?: FileUploadOptions): Promise<FileUploadResponse> {
@@ -24,7 +24,16 @@ class FileService {
       options?.onSuccess?.(result);
       return result;
     } catch (error) {
-      options?.onError?.(error as any);
+      const errorResponse: FileErrorResponse = {
+        success: false,
+        error: {
+          key: 'upload_error',
+          message: error instanceof Error ? error.message : 'Unknown error',
+          code: 'UPLOAD_FAILED'
+        },
+        timestamp: new Date().toISOString()
+      };
+      options?.onError?.(errorResponse);
       throw error;
     }
   }

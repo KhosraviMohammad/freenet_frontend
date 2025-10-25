@@ -1,5 +1,5 @@
 import { apiClient } from './api';
-import { ProviderRegistrationRequest, ProviderRegistrationResponse, ContentProvider, AdminProvider, AdminProviderFilters, UpdateProviderVerificationRequest, UpdateProviderVerificationResponse } from '@/interfaces';
+import { ProviderRegistrationRequest, ProviderRegistrationResponse, AdminProvider, AdminProviderFilters, UpdateProviderVerificationRequest, UpdateProviderVerificationResponse } from '@/interfaces';
 
 class ProviderService {
   async registerProvider(data: ProviderRegistrationRequest): Promise<ProviderRegistrationResponse> {

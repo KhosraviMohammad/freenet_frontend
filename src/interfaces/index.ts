@@ -13,3 +13,4 @@ export * from './permission';
 export * from './group';
 export * from './file';
 export * from './mission';
+export * from './role';

@@ -23,7 +23,7 @@ export interface UserProfile {
   first_name: string;
   last_name: string;
   status: string;
-  role: Record<string, any>;
+  role: Record<string, unknown>;
   created_at: string;
   updated_at: string;
 }

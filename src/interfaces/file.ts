@@ -28,7 +28,7 @@ export interface FileError {
   key: string;
   message: string;
   code: string;
-  extra?: Record<string, any>;
+  extra?: Record<string, unknown>;
 }
 
 export interface FileErrorResponse {

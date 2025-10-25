@@ -8,7 +8,7 @@ export interface MissionOperation {
   name: string;
   alias: string;
   type: string;
-  extra: Record<string, any>;
+  extra: Record<string, unknown>;
 }
 
 export interface MissionContextCondition {
