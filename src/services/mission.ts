@@ -1,26 +1,46 @@
 import { apiClient } from './api';
+import { MissionConfigResponse, MissionConfigsResponse, MissionPriceCalculationRequest, MissionPriceCalculationResponse } from '@/interfaces';
 
 class MissionService {
+  // Mission configuration methods
+  async getMissionConfig(missionTypeId: string): Promise<MissionConfigResponse> {
+    return apiClient.get<MissionConfigResponse>(`/missions/config/${missionTypeId}`);
+  }
+
+  async getMissionConfigs(): Promise<MissionConfigsResponse> {
+    return apiClient.get<MissionConfigsResponse>('/missions/config');
+  }
+
+  async calculateMissionPrice(data: MissionPriceCalculationRequest): Promise<MissionPriceCalculationResponse> {
+    return apiClient.post<MissionPriceCalculationResponse>('/missions/calc-price', data);
+  }
+
+  // Legacy methods (keeping for backward compatibility)
   async getMissions(): Promise<unknown[]> {
-    return apiClient.get<unknown[]>('/api/mission');
+    // empty for now
+    return [] as unknown[];
   }
 
   async getMission(id: string): Promise<unknown> {
-    return apiClient.get<unknown>(`/api/mission/${id}`);
+    // empty for now
+    return {} as unknown;
   }
 
   async createMission(data: unknown): Promise<unknown> {
-    return apiClient.post<unknown>('/api/mission', data);
+    // empty for now
+    return {} as unknown;
   }
 
   async updateMission(id: string, data: unknown): Promise<unknown> {
-    return apiClient.put<unknown>(`/api/mission/${id}`, data);
+    // empty for now
+    return {} as unknown;
   }
 
   async deleteMission(id: string): Promise<void> {
-    return apiClient.delete<void>(`/api/mission/${id}`);
+    // empty for now
+    return;
   }
 }
 
 export const missionService = new MissionService();
-export const { getMissions, getMission, createMission, updateMission, deleteMission } = missionService;
+export const { getMissionConfig, getMissionConfigs, calculateMissionPrice, getMissions, getMission, createMission, updateMission, deleteMission } = missionService;

@@ -2,23 +2,28 @@ import { apiClient } from './api';
 
 class NotificationService {
   async getNotifications(): Promise<unknown[]> {
-    return apiClient.get<unknown[]>('/api/notification');
+    // empty for now
+    return [] as unknown[];
   }
 
   async getNotification(id: string): Promise<unknown> {
-    return apiClient.get<unknown>(`/api/notification/${id}`);
+    // empty for now
+    return {} as unknown;
   }
 
   async createNotification(data: unknown): Promise<unknown> {
-    return apiClient.post<unknown>('/api/notification', data);
+    // empty for now
+    return {} as unknown;
   }
 
   async updateNotification(id: string, data: unknown): Promise<unknown> {
-    return apiClient.put<unknown>(`/api/notification/${id}`, data);
+    // empty for now
+    return {} as unknown;
   }
 
   async deleteNotification(id: string): Promise<void> {
-    return apiClient.delete<void>(`/api/notification/${id}`);
+    // empty for now
+    return;
   }
 }
 

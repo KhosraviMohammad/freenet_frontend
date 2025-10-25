@@ -2,23 +2,28 @@ import { apiClient } from './api';
 
 class BalanceService {
   async getBalances(): Promise<unknown[]> {
-    return apiClient.get<unknown[]>('/api/balance');
+    // empty for now
+    return [] as unknown[];
   }
 
   async getBalance(id: string): Promise<unknown> {
-    return apiClient.get<unknown>(`/api/balance/${id}`);
+    // empty for now
+    return {} as unknown;
   }
 
   async createBalance(data: unknown): Promise<unknown> {
-    return apiClient.post<unknown>('/api/balance', data);
+    // empty for now
+    return {} as unknown;
   }
 
   async updateBalance(id: string, data: unknown): Promise<unknown> {
-    return apiClient.put<unknown>(`/api/balance/${id}`, data);
+    // empty for now
+    return {} as unknown;
   }
 
   async deleteBalance(id: string): Promise<void> {
-    return apiClient.delete<void>(`/api/balance/${id}`);
+    // empty for now
+    return;
   }
 }
 

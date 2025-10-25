@@ -2,23 +2,28 @@ import { apiClient } from './api';
 
 class PointService {
   async getPoints(): Promise<unknown[]> {
-    return apiClient.get<unknown[]>('/api/point');
+    // empty for now
+    return [] as unknown[];
   }
 
   async getPoint(id: string): Promise<unknown> {
-    return apiClient.get<unknown>(`/api/point/${id}`);
+    // empty for now
+    return {} as unknown;
   }
 
   async createPoint(data: unknown): Promise<unknown> {
-    return apiClient.post<unknown>('/api/point', data);
+    // empty for now
+    return {} as unknown;
   }
 
   async updatePoint(id: string, data: unknown): Promise<unknown> {
-    return apiClient.put<unknown>(`/api/point/${id}`, data);
+    // empty for now
+    return {} as unknown;
   }
 
   async deletePoint(id: string): Promise<void> {
-    return apiClient.delete<void>(`/api/point/${id}`);
+    // empty for now
+    return;
   }
 }
 

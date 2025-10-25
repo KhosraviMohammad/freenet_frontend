@@ -2,23 +2,28 @@ import { apiClient } from './api';
 
 class RewardService {
   async getRewards(): Promise<unknown[]> {
-    return apiClient.get<unknown[]>('/api/reward');
+    // empty for now
+    return [] as unknown[];
   }
 
   async getReward(id: string): Promise<unknown> {
-    return apiClient.get<unknown>(`/api/reward/${id}`);
+    // empty for now
+    return {} as unknown;
   }
 
   async createReward(data: unknown): Promise<unknown> {
-    return apiClient.post<unknown>('/api/reward', data);
+    // empty for now
+    return {} as unknown;
   }
 
   async updateReward(id: string, data: unknown): Promise<unknown> {
-    return apiClient.put<unknown>(`/api/reward/${id}`, data);
+    // empty for now
+    return {} as unknown;
   }
 
   async deleteReward(id: string): Promise<void> {
-    return apiClient.delete<void>(`/api/reward/${id}`);
+    // empty for now
+    return;
   }
 }
 

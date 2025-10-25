@@ -2,23 +2,28 @@ import { apiClient } from './api';
 
 class ProcessService {
   async getProcesses(): Promise<unknown[]> {
-    return apiClient.get<unknown[]>('/api/process');
+    // empty for now
+    return [] as unknown[];
   }
 
   async getProcess(id: string): Promise<unknown> {
-    return apiClient.get<unknown>(`/api/process/${id}`);
+    // empty for now
+    return {} as unknown;
   }
 
   async createProcess(data: unknown): Promise<unknown> {
-    return apiClient.post<unknown>('/api/process', data);
+    // empty for now
+    return {} as unknown;
   }
 
   async updateProcess(id: string, data: unknown): Promise<unknown> {
-    return apiClient.put<unknown>(`/api/process/${id}`, data);
+    // empty for now
+    return {} as unknown;
   }
 
   async deleteProcess(id: string): Promise<void> {
-    return apiClient.delete<void>(`/api/process/${id}`);
+    // empty for now
+    return;
   }
 }
 

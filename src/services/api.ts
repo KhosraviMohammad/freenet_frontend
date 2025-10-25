@@ -1,7 +1,7 @@
 // Base API client configuration and HTTP methods
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://freenetstaging.lotustel.ir';
 
-import { ApiResponse, ApiError } from '@/interfaces';
+import { ApiError } from '@/interfaces';
 
 class ApiClient {
   private baseURL: string;
@@ -47,7 +47,9 @@ class ApiClient {
     }
   }
 
+  // __dev
   async get<T>(endpoint: string, customHeaders?: Record<string, string>): Promise<T> {
+    console.log('get', `${this.baseURL}${endpoint}`);
     const response = await fetch(`${this.baseURL}${endpoint}`, {
       method: 'GET',
       headers: this.getHeaders(customHeaders),

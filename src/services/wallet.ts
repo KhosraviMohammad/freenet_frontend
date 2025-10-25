@@ -2,23 +2,28 @@ import { apiClient } from './api';
 
 class WalletService {
   async getWallets(): Promise<unknown[]> {
-    return apiClient.get<unknown[]>('/api/wallet');
+    // empty for now
+    return [] as unknown[];
   }
 
   async getWallet(id: string): Promise<unknown> {
-    return apiClient.get<unknown>(`/api/wallet/${id}`);
+    // empty for now
+    return {} as unknown;
   }
 
   async createWallet(data: unknown): Promise<unknown> {
-    return apiClient.post<unknown>('/api/wallet', data);
+    // empty for now
+    return {} as unknown;
   }
 
   async updateWallet(id: string, data: unknown): Promise<unknown> {
-    return apiClient.put<unknown>(`/api/wallet/${id}`, data);
+    // empty for now
+    return {} as unknown;
   }
 
   async deleteWallet(id: string): Promise<void> {
-    return apiClient.delete<void>(`/api/wallet/${id}`);
+    // empty for now
+    return;
   }
 }
 
