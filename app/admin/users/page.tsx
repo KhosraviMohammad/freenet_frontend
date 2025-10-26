@@ -7,15 +7,7 @@ import { Plus } from "lucide-react";
 import UsersTable from "@/components/UsersTable";
 import AddUserModal from "@/components/AddUserModal";
 
-interface User {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-}
-
 export default function UsersPage() {
-  const [users, setUsers] = useState<User[]>([]);
   const [showAddModal, setShowAddModal] = useState(false);
 
   const handleUserAdded = () => {

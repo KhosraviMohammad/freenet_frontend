@@ -43,25 +43,27 @@ export default function UsersTable() {
     setFilters(prev => ({ ...prev, search: searchTerm }));
   };
 
-  const handleStatusFilter = (status: string) => {
-    if (status === 'ALL') {
+  const handleStatusFilter = (filterStatus: string) => {
+    if (filterStatus === 'ALL') {
       setFilters(prev => {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { status, ...rest } = prev;
         return rest;
       });
     } else {
-      setFilters(prev => ({ ...prev, status: status as AdminUserFilters['status'] }));
+      setFilters(prev => ({ ...prev, status: filterStatus as AdminUserFilters['status'] }));
     }
   };
 
-  const handleRoleFilter = (role: string) => {
-    if (role === 'ALL') {
+  const handleRoleFilter = (selectedRole: string) => {
+    if (selectedRole === 'ALL') {
       setFilters(prev => {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { role, ...rest } = prev;
         return rest;
       });
     } else {
-      setFilters(prev => ({ ...prev, role }));
+      setFilters(prev => ({ ...prev, role: selectedRole }));
     }
   };
 
