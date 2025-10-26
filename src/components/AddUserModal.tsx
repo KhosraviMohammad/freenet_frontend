@@ -64,7 +64,7 @@ export default function AddUserModal({ isOpen, onClose, onUserAdded }: AddUserMo
         email: formData.email,
         mobile: formData.mobile,
         password: formData.password,
-        role_id: formData.role_id
+        role_id: parseInt(formData.role_id, 10)
       };
 
       await userService.createAdminUser(userData);

@@ -88,7 +88,7 @@ export interface AdminUserFilters {
 export interface CreateAdminUserRequest {
   mobile: string;
   password: string;
-  role_id: string;
+  role_id: string | number;
   name?: string;
   family?: string;
   email?: string;
@@ -105,7 +105,7 @@ export interface CreateAdminUserResponse {
 
 export interface UpdateUserStatusRequest {
   status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED';
-  status_message?: string;
+  status_message: string;
 }
 
 export interface UpdateUserStatusResponse {
@@ -115,7 +115,7 @@ export interface UpdateUserStatusResponse {
 }
 
 export interface UpdateUserRoleRequest {
-  role_id: string;
+  role_id: string | number;
 }
 
 export interface UpdateUserRoleResponse {

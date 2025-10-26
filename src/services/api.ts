@@ -12,7 +12,9 @@ class ApiClient {
 
   private getAuthToken(): string | null {
     if (typeof window === 'undefined') return null;
-    return localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
+    const token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
+    console.log('Auth token retrieved:', token ? 'Present' : 'Missing');
+    return token;
   }
 
   private getHeaders(customHeaders: Record<string, string> = {}): HeadersInit {
@@ -79,13 +81,30 @@ class ApiClient {
   }
 
   async patch<T>(endpoint: string, data?: unknown, customHeaders?: Record<string, string>): Promise<T> {
-    const response = await fetch(`${this.baseURL}${endpoint}`, {
-      method: 'PATCH',
-      headers: this.getHeaders(customHeaders),
-      body: data ? JSON.stringify(data) : undefined,
-    });
+    try {
+      const url = `${this.baseURL}${endpoint}`;
+      const headers = this.getHeaders(customHeaders);
+      
+      console.log('PATCH request:', {
+        url,
+        headers,
+        body: data ? JSON.stringify(data) : undefined
+      });
 
-    return this.handleResponse<T>(response);
+      const response = await fetch(url, {
+        method: 'PATCH',
+        headers: headers,
+        body: data ? JSON.stringify(data) : undefined,
+      });
+
+      return this.handleResponse<T>(response);
+    } catch (error) {
+      console.error('Fetch error in PATCH:', error);
+      throw {
+        message: error instanceof Error ? error.message : 'Failed to fetch',
+        cause: error
+      };
+    }
   }
 
   async delete<T>(endpoint: string, customHeaders?: Record<string, string>): Promise<T> {

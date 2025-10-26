@@ -1,6 +1,6 @@
 import { apiClient } from './api';
 import { Role, CreateRoleRequest, UpdateRoleRequest, AssignPermissionsRequest } from '@/interfaces';
-const prefix = '/api/role-management';
+const prefix = '/api/user-management';
 
 class RoleService {
   // Basic CRUD operations

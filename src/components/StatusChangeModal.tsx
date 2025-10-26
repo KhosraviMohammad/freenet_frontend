@@ -44,7 +44,7 @@ export default function StatusChangeModal({
     try {
       const statusData: UpdateUserStatusRequest = {
         status: selectedStatus as 'ACTIVE' | 'INACTIVE' | 'SUSPENDED',
-        status_message: statusMessage
+        status_message: statusMessage || ""
       };
 
       // Import userService dynamically to avoid circular imports
@@ -54,7 +54,22 @@ export default function StatusChangeModal({
       onStatusChanged();
       onClose();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "خطا در تغییر وضعیت کاربر");
+      console.error('Status change error:', err);
+      
+      let errorMessage = "خطا در تغییر وضعیت کاربر";
+      
+      if (err && typeof err === 'object') {
+        if ('message' in err) {
+          const msg = (err as { message: string }).message;
+          errorMessage = msg === 'Failed to fetch' 
+            ? 'اتصال به سرور برقرار نشد. لطفاً اتصال اینترنت خود را بررسی کنید.'
+            : msg;
+        }
+      } else if (err instanceof Error) {
+        errorMessage = err.message;
+      }
+      
+      setError(errorMessage);
     } finally {
       setIsSubmitting(false);
     }
