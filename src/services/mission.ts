@@ -21,21 +21,25 @@ class MissionService {
     return [] as unknown[];
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async getMission(_id: string): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async createMission(_data: unknown): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async updateMission(_id: string, _data: unknown): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async deleteMission(_id: string): Promise<void> {
     // empty for now
     return;

@@ -96,7 +96,7 @@ export default function LoginForm() {
       await otpService.sendOtp(mobile);
       toast.success("کد تایید مجدداً ارسال شد");
       setOtp("");
-    } catch (_error) {
+    } catch {
       toast.error("خطا در ارسال مجدد کد");
     } finally {
       setSendingOtp(false);

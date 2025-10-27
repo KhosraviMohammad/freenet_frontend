@@ -184,7 +184,7 @@ export default function ProviderRegisterForm() {
       } else {
         toast.error("کد تایید نامعتبر است");
       }
-    } catch (_error) {
+    } catch {
       toast.error("خطا در بررسی کد تایید");
     } finally {
       setSendingOtp(false);
@@ -198,7 +198,7 @@ export default function ProviderRegisterForm() {
       await otpService.sendOtp(mobile);
       toast.success("کد تایید مجدداً ارسال شد");
       setOtp("");
-    } catch (_error) {
+    } catch {
       toast.error("خطا در ارسال مجدد کد");
     } finally {
       setSendingOtp(false);
