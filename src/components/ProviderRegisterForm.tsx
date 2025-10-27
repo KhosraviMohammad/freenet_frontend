@@ -1,15 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Plus, X, Eye, EyeOff, ArrowLeft, ArrowRight } from "lucide-react";
+import { Plus, X, Eye, EyeOff, ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 import { useRouter } from "next/navigation";
 import { providerService } from "@/services/providers";
+import { otpService } from "@/services/otp";
 
-type Step = "personal-info" | "company-info" | "files" | "confirm";
+type Step = "personal-info" | "company-info" | "files" | "otp" | "confirm";
 
 function isValidIranMobile(mobile: string): boolean {
   return /^09\d{9}$/.test(mobile);
@@ -45,15 +46,44 @@ export default function ProviderRegisterForm() {
   const [address, setAddress] = useState("");
   const [fieldOfActivity, setFieldOfActivity] = useState("");
   const [filesUrls, setFilesUrls] = useState<string[]>([""]);
+  const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
+  const [sendingOtp, setSendingOtp] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   // steps
   const [currentStep, setCurrentStep] = useState<Step>("personal-info");
+  const [otpSent, setOtpSent] = useState(false);
 
-  function nextStep() {
+  // Auto-send OTP when entering OTP step
+  useEffect(() => {
+    if (currentStep === "otp" && !otpSent) {
+      const sendOtpOnMount = async () => {
+        setSendingOtp(true);
+        try {
+          await otpService.sendOtp(mobile);
+          toast.success("کد تایید ارسال شد");
+          setOtpSent(true);
+        } catch (error) {
+          console.error("Error sending OTP:", error);
+          toast.error("خطا در ارسال کد تایید", {
+            description: "لطفاً دوباره تلاش کنید",
+          });
+          // Move back to files step if OTP fails and reset otpSent
+          setOtpSent(false);
+          setCurrentStep("files");
+        } finally {
+          setSendingOtp(false);
+        }
+      };
+      sendOtpOnMount();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentStep]);
+
+  async function nextStep() {
     // Validate current step before proceeding
     if (currentStep === "personal-info") {
       const personalErrors = [];
@@ -104,12 +134,21 @@ export default function ProviderRegisterForm() {
           return;
         }
       }
+      
+      // Move to OTP step (OTP will be sent automatically via useEffect)
+      setCurrentStep("otp");
+      return;
+    }
+
+    if (currentStep === "otp") {
+      // Move to confirm only if OTP is verified
+      await handleOtpVerification();
+      return;
     }
 
     setCurrentStep((prev) => {
       if (prev === "personal-info") return "company-info";
       if (prev === "company-info") return "files";
-      if (prev === "files") return "confirm";
       return prev;
     });
   }
@@ -117,11 +156,54 @@ export default function ProviderRegisterForm() {
   function prevStep() {
     setCurrentStep((prev) => {
       if (prev === "company-info") return "personal-info";
-      if (prev === "files") return "company-info";
-      if (prev === "confirm") return "files";
+      if (prev === "files") {
+        setOtpSent(false); // Reset OTP sent when going back from files
+        return "company-info";
+      }
+      if (prev === "otp") {
+        setOtpSent(false); // Reset OTP sent when going back from OTP
+        return "files";
+      }
+      if (prev === "confirm") return "otp";
       return prev;
     });
   }
+
+  // Handle OTP verification
+  const handleOtpVerification = async () => {
+    if (!otp) {
+      toast.error("لطفاً کد تایید را وارد کنید");
+      return;
+    }
+
+    setSendingOtp(true);
+    try {
+      const isValid = await otpService.verifyOtp(mobile, otp);
+      if (isValid) {
+        setCurrentStep("confirm");
+      } else {
+        toast.error("کد تایید نامعتبر است");
+      }
+    } catch (_error) {
+      toast.error("خطا در بررسی کد تایید");
+    } finally {
+      setSendingOtp(false);
+    }
+  };
+
+  // Handle resend OTP
+  const handleResendOtp = async () => {
+    setSendingOtp(true);
+    try {
+      await otpService.sendOtp(mobile);
+      toast.success("کد تایید مجدداً ارسال شد");
+      setOtp("");
+    } catch (_error) {
+      toast.error("خطا در ارسال مجدد کد");
+    } finally {
+      setSendingOtp(false);
+    }
+  };
 
   // function goToStep(step: Step) {
   //   setCurrentStep(step);
@@ -647,6 +729,7 @@ export default function ProviderRegisterForm() {
       { key: "personal-info", label: "اطلاعات شخصی", icon: "👤" },
       { key: "company-info", label: "اطلاعات شرکت", icon: "🏢" },
       { key: "files", label: "فایل‌ها", icon: "📁" },
+      { key: "otp", label: "کد تایید", icon: "🔐" },
       { key: "confirm", label: "تایید نهایی", icon: "✅" }
     ];
 
@@ -725,15 +808,24 @@ export default function ProviderRegisterForm() {
                 e.preventDefault();
                 nextStep();
               }}
-              disabled={!isCurrentStepValid()}
+              disabled={!isCurrentStepValid() || sendingOtp || (currentStep === "otp" && !otp)}
               className={`flex items-center gap-2 px-6 py-3 ${
-                isCurrentStepValid() 
+                isCurrentStepValid() && !sendingOtp && (currentStep !== "otp" || otp)
                   ? "bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white" 
                   : "bg-gray-300 text-gray-500 cursor-not-allowed"
               }`}
             >
-              <ArrowLeft className="w-4 h-4" />
-              بعدی
+              {sendingOtp ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  در حال ارسال...
+                </>
+              ) : (
+                <>
+                  <ArrowLeft className="w-4 h-4" />
+                  بعدی
+                </>
+              )}
             </Button>
           ) : (
             <Button
@@ -770,6 +862,52 @@ export default function ProviderRegisterForm() {
           {currentStep === "personal-info" && personalInfoForm()}
           {currentStep === "company-info" && companyInfoForm()}
           {currentStep === "files" && filesForm()}
+          {currentStep === "otp" && (
+            <div>
+              <h2 className="text-xl font-bold text-gray-700 mb-4 text-right">کد تایید</h2>
+              <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 mb-6">
+                <p className="text-sm text-purple-800 text-center">
+                  کد تایید به شماره {mobile} ارسال شد
+                </p>
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2 text-right">
+                  کد تایید
+                </label>
+                <input
+                  type="text"
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value)}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition text-center text-2xl tracking-widest"
+                  placeholder="00000"
+                  inputMode="numeric"
+                  maxLength={5}
+                  dir="ltr"
+                  disabled={sendingOtp}
+                  autoFocus
+                />
+              </div>
+
+              <div className="mt-4">
+                <button
+                  type="button"
+                  onClick={handleResendOtp}
+                  disabled={sendingOtp}
+                  className="text-sm text-purple-600 hover:text-purple-700 disabled:text-gray-400"
+                >
+                  {sendingOtp ? (
+                    <>
+                      <Loader2 className="w-4 h-4 inline mr-1 animate-spin" />
+                      در حال ارسال...
+                    </>
+                  ) : (
+                    "ارسال مجدد کد"
+                  )}
+                </button>
+              </div>
+            </div>
+          )}
           {currentStep === "confirm" && (
             <div className="text-center py-12">
               <div className="text-6xl mb-4">✅</div>

@@ -21,22 +21,22 @@ class MissionService {
     return [] as unknown[];
   }
 
-  async getMission(id: string): Promise<unknown> {
+  async getMission(_id: string): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async createMission(data: unknown): Promise<unknown> {
+  async createMission(_data: unknown): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async updateMission(id: string, data: unknown): Promise<unknown> {
+  async updateMission(_id: string, _data: unknown): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async deleteMission(id: string): Promise<void> {
+  async deleteMission(_id: string): Promise<void> {
     // empty for now
     return;
   }

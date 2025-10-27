@@ -44,6 +44,9 @@ export default function AdminLayout({
                     <a href="/admin/dashboard" className="block px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100">داشبورد</a>
                   </li>
                   <li>
+                    <a href="/admin/profile" className="block px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100">پروفایل من</a>
+                  </li>
+                  <li>
                     <a href="/admin/users" className="block px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100">مدیریت کاربران</a>
                   </li>
                   <li>

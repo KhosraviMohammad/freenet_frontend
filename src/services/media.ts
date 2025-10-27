@@ -1,27 +1,25 @@
-import { apiClient } from './api';
-
 class MediaService {
   async getMediaItems(): Promise<unknown[]> {
     // empty for now
     return [] as unknown[];
   }
 
-  async getMediaItem(id: string): Promise<unknown> {
+  async getMediaItem(_id: string): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async createMediaItem(data: unknown): Promise<unknown> {
+  async createMediaItem(_data: unknown): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async updateMediaItem(id: string, data: unknown): Promise<unknown> {
+  async updateMediaItem(_id: string, _data: unknown): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async deleteMediaItem(id: string): Promise<void> {
+  async deleteMediaItem(_id: string): Promise<void> {
     // empty for now
     return;
   }

@@ -1,27 +1,25 @@
-import { apiClient } from './api';
-
 class WalletService {
   async getWallets(): Promise<unknown[]> {
     // empty for now
     return [] as unknown[];
   }
 
-  async getWallet(id: string): Promise<unknown> {
+  async getWallet(_id: string): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async createWallet(data: unknown): Promise<unknown> {
+  async createWallet(_data: unknown): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async updateWallet(id: string, data: unknown): Promise<unknown> {
+  async updateWallet(_id: string, _data: unknown): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async deleteWallet(id: string): Promise<void> {
+  async deleteWallet(_id: string): Promise<void> {
     // empty for now
     return;
   }

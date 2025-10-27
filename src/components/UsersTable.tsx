@@ -1,18 +1,24 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { AdminUser, AdminUserFilters } from '@/interfaces';
 import { userService } from '@/services/users';
+import { authService } from '@/services/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { toast } from 'sonner';
 import StatusChangeModal from './StatusChangeModal';
+import UserEditModal from './UserEditModal';
 
 export default function UsersTable() {
+  const router = useRouter();
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState<AdminUserFilters>({});
   const [searchTerm, setSearchTerm] = useState('');
+  const [impersonating, setImpersonating] = useState<string | null>(null);
   const [statusModal, setStatusModal] = useState<{
     isOpen: boolean;
     user: AdminUser | null;
@@ -21,6 +27,13 @@ export default function UsersTable() {
     isOpen: false,
     user: null,
     isLoading: false
+  });
+  const [editModal, setEditModal] = useState<{
+    isOpen: boolean;
+    user: AdminUser | null;
+  }>({
+    isOpen: false,
+    user: null
   });
 
   const loadUsers = useCallback(async () => {
@@ -95,6 +108,61 @@ export default function UsersTable() {
       user: null,
       isLoading: false
     });
+  };
+
+  const handleEdit = (user: AdminUser) => {
+    setEditModal({
+      isOpen: true,
+      user
+    });
+  };
+
+  const handleEditCancel = () => {
+    setEditModal({
+      isOpen: false,
+      user: null
+    });
+  };
+
+  const handleEditUpdated = async () => {
+    await loadUsers(); // Reload the users list
+    setEditModal({
+      isOpen: false,
+      user: null
+    });
+  };
+
+  const handleImpersonate = async (user: AdminUser) => {
+    setImpersonating(user.id);
+    try {
+      const response = await userService.impersonateUser({ mobile: user.mobile });
+      
+      // Store the impersonated user's tokens
+      authService.storeTokens({
+        access_token: response.access_token,
+        refresh_token: response.refresh_token
+      }, true);
+      
+      toast.success(`ورود به عنوان ${user.name} ${user.family} موفقیت آمیز بود`);
+      
+      // Navigate to home page
+      setTimeout(() => {
+        router.push('/');
+      }, 1000);
+    } catch (error) {
+      console.error('Impersonation error:', error);
+      let errorMessage = "خطا در ورود به عنوان کاربر";
+      
+      if (error && typeof error === 'object' && 'message' in error) {
+        errorMessage = (error as { message: string }).message;
+      } else if (error instanceof Error) {
+        errorMessage = error.message;
+      }
+      
+      toast.error(errorMessage);
+    } finally {
+      setImpersonating(null);
+    }
   };
 
   if (loading) {
@@ -221,14 +289,28 @@ export default function UsersTable() {
                     {user.role.name}
                   </td>
                   <td className="px-4 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm whitespace-nowrap">
-                    <div className="flex gap-2">
-                      <Button size="sm" variant="outline">ویرایش</Button>
+                    <div className="flex gap-2 flex-wrap">
+                      <Button 
+                        size="sm" 
+                        variant="outline"
+                        onClick={() => handleEdit(user)}
+                      >
+                        ویرایش
+                      </Button>
                       <Button 
                         size="sm" 
                         variant="secondary"
                         onClick={() => handleStatusChange(user)}
                       >
                         تغییر وضعیت
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="default"
+                        onClick={() => handleImpersonate(user)}
+                        disabled={impersonating === user.id}
+                      >
+                        {impersonating === user.id ? "در حال ورود..." : "ورود به عنوان کاربر"}
                       </Button>
                     </div>
                   </td>
@@ -245,6 +327,13 @@ export default function UsersTable() {
         onStatusChanged={handleStatusChanged}
         user={statusModal.user}
         isLoading={statusModal.isLoading}
+      />
+
+      <UserEditModal
+        isOpen={editModal.isOpen}
+        onClose={handleEditCancel}
+        onUserUpdated={handleEditUpdated}
+        user={editModal.user}
       />
     </div>
   );

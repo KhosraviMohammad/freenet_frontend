@@ -1,5 +1,5 @@
 import { apiClient } from './api';
-import { ServiceUser, UserProfile, UpdateUserProfileRequest, UpdateUserProfileResponse, ChangePasswordRequest, ChangePasswordResponse, ChangeMobileRequest, ChangeMobileResponse, DeleteAccountResponse, AdminUser, AdminUserFilters, CreateAdminUserRequest, CreateAdminUserResponse, UpdateUserStatusRequest, UpdateUserStatusResponse, UpdateUserRoleRequest, UpdateUserRoleResponse, ImpersonateUserRequest, ImpersonateUserResponse } from '@/interfaces';
+import { ServiceUser, UserProfile, UpdateUserProfileRequest, UpdateUserProfileResponse, ChangePasswordRequest, ChangePasswordResponse, ChangeMobileRequest, ChangeMobileResponse, DeleteAccountResponse, AdminUser, AdminUserFilters, CreateAdminUserRequest, CreateAdminUserResponse, UpdateUserStatusRequest, UpdateUserStatusResponse, UpdateUserRoleRequest, UpdateUserRoleResponse, ImpersonateUserRequest, ImpersonateUserResponse, UpdateAdminUserRequest, UpdateAdminUserResponse } from '@/interfaces';
 
 const prefix = '/api/user-management';
 
@@ -58,6 +58,10 @@ class UserService {
       return apiClient.post<ImpersonateUserResponse>(`${prefix}/admin/users/impersonate`, data);
   }
 
+  async updateAdminUser(id: string, data: UpdateAdminUserRequest): Promise<UpdateAdminUserResponse> {
+    return apiClient.patch<UpdateAdminUserResponse>(`${prefix}/admin/users/${id}/update`, data);
+  }
+
   async getUser(id: string): Promise<ServiceUser> {
     return apiClient.get<ServiceUser>(`${prefix}/admin/users/${id}`);
   }
@@ -76,4 +80,4 @@ class UserService {
 }
 
 export const userService = new UserService();
-export const { getUsers, getMyProfile, updateMyProfile, deleteMyAccount, changePassword, changeMobile, getAdminUsers, createAdminUser, updateUserStatus, updateUserRole, impersonateUser, getUser, createUser, updateUser, deleteUser } = userService;
+export const { getUsers, getMyProfile, updateMyProfile, deleteMyAccount, changePassword, changeMobile, getAdminUsers, createAdminUser, updateUserStatus, updateUserRole, impersonateUser, updateAdminUser, getUser, createUser, updateUser, deleteUser } = userService;

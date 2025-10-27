@@ -1,27 +1,25 @@
-import { apiClient } from './api';
-
 class BalanceService {
   async getBalances(): Promise<unknown[]> {
     // empty for now
     return [] as unknown[];
   }
 
-  async getBalance(id: string): Promise<unknown> {
+  async getBalance(_id: string): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async createBalance(data: unknown): Promise<unknown> {
+  async createBalance(_data: unknown): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async updateBalance(id: string, data: unknown): Promise<unknown> {
+  async updateBalance(_id: string, _data: unknown): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async deleteBalance(id: string): Promise<void> {
+  async deleteBalance(_id: string): Promise<void> {
     // empty for now
     return;
   }

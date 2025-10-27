@@ -1,27 +1,25 @@
-import { apiClient } from './api';
-
 class RewardService {
   async getRewards(): Promise<unknown[]> {
     // empty for now
     return [] as unknown[];
   }
 
-  async getReward(id: string): Promise<unknown> {
+  async getReward(_id: string): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async createReward(data: unknown): Promise<unknown> {
+  async createReward(_data: unknown): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async updateReward(id: string, data: unknown): Promise<unknown> {
+  async updateReward(_id: string, _data: unknown): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async deleteReward(id: string): Promise<void> {
+  async deleteReward(_id: string): Promise<void> {
     // empty for now
     return;
   }

@@ -132,3 +132,20 @@ export interface ImpersonateUserResponse {
   access_token: string;
   refresh_token: string;
 }
+
+export interface UpdateAdminUserRequest {
+  name?: string;
+  family?: string;
+  mobile?: string;
+  email?: string;
+  birth_date?: string;
+  avatar_url?: string;
+}
+
+export interface UpdateAdminUserResponse {
+  id: string;
+  name: string;
+  family: string;
+  mobile: string;
+  email: string;
+}

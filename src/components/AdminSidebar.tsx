@@ -18,6 +18,7 @@ import {
   Gift,
   Wallet,
   Shield,
+  UserCircle,
 } from "lucide-react";
 
 export default function AdminSidebar() {
@@ -49,6 +50,19 @@ export default function AdminSidebar() {
             >
               <LayoutDashboard className="w-5 h-5" />
               <span>داشبورد</span>
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/admin/profile"
+              className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+                pathname === "/admin/profile"
+                  ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
+                  : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+              }`}
+            >
+              <UserCircle className="w-5 h-5" />
+              <span>پروفایل من</span>
             </Link>
           </li>
           <li className="pt-2">

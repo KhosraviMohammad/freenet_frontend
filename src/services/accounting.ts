@@ -1,4 +1,3 @@
-import { apiClient } from './api';
 import { AccountingRecord, CreateAccountingRequest, UpdateAccountingRequest } from '@/interfaces';
 
 class AccountingService {
@@ -7,22 +6,22 @@ class AccountingService {
     return [] as AccountingRecord[];
   }
 
-  async getAccountingRecord(id: string): Promise<AccountingRecord> {
+  async getAccountingRecord(_id: string): Promise<AccountingRecord> {
     // empty for now
     return {} as AccountingRecord;
   }
 
-  async createAccountingRecord(data: CreateAccountingRequest): Promise<AccountingRecord> {
+  async createAccountingRecord(_data: CreateAccountingRequest): Promise<AccountingRecord> {
     // empty for now
     return {} as AccountingRecord;
   }
 
-  async updateAccountingRecord(data: UpdateAccountingRequest): Promise<AccountingRecord> {
+  async updateAccountingRecord(_data: UpdateAccountingRequest): Promise<AccountingRecord> {
     // empty for now
     return {} as AccountingRecord;
   }
 
-  async deleteAccountingRecord(id: string): Promise<void> {
+  async deleteAccountingRecord(_id: string): Promise<void> {
     // empty for now
     return;
   }

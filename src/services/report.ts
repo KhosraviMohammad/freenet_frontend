@@ -1,27 +1,25 @@
-import { apiClient } from './api';
-
 class ReportService {
   async getReports(): Promise<unknown[]> {
     // empty for now
     return [] as unknown[];
   }
 
-  async getReport(id: string): Promise<unknown> {
+  async getReport(_id: string): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async createReport(data: unknown): Promise<unknown> {
+  async createReport(_data: unknown): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async updateReport(id: string, data: unknown): Promise<unknown> {
+  async updateReport(_id: string, _data: unknown): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async deleteReport(id: string): Promise<void> {
+  async deleteReport(_id: string): Promise<void> {
     // empty for now
     return;
   }

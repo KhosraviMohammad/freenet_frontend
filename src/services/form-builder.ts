@@ -1,27 +1,25 @@
-import { apiClient } from './api';
-
 class FormBuilderService {
   async getForms(): Promise<unknown[]> {
     // empty for now
     return [] as unknown[];
   }
 
-  async getForm(id: string): Promise<unknown> {
+  async getForm(_id: string): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async createForm(data: unknown): Promise<unknown> {
+  async createForm(_data: unknown): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async updateForm(id: string, data: unknown): Promise<unknown> {
+  async updateForm(_id: string, _data: unknown): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async deleteForm(id: string): Promise<void> {
+  async deleteForm(_id: string): Promise<void> {
     // empty for now
     return;
   }

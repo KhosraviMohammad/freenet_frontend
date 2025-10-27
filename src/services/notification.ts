@@ -1,27 +1,25 @@
-import { apiClient } from './api';
-
 class NotificationService {
   async getNotifications(): Promise<unknown[]> {
     // empty for now
     return [] as unknown[];
   }
 
-  async getNotification(id: string): Promise<unknown> {
+  async getNotification(_id: string): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async createNotification(data: unknown): Promise<unknown> {
+  async createNotification(_data: unknown): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async updateNotification(id: string, data: unknown): Promise<unknown> {
+  async updateNotification(_id: string, _data: unknown): Promise<unknown> {
     // empty for now
     return {} as unknown;
   }
 
-  async deleteNotification(id: string): Promise<void> {
+  async deleteNotification(_id: string): Promise<void> {
     // empty for now
     return;
   }
