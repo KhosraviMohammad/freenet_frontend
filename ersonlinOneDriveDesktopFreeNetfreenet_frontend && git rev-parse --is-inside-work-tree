@@ -1,0 +1,34 @@
+warning: in the working copy of 'src/components/LoginForm.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/ProviderRegisterForm.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/StatusChangeModal.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/lib/utils.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/services/api.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/services/files.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/services/users.ts', LF will be replaced by CRLF the next time Git touches it
+ src/app/admin/media/page.tsx               |  14 [32m+[m[31m-[m
+ src/app/admin/roles/page.tsx               |   4 [32m+[m[31m-[m
+ src/app/admin/users/page.tsx               |   7 [32m+[m[31m-[m
+ src/app/providers/register/page.tsx        |   2 [32m+[m[31m-[m
+ src/components/AddUserModal.tsx            | 275 [32m+++++++++++++++++++[m[31m-[m
+ src/components/AdminSidebar.tsx            |  98 [32m++++++[m[31m-[m
+ src/components/DeleteConfirmationModal.tsx |   2 [32m+[m[31m-[m
+ src/components/EditUserModal.tsx           |   2 [32m+[m[31m-[m
+ src/components/LoginForm.tsx               | 113 [32m++++++[m[31m---[m
+ src/components/MediaServiceTable.tsx       |  37 [32m+[m[31m--[m
+ src/components/Navbar.tsx                  | 184 [32m++++++++++++[m[31m--[m
+ src/components/ProfileInfo.tsx             |  25 [32m+[m[31m-[m
+ src/components/ProviderRegisterForm.tsx    | 395 [32m+++++++++++++++++++[m[31m----------[m
+ src/components/StatusChangeModal.tsx       |   2 [32m+[m[31m-[m
+ src/components/UserEditModal.tsx           |   2 [32m+[m[31m-[m
+ src/components/UsersTable.tsx              |  44 [32m+++[m[31m-[m
+ src/interfaces/user.ts                     |  16 [32m+[m[31m-[m
+ src/lib/utils.ts                           |  37 [32m+++[m
+ src/services/api.ts                        |  46 [32m+++[m[31m-[m
+ src/services/auth.ts                       |  76 [32m+++++[m[31m-[m
+ src/services/files.ts                      |  12 [32m+[m[31m-[m
+ src/services/groups.ts                     |  18 [32m+[m[31m-[m
+ src/services/media.ts                      |  46 [32m++[m[31m--[m
+ src/services/otp.ts                        |  30 [32m++[m[31m-[m
+ src/services/providers.ts                  |  18 [32m+[m[31m-[m
+ src/services/users.ts                      |   5 [32m+[m[31m-[m
+ 26 files changed, 1164 insertions(+), 346 deletions(-)

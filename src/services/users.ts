@@ -4,6 +4,9 @@ import { ServiceUser, UserProfile, UpdateUserProfileRequest, UpdateUserProfileRe
 const prefix = '/api/user-management';
 
 class UserService {
+  async logout(): Promise<{ message: string }> {
+    return apiClient.post<{ message: string }>(`${prefix}/auth/logout`);
+  }
   async getUsers(): Promise<ServiceUser[]> {
     return apiClient.get<ServiceUser[]>(`${prefix}/users`);
   }
@@ -80,4 +83,4 @@ class UserService {
 }
 
 export const userService = new UserService();
-export const { getUsers, getMyProfile, updateMyProfile, deleteMyAccount, changePassword, changeMobile, getAdminUsers, createAdminUser, updateUserStatus, updateUserRole, impersonateUser, updateAdminUser, getUser, createUser, updateUser, deleteUser } = userService;
+export const { logout, getUsers, getMyProfile, updateMyProfile, deleteMyAccount, changePassword, changeMobile, getAdminUsers, createAdminUser, updateUserStatus, updateUserRole, impersonateUser, updateAdminUser, getUser, createUser, updateUser, deleteUser } = userService;

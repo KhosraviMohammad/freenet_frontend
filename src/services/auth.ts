@@ -43,6 +43,8 @@ class AuthService {
     sessionStorage.removeItem('access_token');
     sessionStorage.removeItem('refresh_token');
     sessionStorage.removeItem('isAuthenticated');
+    // Clear impersonation data on logout
+    this.clearImpersonation();
   }
 
   async refreshToken(): Promise<LoginResponse> {
@@ -59,10 +61,82 @@ class AuthService {
   async logoutFromServer(): Promise<{ message: string }> {
     return apiClient.post<{ message: string }>('/auth/logout');
   }
+
+  // Impersonation methods
+  storeAdminTokensForImpersonation(): void {
+    if (typeof window === 'undefined') return;
+    
+    const currentTokens = this.getStoredTokens();
+    if (!currentTokens) return;
+
+    // Store original admin tokens in the same storage type being used
+    const storage = localStorage.getItem('access_token') ? localStorage : sessionStorage;
+    storage.setItem('admin_access_token', currentTokens.access_token);
+    storage.setItem('admin_refresh_token', currentTokens.refresh_token);
+    storage.setItem('isImpersonating', 'true');
+  }
+
+  isImpersonating(): boolean {
+    if (typeof window === 'undefined') return false;
+    return localStorage.getItem('isImpersonating') === 'true' || sessionStorage.getItem('isImpersonating') === 'true';
+  }
+
+  getAdminTokens(): TokenStorage | null {
+    if (typeof window === 'undefined') return null;
+
+    const adminAccessToken = localStorage.getItem('admin_access_token') || sessionStorage.getItem('admin_access_token');
+    const adminRefreshToken = localStorage.getItem('admin_refresh_token') || sessionStorage.getItem('admin_refresh_token');
+
+    if (!adminAccessToken || !adminRefreshToken) return null;
+
+    return {
+      access_token: adminAccessToken,
+      refresh_token: adminRefreshToken,
+    };
+  }
+
+  switchBackToAdmin(): void {
+    if (typeof window === 'undefined') return;
+
+    const adminTokens = this.getAdminTokens();
+    if (!adminTokens) return;
+
+    // Restore admin tokens
+    const storage = localStorage.getItem('admin_access_token') ? localStorage : sessionStorage;
+    storage.setItem('access_token', adminTokens.access_token);
+    storage.setItem('refresh_token', adminTokens.refresh_token);
+    
+    // Clear impersonation flags
+    this.clearImpersonation();
+  }
+
+  clearImpersonation(): void {
+    if (typeof window === 'undefined') return;
+
+    localStorage.removeItem('admin_access_token');
+    localStorage.removeItem('admin_refresh_token');
+    localStorage.removeItem('isImpersonating');
+    sessionStorage.removeItem('admin_access_token');
+    sessionStorage.removeItem('admin_refresh_token');
+    sessionStorage.removeItem('isImpersonating');
+  }
 }
 
 // Export singleton instance
 export const authService = new AuthService();
 
 // Export individual methods for convenience
-export const { login, storeTokens, getStoredTokens, isAuthenticated, logout, refreshToken, logoutFromServer } = authService;
+export const { 
+  login, 
+  storeTokens, 
+  getStoredTokens, 
+  isAuthenticated, 
+  logout, 
+  refreshToken, 
+  logoutFromServer,
+  storeAdminTokensForImpersonation,
+  isImpersonating,
+  getAdminTokens,
+  switchBackToAdmin,
+  clearImpersonation
+} = authService;

@@ -2,8 +2,9 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { AdminUser, AdminUserFilters } from '@/interfaces';
+import { AdminUser, AdminUserFilters, Role } from '@/interfaces';
 import { userService } from '@/services/users';
+import { roleService } from '@/services/roles';
 import { authService } from '@/services/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,12 +13,17 @@ import { toast } from 'sonner';
 import StatusChangeModal from './StatusChangeModal';
 import UserEditModal from './UserEditModal';
 
-export default function UsersTable() {
+interface UsersTableProps {
+  refreshTrigger?: number;
+}
+
+export default function UsersTable({ refreshTrigger }: UsersTableProps) {
   const router = useRouter();
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState<AdminUserFilters>({});
   const [searchTerm, setSearchTerm] = useState('');
+  const [roles, setRoles] = useState<Role[]>([]);
   const [impersonating, setImpersonating] = useState<string | null>(null);
   const [statusModal, setStatusModal] = useState<{
     isOpen: boolean;
@@ -51,6 +57,27 @@ export default function UsersTable() {
   useEffect(() => {
     loadUsers();
   }, [filters, loadUsers]);
+
+  // Refresh when refreshTrigger changes
+  useEffect(() => {
+    if (refreshTrigger !== undefined && refreshTrigger > 0) {
+      loadUsers();
+    }
+  }, [refreshTrigger, loadUsers]);
+
+  // Load roles for role filter (same source as Roles page)
+  useEffect(() => {
+    const loadRoles = async () => {
+      try {
+        const rolesData = await roleService.getRoles();
+        setRoles(rolesData);
+      } catch (error) {
+        console.error('Error loading roles:', error);
+      }
+    };
+
+    loadRoles();
+  }, []);
 
   const handleSearch = () => {
     setFilters(prev => ({ ...prev, search: searchTerm }));
@@ -135,6 +162,9 @@ export default function UsersTable() {
   const handleImpersonate = async (user: AdminUser) => {
     setImpersonating(user.id);
     try {
+      // Store current admin tokens before impersonating
+      authService.storeAdminTokensForImpersonation();
+      
       const response = await userService.impersonateUser({ mobile: user.mobile });
       
       // Store the impersonated user's tokens
@@ -214,9 +244,9 @@ export default function UsersTable() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="ALL">همه</SelectItem>
-                <SelectItem value="admin">مدیر</SelectItem>
-                <SelectItem value="user">کاربر</SelectItem>
-                <SelectItem value="moderator">ناظر</SelectItem>
+                {roles.map((role) => (
+                  <SelectItem key={role.id} value={role.name}>{role.name}</SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>

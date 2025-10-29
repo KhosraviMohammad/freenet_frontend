@@ -1,13 +1,15 @@
 import { apiClient } from './api';
 import { FileUploadResponse, PresignedUrlResponse, PublicUrlResponse, FileDeleteResponse, FileUploadOptions, FileErrorResponse } from '@/interfaces';
 
+const prefix = '/api/media';
+
 class FileService {
   async uploadFile(file: File, options?: FileUploadOptions): Promise<FileUploadResponse> {
     const formData = new FormData();
     formData.append('file', file);
 
     try {
-      const response = await fetch(`${apiClient['baseURL']}/files/upload`, {
+      const response = await fetch(`${apiClient.baseURL}${prefix}/files/upload`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${this.getAuthToken()}`,
@@ -45,7 +47,7 @@ class FileService {
       queryParams.append('expiry', expiry.toString());
     }
     
-    const endpoint = `/files/presigned?${queryParams.toString()}`;
+    const endpoint = `${prefix}/files/presigned?${queryParams.toString()}`;
     return apiClient.get<PresignedUrlResponse>(endpoint);
   }
 
@@ -53,7 +55,7 @@ class FileService {
     const queryParams = new URLSearchParams();
     queryParams.append('fileName', fileName);
     
-    const endpoint = `/files/public?${queryParams.toString()}`;
+    const endpoint = `${prefix}/files/public?${queryParams.toString()}`;
     return apiClient.get<PublicUrlResponse>(endpoint);
   }
 
@@ -61,11 +63,11 @@ class FileService {
     const queryParams = new URLSearchParams();
     queryParams.append('fileName', fileName);
     
-    const endpoint = `/files/delete?${queryParams.toString()}`;
+    const endpoint = `${prefix}/files/delete?${queryParams.toString()}`;
     return apiClient.delete<FileDeleteResponse>(endpoint);
   }
 
-  private getAuthToken(): string | null {
+  getAuthToken(): string | null {
     if (typeof window === 'undefined') return null;
     return localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
   }

@@ -9,10 +9,11 @@ import AddUserModal from "@/components/AddUserModal";
 
 export default function UsersPage() {
   const [showAddModal, setShowAddModal] = useState(false);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   const handleUserAdded = () => {
-    // The UsersTable will automatically reload when a user is added
-    // since it manages its own state
+    // Trigger refresh of the users table
+    setRefreshTrigger(prev => prev + 1);
   };
 
   return (
@@ -31,7 +32,7 @@ export default function UsersPage() {
         </Button>
       </div>
 
-      <UsersTable />
+      <UsersTable refreshTrigger={refreshTrigger} />
       <AddUserModal
         isOpen={showAddModal}
         onClose={() => setShowAddModal(false)}

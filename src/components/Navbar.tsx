@@ -1,13 +1,20 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
+import { Menu, X, LogOut, LayoutDashboard, ArrowLeftRight } from "lucide-react";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { authService } from "@/services/auth";
+import { userService } from "@/services/users";
+import { toast } from "sonner";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isImpersonating, setIsImpersonating] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -16,6 +23,63 @@ export default function Navbar() {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // Initialize and react to auth changes via storage events
+  useEffect(() => {
+    setIsAuthenticated(authService.isAuthenticated());
+    setIsImpersonating(authService.isImpersonating());
+    
+    const checkAuth = () => {
+      setIsAuthenticated(authService.isAuthenticated());
+      setIsImpersonating(authService.isImpersonating());
+    };
+    
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'isAuthenticated' || e.key === 'isImpersonating') {
+        checkAuth();
+      }
+    };
+    
+    // Also check on focus in case storage changed in same tab
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('focus', checkAuth);
+    
+    // Poll for changes (for same-tab updates)
+    const interval = setInterval(checkAuth, 1000);
+    
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('focus', checkAuth);
+      clearInterval(interval);
+    };
+  }, []);
+
+  const handleLogout = useCallback(async () => {
+    try {
+      try {
+        await userService.logout();
+      } catch {
+        // ignore server logout errors
+      }
+      authService.logout();
+    } finally {
+      setIsAuthenticated(false);
+      setIsImpersonating(false);
+      router.replace('/login');
+    }
+  }, [router]);
+
+  const handleSwitchBackToAdmin = useCallback(() => {
+    try {
+      authService.switchBackToAdmin();
+      setIsImpersonating(false);
+      toast.success('بازگشت به حساب ادمین موفقیت آمیز بود');
+      router.push('/admin/dashboard');
+    } catch (error) {
+      console.error('Switch back error:', error);
+      toast.error('خطا در بازگشت به حساب ادمین');
+    }
+  }, [router]);
 
   return (
     <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
@@ -68,19 +132,51 @@ export default function Navbar() {
 
           {/* Action Buttons */}
           <div className="hidden sm:flex items-center gap-3">
-            <Link href="/login">
-              <Button className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-6 py-2 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 border-0">
-                ورود به حساب کاربری
-              </Button>
-            </Link>
-            <Link href="/providers/register">
-              <Button
-                variant="outline"
-                className="px-6 py-2 rounded-full border-2 border-purple-400 text-purple-700 hover:border-purple-600 hover:text-purple-900 hover:bg-purple-50 transition-all duration-300 transform hover:scale-105"
-              >
-                ثبت‌نام
-              </Button>
-            </Link>
+            {isAuthenticated ? (
+              <>
+                {isImpersonating && (
+                  <Button
+                    onClick={handleSwitchBackToAdmin}
+                    className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-4 py-2 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 border-0 flex items-center gap-2"
+                  >
+                    <ArrowLeftRight className="w-4 h-4" />
+                    بازگشت به ادمین
+                  </Button>
+                )}
+                <Link href="/admin/dashboard">
+                  <Button
+                    variant="outline"
+                    className="px-4 py-2 rounded-full border-2 border-purple-400 text-purple-700 hover:border-purple-600 hover:text-purple-900 hover:bg-purple-50 transition-all duration-300 transform hover:scale-105 flex items-center gap-2"
+                  >
+                    <LayoutDashboard className="w-4 h-4" />
+                    پنل
+                  </Button>
+                </Link>
+                <Button
+                  onClick={handleLogout}
+                  className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-4 py-2 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 border-0 flex items-center gap-2"
+                >
+                  <LogOut className="w-4 h-4" />
+                  خروج
+                </Button>
+              </>
+            ) : (
+              <>
+                <Link href="/login">
+                  <Button className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-6 py-2 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 border-0">
+                    ورود به حساب کاربری
+                  </Button>
+                </Link>
+                <Link href="/providers/register">
+                  <Button
+                    variant="outline"
+                    className="px-6 py-2 rounded-full border-2 border-purple-400 text-purple-700 hover:border-purple-600 hover:text-purple-900 hover:bg-purple-50 transition-all duration-300 transform hover:scale-105"
+                  >
+                    ثبت‌نام
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -135,19 +231,51 @@ export default function Navbar() {
               </Button>
             </Link>
             <div className="pt-2 space-y-2">
-              <Link href="/login" onClick={() => setIsOpen(false)}>
-                <Button className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white py-3 rounded-full shadow-lg">
-                  ورود به حساب کاربری
-                </Button>
-              </Link>
-              <Link href="/providers/register" onClick={() => setIsOpen(false)}>
-                <Button 
-                  variant="outline" 
-                  className="w-full border-2 border-purple-400 text-purple-700 hover:border-purple-600 hover:text-purple-900 hover:bg-purple-50 py-3 rounded-full"
-                >
-                  ثبت‌نام
-                </Button>
-              </Link>
+              {isAuthenticated ? (
+                <>
+                  {isImpersonating && (
+                    <Button 
+                      onClick={() => { setIsOpen(false); handleSwitchBackToAdmin(); }}
+                      className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-3 rounded-full shadow-lg flex items-center justify-center gap-2"
+                    >
+                      <ArrowLeftRight className="w-4 h-4" />
+                      بازگشت به ادمین
+                    </Button>
+                  )}
+                  <Link href="/admin/dashboard" onClick={() => setIsOpen(false)}>
+                    <Button 
+                      variant="outline" 
+                      className="w-full border-2 border-purple-400 text-purple-700 hover:border-purple-600 hover:text-purple-900 hover:bg-purple-50 py-3 rounded-full flex items-center justify-center gap-2"
+                    >
+                      <LayoutDashboard className="w-4 h-4" />
+                      پنل
+                    </Button>
+                  </Link>
+                  <Button 
+                    onClick={() => { setIsOpen(false); handleLogout(); }}
+                    className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white py-3 rounded-full shadow-lg flex items-center justify-center gap-2"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    خروج
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Link href="/login" onClick={() => setIsOpen(false)}>
+                    <Button className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white py-3 rounded-full shadow-lg">
+                      ورود به حساب کاربری
+                    </Button>
+                  </Link>
+                  <Link href="/providers/register" onClick={() => setIsOpen(false)}>
+                    <Button 
+                      variant="outline" 
+                      className="w-full border-2 border-purple-400 text-purple-700 hover:border-purple-600 hover:text-purple-900 hover:bg-purple-50 py-3 rounded-full"
+                    >
+                      ثبت‌نام
+                    </Button>
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>

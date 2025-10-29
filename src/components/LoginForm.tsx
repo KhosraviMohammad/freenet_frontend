@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Eye, EyeOff, Loader2, ArrowRight } from "lucide-react";
@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { toast, Toaster } from "sonner";
 import { authService } from "@/services/auth";
 import { otpService } from "@/services/otp";
+import { maskPhoneNumber } from "@/lib/utils";
+import { LoginResponse } from "@/interfaces/auth";
 
 type LoginStep = "credentials" | "otp";
 
@@ -22,23 +24,51 @@ export default function LoginForm() {
   const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [sendingOtp, setSendingOtp] = useState(false);
+  const [pendingTokens, setPendingTokens] = useState<LoginResponse | null>(null);
   const [currentStep, setCurrentStep] = useState<LoginStep>("credentials");
+  const [resendCooldown, setResendCooldown] = useState(0);
 
   const handleCredentialsSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSendingOtp(true);
+    setIsLoading(true);
 
+    // Step 1: Verify credentials
     try {
-      // Send OTP
+      const data = await authService.login({ mobile, password });
+      setPendingTokens(data);
+    } catch (error: unknown) {
+      console.error("Login error:", error);
+      const errorMessage = error instanceof Error ? error.message : "ورود ناموفق بود. لطفاً شماره تلفن یا رمز عبور را بررسی کنید";
+
+      switch (errorMessage) {
+        case "HTTP 400: Bad Request":
+          toast.error("درخواست نامعتبر");
+          break;
+        case "HTTP 401: Unauthorized":
+          toast.error("رمز عبور یا شماره اشتباه است");
+          break;
+        case "HTTP 404: Not Found":
+          toast.error("کاربر یافت نشد");
+          break;
+        default:
+          toast.error(errorMessage || "خطا در ورود");
+      }
+      setIsLoading(false);
+      return; // Do not proceed to OTP when credentials fail
+    }
+
+    // Step 2: Send OTP
+    try {
       await otpService.sendOtp(mobile);
       toast.success("کد تایید ارسال شد");
       setCurrentStep("otp");
+      setResendCooldown(120); // Start 120 second countdown
     } catch (error: unknown) {
       console.error("OTP send error:", error);
       const errorMessage = error instanceof Error ? error.message : "خطا در ارسال کد تایید";
-      toast.error(errorMessage);
+      toast.error(errorMessage || "خطا در ارسال کد تایید");
     } finally {
-      setSendingOtp(false);
+      setIsLoading(false);
     }
   };
 
@@ -55,47 +85,34 @@ export default function LoginForm() {
         return;
       }
 
-      // Complete login
-      const data = await authService.login({ mobile, password });
-      
-      // Store tokens
-      authService.storeTokens(data, rememberMe);
+      // Store tokens obtained after credentials were validated
+      if (!pendingTokens) {
+        toast.error("اطلاعات ورود یافت نشد. لطفاً دوباره تلاش کنید");
+        setCurrentStep("credentials");
+        return;
+      }
+      authService.storeTokens(pendingTokens, rememberMe);
 
       toast.success("ورود با موفقیت انجام شد");
       router.push("/admin/dashboard");
     } catch (error: unknown) {
-      console.error("Login error:", error);
-      
-      const errorMessage = error instanceof Error ? error.message : "خطا در ورود";
-      
-      if (errorMessage) {
-        switch (errorMessage) {
-          case "HTTP 400: Bad Request":
-            toast.error("درخواست نامعتبر");
-            break;
-          case "HTTP 401: Unauthorized":
-            toast.error("اطلاعات کاربری اشتباه است");
-            break;
-          case "HTTP 404: Not Found":
-            toast.error("کاربر یافت نشد");
-            break;
-          default:
-            toast.error(errorMessage || "خطا در ورود");
-        }
-      } else {
-        toast.error("خطا در اتصال به سرور");
-      }
+      console.error("OTP verification/complete login error:", error);
+      const errorMessage = error instanceof Error ? error.message : "خطا در تایید کد";
+      toast.error(errorMessage || "خطا در تایید کد");
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleResendOtp = async () => {
+    if (resendCooldown > 0) return; // Prevent resend if cooldown is active
+    
     setSendingOtp(true);
     try {
       await otpService.sendOtp(mobile);
       toast.success("کد تایید مجدداً ارسال شد");
       setOtp("");
+      setResendCooldown(120); // Reset countdown to 120 seconds
     } catch {
       toast.error("خطا در ارسال مجدد کد");
     } finally {
@@ -103,9 +120,20 @@ export default function LoginForm() {
     }
   };
 
+  // Countdown timer effect
+  useEffect(() => {
+    if (resendCooldown > 0) {
+      const timer = setTimeout(() => {
+        setResendCooldown(resendCooldown - 1);
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [resendCooldown]);
+
   const handleBackToCredentials = () => {
     setCurrentStep("credentials");
     setOtp("");
+    setResendCooldown(0); // Reset countdown when going back
     otpService.clearToken();
   };
 
@@ -138,7 +166,7 @@ export default function LoginForm() {
               autoComplete="tel"
               dir="ltr"
               required
-              disabled={sendingOtp}
+              disabled={isLoading}
             />
           </div>
 
@@ -155,7 +183,7 @@ export default function LoginForm() {
                 className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition"
                 placeholder="••••••••"
                 required
-                disabled={sendingOtp}
+                disabled={isLoading}
               />
               <button
                 type="button"
@@ -185,16 +213,16 @@ export default function LoginForm() {
 
           <Button
             type="submit"
-            disabled={sendingOtp}
+            disabled={isLoading}
             className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-3 rounded-lg font-semibold transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
           >
-            {sendingOtp ? (
+            {isLoading ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                در حال ارسال کد...
+                در حال بررسی...
               </>
             ) : (
-              "ارسال کد تایید"
+              "ورود"
             )}
           </Button>
         </form>
@@ -202,7 +230,7 @@ export default function LoginForm() {
         <form onSubmit={handleOtpVerification} className="space-y-6">
           <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 mb-4">
             <p className="text-sm text-purple-800 text-center">
-              کد تایید به شماره {mobile} ارسال شد
+              کد تایید به شماره {maskPhoneNumber(mobile)} ارسال شد
             </p>
           </div>
 
@@ -245,10 +273,16 @@ export default function LoginForm() {
             <button
               type="button"
               onClick={handleResendOtp}
-              disabled={sendingOtp}
+              disabled={sendingOtp || resendCooldown > 0}
               className="text-sm text-purple-600 hover:text-purple-700 disabled:text-gray-400"
             >
-              ارسال مجدد کد
+              {resendCooldown > 0 ? (
+                `ارسال مجدد کد (${Math.floor(resendCooldown / 60)}:${String(resendCooldown % 60).padStart(2, '0')})`
+              ) : sendingOtp ? (
+                "در حال ارسال..."
+              ) : (
+                "ارسال مجدد کد"
+              )}
             </button>
             <button
               type="button"

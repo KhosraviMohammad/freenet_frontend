@@ -17,8 +17,8 @@ export default function ProfileInfo({ profile, onProfileUpdated }: ProfileInfoPr
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState<UpdateUserProfileRequest>({
-    first_name: profile.first_name,
-    last_name: profile.last_name,
+    name: profile.name,
+    family: profile.family,
     email: profile.email,
   });
 
@@ -41,8 +41,8 @@ export default function ProfileInfo({ profile, onProfileUpdated }: ProfileInfoPr
 
   const handleCancel = () => {
     setFormData({
-      first_name: profile.first_name,
-      last_name: profile.last_name,
+      name: profile.name,
+      family: profile.family,
       email: profile.email,
     });
     setIsEditing(false);
@@ -64,8 +64,8 @@ export default function ProfileInfo({ profile, onProfileUpdated }: ProfileInfoPr
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1 text-right">نام</label>
             <Input
-              value={formData.first_name}
-              onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
+              value={formData.name || ''}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               placeholder="نام"
               className="text-right"
             />
@@ -74,8 +74,8 @@ export default function ProfileInfo({ profile, onProfileUpdated }: ProfileInfoPr
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1 text-right">نام خانوادگی</label>
             <Input
-              value={formData.last_name}
-              onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
+              value={formData.family || ''}
+              onChange={(e) => setFormData({ ...formData, family: e.target.value })}
               placeholder="نام خانوادگی"
               className="text-right"
             />
@@ -103,19 +103,16 @@ export default function ProfileInfo({ profile, onProfileUpdated }: ProfileInfoPr
         </form>
       ) : (
         <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-500 mb-1 text-right">نام کاربری</label>
-            <p className="text-gray-800 text-right">{profile.username}</p>
-          </div>
+          {/* Backend does not provide username; we omit it to avoid confusion */}
 
           <div>
             <label className="block text-sm font-medium text-gray-500 mb-1 text-right">نام</label>
-            <p className="text-gray-800 text-right">{profile.first_name || '-'}</p>
+            <p className="text-gray-800 text-right">{profile.name || '-'}</p>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-500 mb-1 text-right">نام خانوادگی</label>
-            <p className="text-gray-800 text-right">{profile.last_name || '-'}</p>
+            <p className="text-gray-800 text-right">{profile.family || '-'}</p>
           </div>
 
           <div>

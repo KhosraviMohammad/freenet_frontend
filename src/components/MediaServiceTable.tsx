@@ -39,40 +39,9 @@ export default function MediaServiceTable() {
   const loadMediaItems = async () => {
     try {
       setLoading(true);
-      // Mock data since service is empty
-      const mockData: MediaRecord[] = [
-        {
-          id: '1',
-          fileName: 'profile-pic-001.jpg',
-          originalName: 'تصویر پروفایل.jpg',
-          type: 'image',
-          size: 2048576,
-          uploadedBy: 'احمد محمدی',
-          uploadedAt: '2024-01-15',
-          url: '/media/profile-pic-001.jpg'
-        },
-        {
-          id: '2',
-          fileName: 'intro-video.mp4',
-          originalName: 'ویدیو معرفی.mp4',
-          type: 'video',
-          size: 15728640,
-          uploadedBy: 'فاطمه احمدی',
-          uploadedAt: '2024-01-14',
-          url: '/media/intro-video.mp4'
-        },
-        {
-          id: '3',
-          fileName: 'manual.pdf',
-          originalName: 'راهنمای کاربری.pdf',
-          type: 'document',
-          size: 5242880,
-          uploadedBy: 'علی رضایی',
-          uploadedAt: '2024-01-13',
-          url: '/media/manual.pdf'
-        }
-      ];
-      setMediaItems(mockData);
+      const data = await mediaService.getMediaItems();
+      // Ensure data matches local interface shape
+      setMediaItems(Array.isArray(data) ? (data as unknown as MediaRecord[]) : []);
     } catch (error) {
       console.error('Error loading media items:', error);
     } finally {

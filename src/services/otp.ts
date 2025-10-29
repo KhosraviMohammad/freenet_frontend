@@ -1,5 +1,29 @@
 // OTP Service for Lotus-Tel integration
-const OTP_BASE_URL = 'https://freenetstaging.lotustel.ir/api/external/lotus-tel';
+const BASE_URL = 'https://freenetstaging.lotustel.ir';
+const OTP_PATH = '/api/external/lotus-tel';
+
+// Check if running locally (must be both development mode AND localhost)
+const isRunningLocally = (): boolean => {
+  // Must be in development mode
+  if (process.env.NODE_ENV !== 'development') {
+    return false;
+  }
+  
+  // If in browser, must be on localhost
+  if (typeof window !== 'undefined') {
+    const hostname = window.location.hostname;
+    // Only use proxy when explicitly on localhost or 127.0.0.1
+    return hostname === 'localhost' || hostname === '127.0.0.1';
+  }
+  
+  // Server-side: in development mode, assume localhost (since we can't check hostname)
+  // This is safe because server-side code in Next.js only runs during build/SSR
+  return true;
+};
+
+const OTP_BASE_URL = isRunningLocally()
+  ? '/api/proxy' + OTP_PATH  // Use Next.js proxy only when running locally
+  : BASE_URL + OTP_PATH;      // Use direct URL in production/staging
 
 interface GetTokenResponse {
   code: number;
@@ -11,7 +35,7 @@ interface GetTokenResponse {
 }
 
 interface SendOtpRequest {
-  MessageId: number;
+  MessageId: string;
   MobileNo: string;
 }
 
@@ -72,7 +96,7 @@ class OtpService {
           'Authorization': `Bearer ${this.accessToken}`,
         },
         body: JSON.stringify({
-          MessageId: 1,
+          MessageId: '1',
           MobileNo: mobileNo,
         } as SendOtpRequest),
       });

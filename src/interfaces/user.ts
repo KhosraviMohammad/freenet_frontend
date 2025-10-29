@@ -17,29 +17,27 @@ export interface UserWithRole {
 
 export interface UserProfile {
   id: string;
-  username: string;
   email: string;
   mobile: string;
-  first_name: string;
-  last_name: string;
+  name: string;
+  family: string;
   status: string;
-  role: Record<string, unknown>;
+  // Some APIs also return status_message, role_id, etc. Add if needed.
   created_at: string;
   updated_at: string;
 }
 
 export interface UpdateUserProfileRequest {
-  first_name?: string;
-  last_name?: string;
+  name?: string;
+  family?: string;
   email?: string;
 }
 
 export interface UpdateUserProfileResponse {
   id: string;
-  username: string;
   email: string;
-  first_name: string;
-  last_name: string;
+  name: string;
+  family: string;
   updated_at: string;
 }
 

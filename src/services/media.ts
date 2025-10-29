@@ -1,31 +1,39 @@
+import { apiClient } from './api';
+
+const prefix = '/api/media';
+
+type MediaType = 'image' | 'video' | 'document' | 'audio';
+
+export interface MediaItem {
+  id: string;
+  fileName: string;
+  originalName: string;
+  type: MediaType;
+  size: number;
+  uploadedBy: string;
+  uploadedAt: string;
+  url: string;
+}
+
 class MediaService {
-  async getMediaItems(): Promise<unknown[]> {
-    // empty for now
-    return [] as unknown[];
+  async getMediaItems(): Promise<MediaItem[]> {
+    return apiClient.get<MediaItem[]>(`${prefix}/files`);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  async getMediaItem(_id: string): Promise<unknown> {
-    // empty for now
-    return {} as unknown;
+  async getMediaItem(id: string): Promise<MediaItem> {
+    return apiClient.get<MediaItem>(`${prefix}/files/${id}`);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  async createMediaItem(_data: unknown): Promise<unknown> {
-    // empty for now
-    return {} as unknown;
+  async createMediaItem(data: Partial<MediaItem>): Promise<MediaItem> {
+    return apiClient.post<MediaItem>(`${prefix}/files`, data);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  async updateMediaItem(_id: string, _data: unknown): Promise<unknown> {
-    // empty for now
-    return {} as unknown;
+  async updateMediaItem(id: string, data: Partial<MediaItem>): Promise<MediaItem> {
+    return apiClient.put<MediaItem>(`${prefix}/files/${id}`, data);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  async deleteMediaItem(_id: string): Promise<void> {
-    // empty for now
-    return;
+  async deleteMediaItem(id: string): Promise<void> {
+    return apiClient.delete<void>(`${prefix}/files/${id}`);
   }
 }
 

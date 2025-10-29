@@ -1,13 +1,41 @@
 // Base API client configuration and HTTP methods
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://freenetstaging.lotustel.ir';
+// Use proxy only when running locally to avoid CORS issues
+const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://freenetstaging.lotustel.ir';
+
+// Check if running locally (must be both development mode AND localhost)
+const isRunningLocally = (): boolean => {
+  // Must be in development mode
+  if (process.env.NODE_ENV !== 'development') {
+    return false;
+  }
+  
+  // If in browser, must be on localhost
+  if (typeof window !== 'undefined') {
+    const hostname = window.location.hostname;
+    // Only use proxy when explicitly on localhost or 127.0.0.1
+    return hostname === 'localhost' || hostname === '127.0.0.1';
+  }
+  
+  // Server-side: in development mode, assume localhost (since we can't check hostname)
+  // This is safe because server-side code in Next.js only runs during build/SSR
+  return true;
+};
+
+const API_BASE_URL = isRunningLocally()
+  ? '/api/proxy'  // Use Next.js proxy only when running locally
+  : BASE_URL;      // Use direct URL in production/staging
 
 import { ApiError } from '@/interfaces';
 
 class ApiClient {
-  private baseURL: string;
+  private _baseURL: string;
 
   constructor(baseURL: string) {
-    this.baseURL = baseURL;
+    this._baseURL = baseURL;
+  }
+
+  get baseURL(): string {
+    return this._baseURL;
   }
 
   private getAuthToken(): string | null {
@@ -51,8 +79,8 @@ class ApiClient {
 
   // __dev
   async get<T>(endpoint: string, customHeaders?: Record<string, string>): Promise<T> {
-    console.log('get', `${this.baseURL}${endpoint}`);
-    const response = await fetch(`${this.baseURL}${endpoint}`, {
+    console.log('get', `${this._baseURL}${endpoint}`);
+    const response = await fetch(`${this._baseURL}${endpoint}`, {
       method: 'GET',
       headers: this.getHeaders(customHeaders),
     });
@@ -61,7 +89,7 @@ class ApiClient {
   }
 
   async post<T>(endpoint: string, data?: unknown, customHeaders?: Record<string, string>): Promise<T> {
-    const response = await fetch(`${this.baseURL}${endpoint}`, {
+    const response = await fetch(`${this._baseURL}${endpoint}`, {
       method: 'POST',
       headers: this.getHeaders(customHeaders),
       body: data ? JSON.stringify(data) : undefined,
@@ -71,7 +99,7 @@ class ApiClient {
   }
 
   async put<T>(endpoint: string, data?: unknown, customHeaders?: Record<string, string>): Promise<T> {
-    const response = await fetch(`${this.baseURL}${endpoint}`, {
+    const response = await fetch(`${this._baseURL}${endpoint}`, {
       method: 'PUT',
       headers: this.getHeaders(customHeaders),
       body: data ? JSON.stringify(data) : undefined,
@@ -82,7 +110,7 @@ class ApiClient {
 
   async patch<T>(endpoint: string, data?: unknown, customHeaders?: Record<string, string>): Promise<T> {
     try {
-      const url = `${this.baseURL}${endpoint}`;
+      const url = `${this._baseURL}${endpoint}`;
       const headers = this.getHeaders(customHeaders);
       
       console.log('PATCH request:', {
@@ -108,7 +136,7 @@ class ApiClient {
   }
 
   async delete<T>(endpoint: string, customHeaders?: Record<string, string>): Promise<T> {
-    const response = await fetch(`${this.baseURL}${endpoint}`, {
+    const response = await fetch(`${this._baseURL}${endpoint}`, {
       method: 'DELETE',
       headers: this.getHeaders(customHeaders),
     });

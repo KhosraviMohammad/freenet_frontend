@@ -2,6 +2,10 @@
 
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
+import { useState, useEffect } from "react";
+import { authService } from "@/services/auth";
+import { userService } from "@/services/users";
+import { toast } from "sonner";
 import {
   LayoutDashboard,
   Users,
@@ -19,22 +23,84 @@ import {
   Wallet,
   Shield,
   UserCircle,
+  ArrowLeftRight,
 } from "lucide-react";
 
 export default function AdminSidebar() {
   const router = useRouter();
   const pathname = usePathname();
+  const [isImpersonating, setIsImpersonating] = useState(false);
 
-  const handleLogout = () => {
-    localStorage.removeItem("isAuthenticated");
-    router.push("/login");
+  useEffect(() => {
+    setIsImpersonating(authService.isImpersonating());
+    
+    const checkImpersonating = () => {
+      setIsImpersonating(authService.isImpersonating());
+    };
+    
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'isImpersonating') {
+        checkImpersonating();
+      }
+    };
+    
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('focus', checkImpersonating);
+    
+    // Poll for changes
+    const interval = setInterval(checkImpersonating, 1000);
+    
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('focus', checkImpersonating);
+      clearInterval(interval);
+    };
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      // Attempt server-side logout via user service
+      await userService.logout();
+    } catch {
+      // no-op
+    } finally {
+      // Always clear client tokens/session flags
+      authService.logout();
+      router.replace("/login");
+    }
+  };
+
+  const handleSwitchBackToAdmin = () => {
+    try {
+      authService.switchBackToAdmin();
+      setIsImpersonating(false);
+      toast.success('بازگشت به حساب ادمین موفقیت آمیز بود');
+      router.push('/admin/dashboard');
+    } catch (error) {
+      console.error('Switch back error:', error);
+      toast.error('خطا در بازگشت به حساب ادمین');
+    }
   };
 
   return (
     <aside className="w-64 bg-white shadow-lg hidden md:flex md:flex-col md:h-screen md:sticky md:top-0">
       <div className="p-6 bg-gradient-to-r from-purple-600 to-blue-600 text-white">
-        <h2 className="text-2xl font-bold text-center">پنل مدیریت</h2>
+        <Link
+          href="/"
+          className="block mb-4 cursor-pointer group"
+        >
+          <div className="flex items-center justify-center gap-3 bg-white/10 hover:bg-white/15 border border-white/20 rounded-xl px-4 py-3 transition-all duration-300 shadow-sm">
+            <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shadow-inner">
+              <span className="text-white text-lg font-extrabold">ف</span>
+            </div>
+            <span className="text-xl font-bold bg-gradient-to-r from-white via-purple-100 to-blue-100 bg-clip-text text-transparent">
+              فری‌نت
+            </span>
+          </div>
+        </Link>
+        <h2 className="text-xl font-bold text-center">پنل مدیریت</h2>
         <p className="text-center text-white/80 text-xs mt-1">مدیریت سیستم</p>
+        <div className="mt-4 h-px bg-white/20 rounded-full" />
       </div>
 
       <nav className="p-4 flex-1 overflow-y-auto">
@@ -92,6 +158,19 @@ export default function AdminSidebar() {
             >
               <Shield className="w-5 h-5" />
               <span>نقش‌ها</span>
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/admin/groups"
+              className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+                pathname === "/admin/groups"
+                  ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
+                  : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+              }`}
+            >
+              <Users className="w-5 h-5" />
+              <span>گروه‌ها</span>
             </Link>
           </li>
           <li>
@@ -241,7 +320,16 @@ export default function AdminSidebar() {
         </ul>
       </nav>
 
-      <div className="p-4 border-t bg-gray-50">
+      <div className="p-4 border-t bg-gray-50 space-y-2">
+        {isImpersonating && (
+          <button
+            onClick={handleSwitchBackToAdmin}
+            className="flex items-center gap-3 px-4 py-3 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white transition-all duration-300 w-full shadow-md hover:shadow-lg"
+          >
+            <ArrowLeftRight className="w-5 h-5" />
+            <span>بازگشت به ادمین</span>
+          </button>
+        )}
         <button
           onClick={handleLogout}
           className="flex items-center gap-3 px-4 py-3 rounded-lg text-red-600 hover:bg-red-50 transition-colors w-full"
