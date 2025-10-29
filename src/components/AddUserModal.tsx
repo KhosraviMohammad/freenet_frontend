@@ -195,7 +195,8 @@ export default function AddUserModal({ isOpen, onClose, onUserAdded }: AddUserMo
       console.error('Error in createAdminUser:', err);
       
       // Handle ApiError structure
-      const apiErr = err as ApiError | { message?: string | string[]; errors?: Record<string, string[]>; error?: string } | null | undefined;
+      type ExtendedApiError = ApiError | { message?: string | string[]; errors?: Record<string, string[]>; error?: string };
+      const apiErr = err as ExtendedApiError | null | undefined;
       
       // Helper to map error message to field name
       const mapMessageToField = (message: string): string | null => {
@@ -225,7 +226,8 @@ export default function AddUserModal({ isOpen, onClose, onUserAdded }: AddUserMo
         
         if (Object.keys(mapped).length > 0) {
           setFieldErrors(mapped);
-          setError(apiErr?.error ? translateError(apiErr.error) : "لطفاً خطاهای زیر را بررسی کنید");
+          const errorMsg = (apiErr && 'error' in apiErr && apiErr.error) ? translateError(apiErr.error) : "لطفاً خطاهای زیر را بررسی کنید";
+          setError(errorMsg);
         }
       }
       // Handle errors object with field-specific errors
@@ -244,7 +246,7 @@ export default function AddUserModal({ isOpen, onClose, onUserAdded }: AddUserMo
           setFieldErrors(mapped);
           setError(apiErr.message ? (Array.isArray(apiErr.message) ? translateError(apiErr.message[0]) : translateError(apiErr.message)) : "لطفاً خطاهای زیر را بررسی کنید");
         } else {
-          const errorMsg = apiErr.message ? (Array.isArray(apiErr.message) ? apiErr.message[0] : apiErr.message) : apiErr?.error || "خطا در ایجاد کاربر";
+          const errorMsg = apiErr.message ? (Array.isArray(apiErr.message) ? apiErr.message[0] : apiErr.message) : (apiErr && 'error' in apiErr && apiErr.error ? apiErr.error : "خطا در ایجاد کاربر");
           setError(translateError(errorMsg));
         }
       } 
@@ -259,7 +261,7 @@ export default function AddUserModal({ isOpen, onClose, onUserAdded }: AddUserMo
         }
       }
       // Handle error field as fallback
-      else if (apiErr?.error) {
+      else if (apiErr && 'error' in apiErr && apiErr.error) {
         setError(translateError(apiErr.error));
       }
       // Handle Error instance

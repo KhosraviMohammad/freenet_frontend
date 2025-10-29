@@ -4,37 +4,42 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://freenetsta
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { path: string[] } }
+  { params }: { params: Promise<{ path: string[] }> }
 ) {
-  return proxyRequest('GET', request, params);
+  const resolvedParams = await params;
+  return proxyRequest('GET', request, resolvedParams);
 }
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { path: string[] } }
+  { params }: { params: Promise<{ path: string[] }> }
 ) {
-  return proxyRequest('POST', request, params);
+  const resolvedParams = await params;
+  return proxyRequest('POST', request, resolvedParams);
 }
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { path: string[] } }
+  { params }: { params: Promise<{ path: string[] }> }
 ) {
-  return proxyRequest('PUT', request, params);
+  const resolvedParams = await params;
+  return proxyRequest('PUT', request, resolvedParams);
 }
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { path: string[] } }
+  { params }: { params: Promise<{ path: string[] }> }
 ) {
-  return proxyRequest('PATCH', request, params);
+  const resolvedParams = await params;
+  return proxyRequest('PATCH', request, resolvedParams);
 }
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { path: string[] } }
+  { params }: { params: Promise<{ path: string[] }> }
 ) {
-  return proxyRequest('DELETE', request, params);
+  const resolvedParams = await params;
+  return proxyRequest('DELETE', request, resolvedParams);
 }
 
 async function proxyRequest(
