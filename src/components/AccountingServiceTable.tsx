@@ -264,8 +264,12 @@ export default function AccountingServiceTable() {
                 ) : (
                   records.map((record) => (
                     <tr key={record.id} className="border-b hover:bg-gray-50">
-                      <td className="p-2 text-sm">{record.id}</td>
-                      <td className="p-2 text-sm">{record.description}</td>
+                      <td className="p-2 text-sm">
+                        <span className="block max-w-[80px] truncate" title={record.id}>{record.id}</span>
+                      </td>
+                      <td className="p-2 text-sm">
+                        <span className="block max-w-[250px] truncate" title={record.description}>{record.description}</span>
+                      </td>
                       <td className="p-2 text-sm font-medium">
                         {record.amount.toLocaleString()} تومان
                       </td>

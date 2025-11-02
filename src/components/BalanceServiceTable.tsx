@@ -260,11 +260,13 @@ export default function BalanceServiceTable() {
                 ) : (
                   balances.map((balance) => (
                     <tr key={balance.id} className="border-b hover:bg-gray-50">
-                      <td className="p-2 text-sm">{balance.id}</td>
+                      <td className="p-2 text-sm">
+                        <span className="block max-w-[80px] truncate" title={balance.id}>{balance.id}</span>
+                      </td>
                       <td className="p-2 text-sm">
                         <div>
-                          <div className="font-medium">{balance.userName}</div>
-                          <div className="text-xs text-gray-500">{balance.userId}</div>
+                          <div className="font-medium max-w-[150px] truncate" title={balance.userName}>{balance.userName}</div>
+                          <div className="text-xs text-gray-500 max-w-[150px] truncate" title={balance.userId}>{balance.userId}</div>
                         </div>
                       </td>
                       <td className="p-2 text-sm font-medium">

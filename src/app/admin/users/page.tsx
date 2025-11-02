@@ -17,18 +17,19 @@ export default function UsersPage() {
   };
 
   return (
-    <div>
-      <div className="mb-8 flex items-center justify-between">
+    <div className="px-2 sm:px-0">
+      <div className="mb-4 sm:mb-6 lg:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">مدیریت کاربران</h1>
-          <p className="text-gray-600">لیست و مدیریت کاربران سیستم</p>
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-800 mb-1 sm:mb-2">مدیریت کاربران</h1>
+          <p className="text-sm sm:text-base text-gray-600">لیست و مدیریت کاربران سیستم</p>
         </div>
         <Button
           onClick={() => setShowAddModal(true)}
-          className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white flex items-center gap-2"
+          className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white flex items-center justify-center gap-2 w-full sm:w-auto"
+          size="sm"
         >
-          <Plus className="w-5 h-5" />
-          افزودن کاربر
+          <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
+          <span className="text-sm sm:text-base">افزودن کاربر</span>
         </Button>
       </div>
 

@@ -279,14 +279,18 @@ export default function ProcessServiceTable() {
                 ) : (
                   processes.map((process) => (
                     <tr key={process.id} className="border-b hover:bg-gray-50">
-                      <td className="p-2 text-sm">{process.id}</td>
+                      <td className="p-2 text-sm">
+                        <span className="block max-w-[80px] truncate" title={process.id}>{process.id}</span>
+                      </td>
                       <td className="p-2 text-sm">
                         <div>
-                          <div className="font-medium">{process.name}</div>
-                          <div className="text-xs text-gray-500 max-w-[200px] truncate">{process.description}</div>
+                          <div className="font-medium max-w-[200px] truncate" title={process.name}>{process.name}</div>
+                          <div className="text-xs text-gray-500 max-w-[200px] truncate" title={process.description}>{process.description}</div>
                         </div>
                       </td>
-                      <td className="p-2 text-sm">{process.owner}</td>
+                      <td className="p-2 text-sm">
+                        <span className="block max-w-[150px] truncate" title={process.owner}>{process.owner}</span>
+                      </td>
                       <td className="p-2 text-sm">
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                           process.status === 'active' ? 'bg-green-100 text-green-800' :

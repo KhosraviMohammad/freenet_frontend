@@ -1,5 +1,6 @@
 import { apiClient } from './api';
 import { LoginRequest, LoginResponse, TokenStorage } from '@/interfaces';
+import { decodeJWT, getPermissionsFromToken, getRoleFromToken, getUserIdFromToken } from '@/utils/jwt';
 
 class AuthService {
   async login(credentials: LoginRequest): Promise<LoginResponse> {
@@ -13,6 +14,24 @@ class AuthService {
     storage.setItem('access_token', tokens.access_token);
     storage.setItem('refresh_token', tokens.refresh_token);
     storage.setItem('isAuthenticated', 'true');
+
+    // Decode JWT and store permissions
+    const permissions = getPermissionsFromToken(tokens.access_token);
+    const role = getRoleFromToken(tokens.access_token);
+    const userId = getUserIdFromToken(tokens.access_token);
+
+    if (permissions.length > 0) {
+      storage.setItem('user_permissions', JSON.stringify(permissions));
+    }
+    if (role) {
+      storage.setItem('user_role', role);
+    }
+    if (userId) {
+      storage.setItem('user_id', userId);
+    }
+
+    // Dispatch custom event to notify components
+    window.dispatchEvent(new Event('permissionsUpdated'));
   }
 
   getStoredTokens(): TokenStorage | null {
@@ -34,15 +53,59 @@ class AuthService {
     return localStorage.getItem('isAuthenticated') === 'true' || sessionStorage.getItem('isAuthenticated') === 'true';
   }
 
+  getPermissions(): string[] {
+    if (typeof window === 'undefined') return [];
+
+    const permissions = localStorage.getItem('user_permissions') || sessionStorage.getItem('user_permissions');
+    if (!permissions) return [];
+
+    try {
+      return JSON.parse(permissions);
+    } catch {
+      return [];
+    }
+  }
+
+  getUserRole(): string | null {
+    if (typeof window === 'undefined') return null;
+    return localStorage.getItem('user_role') || sessionStorage.getItem('user_role');
+  }
+
+  getUserId(): string | null {
+    if (typeof window === 'undefined') return null;
+    return localStorage.getItem('user_id') || sessionStorage.getItem('user_id');
+  }
+
+  hasPermission(permission: string): boolean {
+    const permissions = this.getPermissions();
+    return permissions.includes(permission);
+  }
+
+  hasAnyPermission(requiredPermissions: string[]): boolean {
+    const permissions = this.getPermissions();
+    return requiredPermissions.some(p => permissions.includes(p));
+  }
+
+  hasAllPermissions(requiredPermissions: string[]): boolean {
+    const permissions = this.getPermissions();
+    return requiredPermissions.every(p => permissions.includes(p));
+  }
+
   logout(): void {
     if (typeof window === 'undefined') return;
 
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
     localStorage.removeItem('isAuthenticated');
+    localStorage.removeItem('user_permissions');
+    localStorage.removeItem('user_role');
+    localStorage.removeItem('user_id');
     sessionStorage.removeItem('access_token');
     sessionStorage.removeItem('refresh_token');
     sessionStorage.removeItem('isAuthenticated');
+    sessionStorage.removeItem('user_permissions');
+    sessionStorage.removeItem('user_role');
+    sessionStorage.removeItem('user_id');
     // Clear impersonation data on logout
     this.clearImpersonation();
   }
@@ -101,13 +164,31 @@ class AuthService {
     const adminTokens = this.getAdminTokens();
     if (!adminTokens) return;
 
-    // Restore admin tokens
+    // Restore admin tokens and decode permissions
     const storage = localStorage.getItem('admin_access_token') ? localStorage : sessionStorage;
     storage.setItem('access_token', adminTokens.access_token);
     storage.setItem('refresh_token', adminTokens.refresh_token);
     
+    // Decode JWT and restore admin permissions
+    const permissions = getPermissionsFromToken(adminTokens.access_token);
+    const role = getRoleFromToken(adminTokens.access_token);
+    const userId = getUserIdFromToken(adminTokens.access_token);
+
+    if (permissions.length > 0) {
+      storage.setItem('user_permissions', JSON.stringify(permissions));
+    }
+    if (role) {
+      storage.setItem('user_role', role);
+    }
+    if (userId) {
+      storage.setItem('user_id', userId);
+    }
+    
     // Clear impersonation flags
     this.clearImpersonation();
+
+    // Dispatch custom event to notify components
+    window.dispatchEvent(new Event('permissionsUpdated'));
   }
 
   clearImpersonation(): void {
@@ -130,7 +211,13 @@ export const {
   login, 
   storeTokens, 
   getStoredTokens, 
-  isAuthenticated, 
+  isAuthenticated,
+  getPermissions,
+  getUserRole,
+  getUserId,
+  hasPermission,
+  hasAnyPermission,
+  hasAllPermissions,
   logout, 
   refreshToken, 
   logoutFromServer,

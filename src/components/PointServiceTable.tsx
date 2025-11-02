@@ -277,11 +277,13 @@ export default function PointServiceTable() {
                 ) : (
                   points.map((point) => (
                     <tr key={point.id} className="border-b hover:bg-gray-50">
-                      <td className="p-2 text-sm">{point.id}</td>
+                      <td className="p-2 text-sm">
+                        <span className="block max-w-[80px] truncate" title={point.id}>{point.id}</span>
+                      </td>
                       <td className="p-2 text-sm">
                         <div>
-                          <div className="font-medium">{point.userName}</div>
-                          <div className="text-xs text-gray-500">{point.userId}</div>
+                          <div className="font-medium max-w-[150px] truncate" title={point.userName}>{point.userName}</div>
+                          <div className="text-xs text-gray-500 max-w-[150px] truncate" title={point.userId}>{point.userId}</div>
                         </div>
                       </td>
                       <td className="p-2 text-sm font-medium">

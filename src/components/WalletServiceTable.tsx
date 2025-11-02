@@ -311,11 +311,13 @@ export default function WalletServiceTable() {
                 ) : (
                   wallets.map((wallet) => (
                     <tr key={wallet.id} className="border-b hover:bg-gray-50">
-                      <td className="p-2 text-sm">{wallet.id}</td>
+                      <td className="p-2 text-sm">
+                        <span className="block max-w-[80px] truncate" title={wallet.id}>{wallet.id}</span>
+                      </td>
                       <td className="p-2 text-sm">
                         <div>
-                          <div className="font-medium">{wallet.userName}</div>
-                          <div className="text-xs text-gray-500">{wallet.userId}</div>
+                          <div className="font-medium max-w-[150px] truncate" title={wallet.userName}>{wallet.userName}</div>
+                          <div className="text-xs text-gray-500 max-w-[150px] truncate" title={wallet.userId}>{wallet.userId}</div>
                         </div>
                       </td>
                       <td className="p-2 text-sm font-medium">

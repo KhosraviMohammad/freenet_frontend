@@ -76,11 +76,7 @@ class UserService {
   async updateUser(id: string, data: Partial<ServiceUser>): Promise<ServiceUser> {
     return apiClient.put<ServiceUser>(`${prefix}/admin/users/${id}`, data);
   }
-
-  async deleteUser(id: string): Promise<void> {
-    return apiClient.delete<void>(`${prefix}/admin/users/${id}`);
-  }
 }
 
 export const userService = new UserService();
-export const { logout, getUsers, getMyProfile, updateMyProfile, deleteMyAccount, changePassword, changeMobile, getAdminUsers, createAdminUser, updateUserStatus, updateUserRole, impersonateUser, updateAdminUser, getUser, createUser, updateUser, deleteUser } = userService;
+export const { logout, getUsers, getMyProfile, updateMyProfile, deleteMyAccount, changePassword, changeMobile, getAdminUsers, createAdminUser, updateUserStatus, updateUserRole, impersonateUser, updateAdminUser, getUser, createUser, updateUser } = userService;

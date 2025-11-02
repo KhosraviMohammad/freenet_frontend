@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { authService } from "@/services/auth";
 import { userService } from "@/services/users";
+import { usePermissions } from "@/hooks/usePermissions";
+import { PERMISSIONS } from "@/constants/permissions";
 import { toast } from "sonner";
 import {
   LayoutDashboard,
@@ -24,12 +26,28 @@ import {
   Shield,
   UserCircle,
   ArrowLeftRight,
+  Key,
+  Building,
 } from "lucide-react";
 
 export default function AdminSidebar() {
   const router = useRouter();
   const pathname = usePathname();
   const [isImpersonating, setIsImpersonating] = useState(false);
+  const { hasPermission, hasAnyPermission, permissions } = usePermissions();
+
+  // Debug permissions on mount and when they change
+  useEffect(() => {
+    console.log('🔐 Sidebar Permissions:', permissions);
+    console.log('✅ Has view_all_users?', hasPermission(PERMISSIONS.USER_MANAGEMENT.VIEW_ALL_USERS));
+    
+    // Check storage directly
+    const stored = localStorage.getItem('user_permissions') || sessionStorage.getItem('user_permissions');
+    console.log('💾 Stored permissions:', stored);
+    
+    // Check authService directly
+    console.log('🔑 AuthService permissions:', authService.getPermissions());
+  }, [permissions, hasPermission]);
 
   useEffect(() => {
     setIsImpersonating(authService.isImpersonating());
@@ -105,6 +123,7 @@ export default function AdminSidebar() {
 
       <nav className="p-4 flex-1 overflow-y-auto">
         <ul className="space-y-1">
+          {/* Dashboard - Always visible */}
           <li>
             <Link
               href="/admin/dashboard"
@@ -118,6 +137,8 @@ export default function AdminSidebar() {
               <span>داشبورد</span>
             </Link>
           </li>
+
+          {/* Profile - Always visible */}
           <li>
             <Link
               href="/admin/profile"
@@ -131,48 +152,95 @@ export default function AdminSidebar() {
               <span>پروفایل من</span>
             </Link>
           </li>
+
           <li className="pt-2">
             <div className="px-4 py-2 text-xs font-semibold text-gray-500">سرویس‌ها</div>
           </li>
+
+          {/* Users - Requires view_all_users permission */}
+          {hasPermission(PERMISSIONS.USER_MANAGEMENT.VIEW_ALL_USERS) && (
+            <li>
+              <Link
+                href="/admin/users"
+                className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+                  pathname === "/admin/users"
+                    ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
+                    : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+                }`}
+              >
+                <Users className="w-5 h-5" />
+                <span>کاربران</span>
+              </Link>
+            </li>
+          )}
+
+          {/* Roles - Requires get_role_list permission */}
+          {hasPermission(PERMISSIONS.ROLE_MANAGEMENT.GET_ROLE_LIST) && (
+            <li>
+              <Link
+                href="/admin/roles"
+                className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+                  pathname === "/admin/roles"
+                    ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
+                    : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+                }`}
+              >
+                <Shield className="w-5 h-5" />
+                <span>نقش‌ها</span>
+              </Link>
+            </li>
+          )}
+
+          {/* Permissions - Requires get_permission_list permission */}
+          {hasPermission(PERMISSIONS.PERMISSION_MANAGEMENT.GET_PERMISSION_LIST) && (
+            <li>
+              <Link
+                href="/admin/permissions"
+                className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+                  pathname === "/admin/permissions"
+                    ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
+                    : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+                }`}
+              >
+                <Key className="w-5 h-5" />
+                <span>دسترسی‌ها</span>
+              </Link>
+            </li>
+          )}
+
+          {/* Groups - Requires view_groups permission */}
+          {hasPermission(PERMISSIONS.GROUP_MANAGEMENT.VIEW_GROUPS) && (
+            <li>
+              <Link
+                href="/admin/groups"
+                className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+                  pathname === "/admin/groups"
+                    ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
+                    : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+                }`}
+              >
+                <Users className="w-5 h-5" />
+                <span>گروه‌ها</span>
+              </Link>
+            </li>
+          )}
+
+          {/* Providers - Always visible for now (add permission if needed) */}
           <li>
             <Link
-              href="/admin/users"
+              href="/admin/providers"
               className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
-                pathname === "/admin/users"
+                pathname === "/admin/providers"
                   ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
                   : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
               }`}
             >
-              <Users className="w-5 h-5" />
-              <span>کاربران</span>
+              <Building className="w-5 h-5" />
+              <span>ارائه‌دهندگان</span>
             </Link>
           </li>
-          <li>
-            <Link
-              href="/admin/roles"
-              className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
-                pathname === "/admin/roles"
-                  ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                  : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
-              }`}
-            >
-              <Shield className="w-5 h-5" />
-              <span>نقش‌ها</span>
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/admin/groups"
-              className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
-                pathname === "/admin/groups"
-                  ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                  : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
-              }`}
-            >
-              <Users className="w-5 h-5" />
-              <span>گروه‌ها</span>
-            </Link>
-          </li>
+
+          {/* Accounting - Always visible for now (add permission if needed) */}
           <li>
             <Link
               href="/admin/accounting"
@@ -186,6 +254,8 @@ export default function AdminSidebar() {
               <span>حسابداری</span>
             </Link>
           </li>
+
+          {/* Balance - Always visible for now (add permission if needed) */}
           <li>
             <Link
               href="/admin/balance"
@@ -199,6 +269,8 @@ export default function AdminSidebar() {
               <span>تراز</span>
             </Link>
           </li>
+
+          {/* Form Builder - Always visible for now (add permission if needed) */}
           <li>
             <Link
               href="/admin/form-builder"
@@ -212,6 +284,8 @@ export default function AdminSidebar() {
               <span>سازنده فرم</span>
             </Link>
           </li>
+
+          {/* Media - Always visible for now (add permission if needed) */}
           <li>
             <Link
               href="/admin/media"
@@ -226,19 +300,25 @@ export default function AdminSidebar() {
               <span>رسانه</span>
             </Link>
           </li>
-          <li>
-            <Link
-              href="/admin/mission"
-              className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
-                pathname === "/admin/mission"
-                  ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                  : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
-              }`}
-            >
-              <Flag className="w-5 h-5" />
-              <span>ماموریت</span>
-            </Link>
-          </li>
+
+          {/* Mission - Requires get_missions permission */}
+          {hasPermission(PERMISSIONS.MISSION_MANAGEMENT.GET_MISSIONS) && (
+            <li>
+              <Link
+                href="/admin/mission"
+                className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+                  pathname === "/admin/mission"
+                    ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
+                    : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+                }`}
+              >
+                <Flag className="w-5 h-5" />
+                <span>ماموریت</span>
+              </Link>
+            </li>
+          )}
+
+          {/* Notification - Always visible for now (add permission if needed) */}
           <li>
             <Link
               href="/admin/notification"
@@ -252,6 +332,8 @@ export default function AdminSidebar() {
               <span>اعلان</span>
             </Link>
           </li>
+
+          {/* Point - Always visible for now (add permission if needed) */}
           <li>
             <Link
               href="/admin/point"
@@ -265,6 +347,8 @@ export default function AdminSidebar() {
               <span>امتیاز</span>
             </Link>
           </li>
+
+          {/* Process - Always visible for now (add permission if needed) */}
           <li>
             <Link
               href="/admin/process"
@@ -278,6 +362,8 @@ export default function AdminSidebar() {
               <span>فرایند</span>
             </Link>
           </li>
+
+          {/* Report - Always visible for now (add permission if needed) */}
           <li>
             <Link
               href="/admin/report"
@@ -291,6 +377,8 @@ export default function AdminSidebar() {
               <span>گزارش</span>
             </Link>
           </li>
+
+          {/* Reward - Always visible for now (add permission if needed) */}
           <li>
             <Link
               href="/admin/reward"
@@ -304,6 +392,8 @@ export default function AdminSidebar() {
               <span>پاداش</span>
             </Link>
           </li>
+
+          {/* Wallet - Always visible for now (add permission if needed) */}
           <li>
             <Link
               href="/admin/wallet"

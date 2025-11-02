@@ -315,11 +315,13 @@ export default function RewardServiceTable() {
                 ) : (
                   rewards.map((reward) => (
                     <tr key={reward.id} className="border-b hover:bg-gray-50">
-                      <td className="p-2 text-sm">{reward.id}</td>
+                      <td className="p-2 text-sm">
+                        <span className="block max-w-[80px] truncate" title={reward.id}>{reward.id}</span>
+                      </td>
                       <td className="p-2 text-sm">
                         <div>
-                          <div className="font-medium">{reward.title}</div>
-                          <div className="text-xs text-gray-500 max-w-[200px] truncate">{reward.description}</div>
+                          <div className="font-medium max-w-[200px] truncate" title={reward.title}>{reward.title}</div>
+                          <div className="text-xs text-gray-500 max-w-[200px] truncate" title={reward.description}>{reward.description}</div>
                         </div>
                       </td>
                       <td className="p-2 text-sm">

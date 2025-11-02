@@ -264,12 +264,18 @@ export default function FormBuilderServiceTable() {
                 ) : (
                   forms.map((form) => (
                     <tr key={form.id} className="border-b hover:bg-gray-50">
-                      <td className="p-2 text-sm">{form.id}</td>
-                      <td className="p-2 text-sm font-medium">{form.name}</td>
-                      <td className="p-2 text-sm text-gray-600 max-w-[200px] truncate">
-                        {form.description}
+                      <td className="p-2 text-sm">
+                        <span className="block max-w-[80px] truncate" title={form.id}>{form.id}</span>
                       </td>
-                      <td className="p-2 text-sm">{form.creator}</td>
+                      <td className="p-2 text-sm font-medium">
+                        <span className="block max-w-[200px] truncate" title={form.name}>{form.name}</span>
+                      </td>
+                      <td className="p-2 text-sm text-gray-600">
+                        <span className="block max-w-[200px] truncate" title={form.description}>{form.description}</span>
+                      </td>
+                      <td className="p-2 text-sm">
+                        <span className="block max-w-[150px] truncate" title={form.creator}>{form.creator}</span>
+                      </td>
                       <td className="p-2 text-sm">
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                           form.status === 'published' ? 'bg-green-100 text-green-800' :

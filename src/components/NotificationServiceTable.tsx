@@ -271,8 +271,12 @@ export default function NotificationServiceTable() {
                 ) : (
                   notifications.map((notification) => (
                     <tr key={notification.id} className="border-b hover:bg-gray-50">
-                      <td className="p-2 text-sm">{notification.id}</td>
-                      <td className="p-2 text-sm font-medium">{notification.title}</td>
+                      <td className="p-2 text-sm">
+                        <span className="block max-w-[80px] truncate" title={notification.id}>{notification.id}</span>
+                      </td>
+                      <td className="p-2 text-sm font-medium">
+                        <span className="block max-w-[200px] truncate" title={notification.title}>{notification.title}</span>
+                      </td>
                       <td className="p-2 text-sm">
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                           notification.channel === 'email' ? 'bg-blue-100 text-blue-800' :

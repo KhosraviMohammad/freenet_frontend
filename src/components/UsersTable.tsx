@@ -10,8 +10,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
+import { ResponsiveTable } from '@/components/ui/responsive-table';
 import StatusChangeModal from './StatusChangeModal';
 import UserEditModal from './UserEditModal';
+import { Edit, Activity, LogIn, Loader2 } from 'lucide-react';
 
 interface UsersTableProps {
   refreshTrigger?: number;
@@ -204,25 +206,25 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-md">
+    <div className="bg-white rounded-xl shadow-md overflow-hidden">
       {/* Filters */}
-      <div className="p-4 border-b border-gray-200">
-        <div className="flex flex-wrap gap-4 items-end">
-          <div className="flex-1 min-w-[200px]">
-            <label className="block text-sm font-medium text-gray-700 mb-1">جستجو</label>
+      <div className="p-3 sm:p-4 border-b border-gray-200">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-4">
+          <div className="flex-1 min-w-full sm:min-w-[200px]">
+            <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">جستجو</label>
             <div className="flex gap-2">
               <Input
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="جستجو بر اساس نام، ایمیل یا موبایل..."
-                className="flex-1"
+                placeholder="جستجو..."
+                className="flex-1 text-sm"
               />
-              <Button onClick={handleSearch} variant="outline">جستجو</Button>
+              <Button onClick={handleSearch} variant="outline" size="sm" className="whitespace-nowrap">جستجو</Button>
             </div>
           </div>
           
-          <div className="min-w-[150px]">
-            <label className="block text-sm font-medium text-gray-700 mb-1">وضعیت</label>
+          <div className="w-full sm:w-auto sm:min-w-[150px]">
+            <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">وضعیت</label>
             <Select onValueChange={handleStatusFilter}>
               <SelectTrigger>
                 <SelectValue placeholder="انتخاب وضعیت" />
@@ -236,8 +238,8 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
             </Select>
           </div>
 
-          <div className="min-w-[150px]">
-            <label className="block text-sm font-medium text-gray-700 mb-1">نقش</label>
+          <div className="w-full sm:w-auto sm:min-w-[150px]">
+            <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">نقش</label>
             <Select onValueChange={handleRoleFilter}>
               <SelectTrigger>
                 <SelectValue placeholder="انتخاب نقش" />
@@ -251,34 +253,45 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
             </Select>
           </div>
 
-          <Button onClick={clearFilters} variant="outline">پاک کردن فیلترها</Button>
+          <div className="w-full sm:w-auto sm:min-w-[150px]">
+            <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">پاک کردن فیلترها</label>
+            <Button
+              onClick={clearFilters}
+              variant="outline"
+              size="sm"
+              className="w-full sm:w-auto"
+              title="پاک کردن همه فیلترهای اعمال شده"
+            >
+              پاک کردن فیلترها
+            </Button>
+          </div>
         </div>
       </div>
 
       {/* Table */}
-      <div className="w-full overflow-x-auto">
+      <ResponsiveTable>
         <table className="w-full min-w-[800px]">
-          <thead className="bg-gray-50">
+          <thead className="bg-gray-50 sticky top-0 z-10">
             <tr>
-              <th className="px-4 sm:px-6 py-3 sm:py-4 text-right text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">
+              <th className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-xs font-semibold text-gray-700 whitespace-nowrap">
                 نام
               </th>
-              <th className="px-4 sm:px-6 py-3 sm:py-4 text-right text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">
+              <th className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-xs font-semibold text-gray-700 whitespace-nowrap">
                 نام خانوادگی
               </th>
-              <th className="px-4 sm:px-6 py-3 sm:py-4 text-right text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">
+              <th className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-xs font-semibold text-gray-700 whitespace-nowrap">
                 ایمیل
               </th>
-              <th className="px-4 sm:px-6 py-3 sm:py-4 text-right text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">
+              <th className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-xs font-semibold text-gray-700 whitespace-nowrap">
                 موبایل
               </th>
-              <th className="px-4 sm:px-6 py-3 sm:py-4 text-right text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">
+              <th className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-xs font-semibold text-gray-700 whitespace-nowrap">
                 وضعیت
               </th>
-              <th className="px-4 sm:px-6 py-3 sm:py-4 text-right text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">
+              <th className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-xs font-semibold text-gray-700 whitespace-nowrap">
                 نقش
               </th>
-              <th className="px-4 sm:px-6 py-3 sm:py-4 text-right text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">
+              <th className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-xs font-semibold text-gray-700 whitespace-nowrap">
                 عملیات
               </th>
             </tr>
@@ -286,26 +299,26 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
           <tbody className="divide-y divide-gray-200">
             {users.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-4 sm:px-6 py-8 sm:py-12 text-center text-gray-500">
+                <td colSpan={7} className="px-3 sm:px-4 py-8 sm:py-12 text-center text-gray-500 text-sm">
                   هیچ کاربری یافت نشد
                 </td>
               </tr>
             ) : (
               users.map((user) => (
                 <tr key={user.id} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-4 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm text-gray-800 whitespace-nowrap">
-                    {user.name}
+                  <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-gray-800">
+                    <span className="block max-w-[120px] sm:max-w-[150px] truncate" title={user.name}>{user.name}</span>
                   </td>
-                  <td className="px-4 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm text-gray-800 whitespace-nowrap">
-                    {user.family}
+                  <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-gray-800">
+                    <span className="block max-w-[120px] sm:max-w-[150px] truncate" title={user.family}>{user.family}</span>
                   </td>
-                  <td className="px-4 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm text-gray-600">
-                    <span className="block max-w-[200px] truncate">{user.email}</span>
+                  <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-gray-600">
+                    <span className="block max-w-[150px] sm:max-w-[200px] truncate" title={user.email}>{user.email}</span>
                   </td>
-                  <td className="px-4 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm text-gray-800 whitespace-nowrap">
+                  <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-gray-800 whitespace-nowrap">
                     {user.mobile}
                   </td>
-                  <td className="px-4 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm whitespace-nowrap">
+                  <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs whitespace-nowrap">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                       user.status === 'ACTIVE' ? 'bg-green-100 text-green-800' :
                       user.status === 'INACTIVE' ? 'bg-gray-100 text-gray-800' :
@@ -315,32 +328,42 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
                        user.status === 'INACTIVE' ? 'غیرفعال' : 'معلق'}
                     </span>
                   </td>
-                  <td className="px-4 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm text-gray-800 whitespace-nowrap">
-                    {user.role.name}
+                  <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-gray-800 whitespace-nowrap">
+                    <span className="block max-w-[100px] truncate" title={user.role.name}>{user.role.name}</span>
                   </td>
-                  <td className="px-4 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm whitespace-nowrap">
-                    <div className="flex gap-2 flex-wrap">
+                  <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs whitespace-nowrap">
+                    <div className="flex gap-1 sm:gap-2 flex-wrap">
                       <Button 
                         size="sm" 
                         variant="outline"
                         onClick={() => handleEdit(user)}
+                        className="text-xs px-2 py-1 h-auto"
+                        title="ویرایش"
                       >
-                        ویرایش
+                        <Edit className="w-3 h-3 sm:w-4 sm:h-4" />
                       </Button>
                       <Button 
                         size="sm" 
                         variant="secondary"
                         onClick={() => handleStatusChange(user)}
+                        className="text-xs px-2 py-1 h-auto hidden sm:inline-flex"
+                        title="تغییر وضعیت"
                       >
-                        تغییر وضعیت
+                        <Activity className="w-3 h-3 sm:w-4 sm:h-4" />
                       </Button>
                       <Button 
                         size="sm" 
                         variant="default"
                         onClick={() => handleImpersonate(user)}
                         disabled={impersonating === user.id}
+                        className="text-xs px-2 py-1 h-auto hidden lg:inline-flex"
+                        title="ورود به عنوان کاربر"
                       >
-                        {impersonating === user.id ? "در حال ورود..." : "ورود به عنوان کاربر"}
+                        {impersonating === user.id ? (
+                          <Loader2 className="w-3 h-3 sm:w-4 sm:h-4 animate-spin" />
+                        ) : (
+                          <LogIn className="w-3 h-3 sm:w-4 sm:h-4" />
+                        )}
                       </Button>
                     </div>
                   </td>
@@ -349,7 +372,7 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
             )}
           </tbody>
         </table>
-      </div>
+      </ResponsiveTable>
 
       <StatusChangeModal
         isOpen={statusModal.isOpen}

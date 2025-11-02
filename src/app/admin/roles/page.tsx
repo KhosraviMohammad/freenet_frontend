@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Plus, Edit, Trash2 } from "lucide-react";
 import { roleService } from "@/services/roles";
 import { Role, CreateRoleRequest, UpdateRoleRequest } from "@/interfaces";
+import { ResponsiveTable } from "@/components/ui/responsive-table";
 import DeleteConfirmationModal from "@/components/DeleteConfirmationModal";
 
 export default function RolesPage() {
@@ -91,36 +92,37 @@ export default function RolesPage() {
   }
 
   return (
-    <div>
-      <div className="mb-8 flex items-center justify-between">
+    <div className="px-2 sm:px-0">
+      <div className="mb-4 sm:mb-6 lg:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">مدیریت نقش‌ها</h1>
-          <p className="text-gray-600">ایجاد و مدیریت نقش‌های کاربری</p>
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-800 mb-1 sm:mb-2">مدیریت نقش‌ها</h1>
+          <p className="text-sm sm:text-base text-gray-600">ایجاد و مدیریت نقش‌های کاربری</p>
         </div>
         <Button
           onClick={() => setShowAddModal(true)}
-          className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white flex items-center gap-2"
+          className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white flex items-center justify-center gap-2 w-full sm:w-auto"
+          size="sm"
         >
-          <Plus className="w-5 h-5" />
-          افزودن نقش
+          <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
+          <span className="text-sm sm:text-base">افزودن نقش</span>
         </Button>
       </div>
 
-      <div className="bg-white rounded-xl shadow-md">
-        <div className="w-full overflow-x-auto">
+      <div className="bg-white rounded-xl shadow-md overflow-hidden">
+        <ResponsiveTable>
           <table className="w-full min-w-[600px]">
-            <thead className="bg-gray-50">
+            <thead className="bg-gray-50 sticky top-0 z-10">
               <tr>
-                <th className="px-4 sm:px-6 py-3 sm:py-4 text-right text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">
+                <th className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-xs font-semibold text-gray-700 whitespace-nowrap">
                   نام نقش
                 </th>
-                <th className="px-4 sm:px-6 py-3 sm:py-4 text-right text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">
+                <th className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-xs font-semibold text-gray-700 whitespace-nowrap">
                   توضیحات
                 </th>
-                <th className="px-4 sm:px-6 py-3 sm:py-4 text-right text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">
+                <th className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-xs font-semibold text-gray-700 whitespace-nowrap">
                   تاریخ ایجاد
                 </th>
-                <th className="px-4 sm:px-6 py-3 sm:py-4 text-right text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">
+                <th className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-xs font-semibold text-gray-700 whitespace-nowrap">
                   عملیات
                 </th>
               </tr>
@@ -128,37 +130,39 @@ export default function RolesPage() {
             <tbody className="divide-y divide-gray-200">
               {roles.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-4 sm:px-6 py-8 sm:py-12 text-center text-gray-500">
+                  <td colSpan={4} className="px-3 sm:px-4 py-8 sm:py-12 text-center text-gray-500 text-sm">
                     هیچ نقشی یافت نشد
                   </td>
                 </tr>
               ) : (
                 roles.map((role) => (
                   <tr key={role.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-4 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm text-gray-800 whitespace-nowrap">
-                      {role.name}
+                    <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-gray-800">
+                      <span className="block max-w-[120px] sm:max-w-[150px] truncate" title={role.name}>{role.name}</span>
                     </td>
-                    <td className="px-4 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm text-gray-600">
-                      <span className="block max-w-[300px] truncate">{role.description}</span>
+                    <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-gray-600">
+                      <span className="block max-w-[200px] sm:max-w-[300px] truncate" title={role.description}>{role.description}</span>
                     </td>
-                    <td className="px-4 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm text-gray-800 whitespace-nowrap">
+                    <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-gray-800 whitespace-nowrap">
                       {new Date(role.created_at).toLocaleDateString('fa-IR')}
                     </td>
-                    <td className="px-4 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm whitespace-nowrap">
-                      <div className="flex gap-2">
+                    <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs whitespace-nowrap">
+                      <div className="flex gap-1 sm:gap-2">
                         <Button 
                           size="sm" 
                           variant="outline"
                           onClick={() => handleEditRole(role)}
+                          className="p-1 sm:p-2 h-auto"
                         >
-                          <Edit className="w-4 h-4" />
+                          <Edit className="w-3 h-3 sm:w-4 sm:h-4" />
                         </Button>
                         <Button 
                           size="sm" 
                           variant="destructive"
                           onClick={() => handleDeleteRole(role)}
+                          className="p-1 sm:p-2 h-auto"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-3 h-3 sm:w-4 sm:h-4" />
                         </Button>
                       </div>
                     </td>
@@ -167,7 +171,7 @@ export default function RolesPage() {
               )}
             </tbody>
           </table>
-        </div>
+        </ResponsiveTable>
       </div>
 
       <AddRoleModal

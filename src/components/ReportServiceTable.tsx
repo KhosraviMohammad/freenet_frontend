@@ -294,11 +294,13 @@ export default function ReportServiceTable() {
                 ) : (
                   reports.map((report) => (
                     <tr key={report.id} className="border-b hover:bg-gray-50">
-                      <td className="p-2 text-sm">{report.id}</td>
+                      <td className="p-2 text-sm">
+                        <span className="block max-w-[80px] truncate" title={report.id}>{report.id}</span>
+                      </td>
                       <td className="p-2 text-sm">
                         <div>
-                          <div className="font-medium">{report.title}</div>
-                          <div className="text-xs text-gray-500 max-w-[200px] truncate">{report.description}</div>
+                          <div className="font-medium max-w-[200px] truncate" title={report.title}>{report.title}</div>
+                          <div className="text-xs text-gray-500 max-w-[200px] truncate" title={report.description}>{report.description}</div>
                         </div>
                       </td>
                       <td className="p-2 text-sm">

@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ResponsiveTable } from '@/components/ui/responsive-table';
 
 interface MediaRecord {
   id: string;
@@ -125,13 +126,13 @@ export default function MediaServiceTable() {
   return (
     <div className="space-y-6">
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4">
         <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600">کل فایل‌ها</CardTitle>
+          <CardHeader className="pb-1 sm:pb-2">
+            <CardTitle className="text-xs sm:text-sm font-medium text-gray-600">کل فایل‌ها</CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-blue-600">
+          <CardContent className="pt-1 sm:pt-2">
+            <div className="text-lg sm:text-2xl font-bold text-blue-600">
               {mediaItems.length}
             </div>
           </CardContent>
@@ -244,21 +245,21 @@ export default function MediaServiceTable() {
 
       {/* Media Items Table */}
       <Card>
-        <CardHeader>
-          <CardTitle>فایل‌های رسانه</CardTitle>
+        <CardHeader className="p-3 sm:p-6">
+          <CardTitle className="text-base sm:text-lg">فایل‌های رسانه</CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
+        <CardContent className="p-0">
+          <ResponsiveTable>
+            <table className="w-full min-w-[600px]">
+              <thead className="bg-gray-50 sticky top-0 z-10">
                 <tr className="border-b">
-                  <th className="text-right p-2">شناسه</th>
-                  <th className="text-right p-2">نام فایل</th>
-                  <th className="text-right p-2">نوع</th>
-                  <th className="text-right p-2">حجم</th>
-                  <th className="text-right p-2">آپلود کننده</th>
-                  <th className="text-right p-2">تاریخ</th>
-                  <th className="text-right p-2">عملیات</th>
+                  <th className="text-right p-2 text-xs font-semibold">شناسه</th>
+                  <th className="text-right p-2 text-xs font-semibold">نام فایل</th>
+                  <th className="text-right p-2 text-xs font-semibold">نوع</th>
+                  <th className="text-right p-2 text-xs font-semibold">حجم</th>
+                  <th className="text-right p-2 text-xs font-semibold">آپلود کننده</th>
+                  <th className="text-right p-2 text-xs font-semibold">تاریخ</th>
+                  <th className="text-right p-2 text-xs font-semibold">عملیات</th>
                 </tr>
               </thead>
               <tbody>
@@ -271,11 +272,13 @@ export default function MediaServiceTable() {
                 ) : (
                   mediaItems.map((item) => (
                     <tr key={item.id} className="border-b hover:bg-gray-50">
-                      <td className="p-2 text-sm">{item.id}</td>
+                      <td className="p-2 text-sm">
+                        <span className="block max-w-[80px] truncate" title={item.id}>{item.id}</span>
+                      </td>
                       <td className="p-2 text-sm">
                         <div>
-                          <div className="font-medium">{item.fileName}</div>
-                          <div className="text-xs text-gray-500">{item.originalName}</div>
+                          <div className="font-medium max-w-[200px] truncate" title={item.fileName}>{item.fileName}</div>
+                          <div className="text-xs text-gray-500 max-w-[200px] truncate" title={item.originalName}>{item.originalName}</div>
                         </div>
                       </td>
                       <td className="p-2 text-sm">
@@ -293,14 +296,18 @@ export default function MediaServiceTable() {
                       <td className="p-2 text-sm font-medium">
                         {formatFileSize(item.size)}
                       </td>
-                      <td className="p-2 text-sm">{item.uploadedBy}</td>
-                      <td className="p-2 text-sm">{item.uploadedAt}</td>
                       <td className="p-2 text-sm">
-                        <div className="flex gap-2">
-                          <Button size="sm" variant="outline" onClick={() => handleEdit(item)}>
+                        <span className="block max-w-[150px] truncate" title={item.uploadedBy}>{item.uploadedBy}</span>
+                      </td>
+                      <td className="p-2 text-sm">
+                        <span className="block max-w-[120px] truncate" title={item.uploadedAt}>{item.uploadedAt}</span>
+                      </td>
+                      <td className="p-2 text-xs">
+                        <div className="flex gap-1 flex-wrap">
+                          <Button size="sm" variant="outline" onClick={() => handleEdit(item)} className="text-xs px-2 py-1 h-auto">
                             ویرایش
                           </Button>
-                          <Button size="sm" variant="destructive" onClick={() => handleDelete(item.id)}>
+                          <Button size="sm" variant="destructive" onClick={() => handleDelete(item.id)} className="text-xs px-2 py-1 h-auto">
                             حذف
                           </Button>
                         </div>
@@ -310,7 +317,7 @@ export default function MediaServiceTable() {
                 )}
               </tbody>
             </table>
-          </div>
+          </ResponsiveTable>
         </CardContent>
       </Card>
     </div>

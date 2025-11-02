@@ -1,0 +1,315 @@
+'use client';
+
+import { useState, useEffect, useCallback } from 'react';
+import { AdminProvider, AdminProviderFilters } from '@/interfaces';
+import { providerService } from '@/services/providers';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { toast } from 'sonner';
+import { ResponsiveTable } from '@/components/ui/responsive-table';
+import ProviderVerificationModal from './ProviderVerificationModal';
+import { Activity, Loader2 } from 'lucide-react';
+
+interface ProvidersTableProps {
+  refreshTrigger?: number;
+}
+
+export default function ProvidersTable({ refreshTrigger }: ProvidersTableProps) {
+  const [providers, setProviders] = useState<AdminProvider[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [filters, setFilters] = useState<AdminProviderFilters>({});
+  const [searchTerm, setSearchTerm] = useState('');
+  const [mobileFilter, setMobileFilter] = useState('');
+  const [verificationModal, setVerificationModal] = useState<{
+    isOpen: boolean;
+    provider: AdminProvider | null;
+    isLoading: boolean;
+  }>({
+    isOpen: false,
+    provider: null,
+    isLoading: false
+  });
+
+  const loadProviders = useCallback(async () => {
+    try {
+      setLoading(true);
+      const data = await providerService.getAdminProviders(filters);
+      setProviders(data);
+    } catch (error) {
+      console.error('Error loading providers:', error);
+      toast.error('خطا در بارگذاری ارائه‌دهندگان');
+    } finally {
+      setLoading(false);
+    }
+  }, [filters]);
+
+  useEffect(() => {
+    loadProviders();
+  }, [filters, loadProviders]);
+
+  useEffect(() => {
+    if (refreshTrigger !== undefined && refreshTrigger > 0) {
+      loadProviders();
+    }
+  }, [refreshTrigger, loadProviders]);
+
+  const handleSearch = () => {
+    setFilters(prev => ({ ...prev, search: searchTerm }));
+  };
+
+  const handleMobileFilter = () => {
+    if (mobileFilter) {
+      setFilters(prev => ({ ...prev, mobile: mobileFilter }));
+    } else {
+      setFilters(prev => {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { mobile, ...rest } = prev;
+        return rest;
+      });
+    }
+  };
+
+  const handleVerificationStatusFilter = (filterStatus: string) => {
+    if (filterStatus === 'ALL') {
+      setFilters(prev => {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { verification_status, ...rest } = prev;
+        return rest;
+      });
+    } else {
+      setFilters(prev => ({ ...prev, verification_status: filterStatus as AdminProviderFilters['verification_status'] }));
+    }
+  };
+
+  const clearFilters = () => {
+    setFilters({});
+    setSearchTerm('');
+    setMobileFilter('');
+  };
+
+  const handleVerificationChange = (provider: AdminProvider) => {
+    setVerificationModal({
+      isOpen: true,
+      provider,
+      isLoading: false
+    });
+  };
+
+  const handleVerificationChanged = async () => {
+    await loadProviders();
+    setVerificationModal({
+      isOpen: false,
+      provider: null,
+      isLoading: false
+    });
+  };
+
+  const cancelVerificationChange = () => {
+    setVerificationModal({
+      isOpen: false,
+      provider: null,
+      isLoading: false
+    });
+  };
+
+  const getVerificationStatusLabel = (status: string) => {
+    switch (status) {
+      case 'PENDING':
+        return 'در انتظار';
+      case 'APPROVED':
+        return 'تایید شده';
+      case 'REJECTED':
+        return 'رد شده';
+      default:
+        return status;
+    }
+  };
+
+  const getVerificationStatusColor = (status: string) => {
+    switch (status) {
+      case 'APPROVED':
+        return 'bg-green-100 text-green-800';
+      case 'REJECTED':
+        return 'bg-red-100 text-red-800';
+      case 'PENDING':
+        return 'bg-yellow-100 text-yellow-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="bg-white rounded-xl shadow-md p-8">
+        <div className="text-center text-gray-500">در حال بارگذاری...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-white rounded-xl shadow-md overflow-hidden">
+      {/* Filters */}
+      <div className="p-3 sm:p-4 border-b border-gray-200">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-4">
+          <div className="flex-1 min-w-full sm:min-w-[200px]">
+            <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">جستجو</label>
+            <div className="flex gap-2">
+              <Input
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="جستجو..."
+                className="flex-1 text-sm"
+                onKeyPress={(e) => {
+                  if (e.key === 'Enter') {
+                    handleSearch();
+                  }
+                }}
+              />
+              <Button onClick={handleSearch} variant="outline" size="sm" className="whitespace-nowrap">جستجو</Button>
+            </div>
+          </div>
+
+          <div className="flex-1 min-w-full sm:min-w-[200px]">
+            <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">موبایل</label>
+            <div className="flex gap-2">
+              <Input
+                value={mobileFilter}
+                onChange={(e) => setMobileFilter(e.target.value)}
+                placeholder="شماره موبایل..."
+                className="flex-1 text-sm"
+                onKeyPress={(e) => {
+                  if (e.key === 'Enter') {
+                    handleMobileFilter();
+                  }
+                }}
+              />
+              <Button onClick={handleMobileFilter} variant="outline" size="sm" className="whitespace-nowrap">فیلتر</Button>
+            </div>
+          </div>
+          
+          <div className="w-full sm:w-auto sm:min-w-[150px]">
+            <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">وضعیت تایید</label>
+            <Select onValueChange={handleVerificationStatusFilter}>
+              <SelectTrigger>
+                <SelectValue placeholder="انتخاب وضعیت" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">همه</SelectItem>
+                <SelectItem value="PENDING">در انتظار</SelectItem>
+                <SelectItem value="APPROVED">تایید شده</SelectItem>
+                <SelectItem value="REJECTED">رد شده</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="w-full sm:w-auto sm:min-w-[150px]">
+            <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">پاک کردن فیلترها</label>
+            <Button
+              onClick={clearFilters}
+              variant="outline"
+              size="sm"
+              className="w-full sm:w-auto"
+              title="پاک کردن همه فیلترهای اعمال شده"
+            >
+              پاک کردن فیلترها
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Table */}
+      <ResponsiveTable>
+        <table className="w-full min-w-[800px]">
+          <thead className="bg-gray-50 sticky top-0 z-10">
+            <tr>
+              <th className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-xs font-semibold text-gray-700 whitespace-nowrap">
+                نام شرکت
+              </th>
+              <th className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-xs font-semibold text-gray-700 whitespace-nowrap">
+                نماینده
+              </th>
+              <th className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-xs font-semibold text-gray-700 whitespace-nowrap">
+                نام کاربر
+              </th>
+              <th className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-xs font-semibold text-gray-700 whitespace-nowrap">
+                موبایل
+              </th>
+              <th className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-xs font-semibold text-gray-700 whitespace-nowrap">
+                وضعیت تایید
+              </th>
+              <th className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-xs font-semibold text-gray-700 whitespace-nowrap">
+                تاریخ ایجاد
+              </th>
+              <th className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-xs font-semibold text-gray-700 whitespace-nowrap">
+                عملیات
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-200">
+            {providers.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="px-3 sm:px-4 py-8 sm:py-12 text-center text-gray-500 text-sm">
+                  هیچ ارائه‌دهنده‌ای یافت نشد
+                </td>
+              </tr>
+            ) : (
+              providers.map((provider) => (
+                <tr key={provider.id} className="hover:bg-gray-50 transition-colors">
+                  <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-gray-800">
+                    <span className="block max-w-[150px] sm:max-w-[200px] truncate" title={provider.company_name}>
+                      {provider.company_name}
+                    </span>
+                  </td>
+                  <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-gray-800">
+                    <span className="block max-w-[120px] sm:max-w-[150px] truncate" title={provider.representative_name}>
+                      {provider.representative_name}
+                    </span>
+                  </td>
+                  <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-gray-800">
+                    <span className="block max-w-[120px] sm:max-w-[150px] truncate" title={`${provider.user.name} ${provider.user.family}`}>
+                      {provider.user.name} {provider.user.family}
+                    </span>
+                  </td>
+                  <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-gray-800 whitespace-nowrap">
+                    {provider.user.mobile}
+                  </td>
+                  <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs whitespace-nowrap">
+                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getVerificationStatusColor(provider.verification_status)}`}>
+                      {getVerificationStatusLabel(provider.verification_status)}
+                    </span>
+                  </td>
+                  <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-gray-600 whitespace-nowrap">
+                    {new Date(provider.created_at).toLocaleDateString('fa-IR')}
+                  </td>
+                  <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs whitespace-nowrap">
+                    <div className="flex gap-1 sm:gap-2 flex-wrap">
+                      <Button 
+                        size="sm" 
+                        variant="secondary"
+                        onClick={() => handleVerificationChange(provider)}
+                        className="text-xs px-2 py-1 h-auto"
+                        title="تغییر وضعیت تایید"
+                      >
+                        <Activity className="w-3 h-3 sm:w-4 sm:h-4" />
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </ResponsiveTable>
+
+      <ProviderVerificationModal
+        isOpen={verificationModal.isOpen}
+        onClose={cancelVerificationChange}
+        onVerificationChanged={handleVerificationChanged}
+        provider={verificationModal.provider}
+        isLoading={verificationModal.isLoading}
+      />
+    </div>
+  );
+}
+
