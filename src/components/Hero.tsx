@@ -1,9 +1,38 @@
-// @collapse
+"use client";
+
 import { Button } from "@/components/ui/button";
-import { Play, Zap } from "lucide-react";
+import { Play, Zap, LayoutDashboard, UserCircle } from "lucide-react";
 import Link from "next/link";
+import { useState, useEffect } from "react";
+import { authService } from "@/services/auth";
 
 export default function Hero() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    setIsAuthenticated(authService.isAuthenticated());
+    
+    const checkAuth = () => {
+      setIsAuthenticated(authService.isAuthenticated());
+    };
+    
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'isAuthenticated') {
+        checkAuth();
+      }
+    };
+    
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('focus', checkAuth);
+    const interval = setInterval(checkAuth, 1000);
+    
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('focus', checkAuth);
+      clearInterval(interval);
+    };
+  }, []);
+
   return (
     <section className="relative overflow-hidden py-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
@@ -22,17 +51,36 @@ export default function Hero() {
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <Link href="/login">
-              <Button size="lg" className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-lg px-8 py-6 shadow-lg hover:shadow-xl transition-all">
-                <Play className="w-5 h-5 ml-2" />
-                ورود به حساب کاربری
-              </Button>
-            </Link>
-            <Link href="/about">
-              <Button size="lg" variant="outline" className="text-lg px-8 py-6 border-2">
-                درباره فری‌نت
-              </Button>
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <Link href="/admin/dashboard">
+                  <Button size="lg" className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-lg px-8 py-6 shadow-lg hover:shadow-xl transition-all">
+                    <LayoutDashboard className="w-5 h-5 ml-2" />
+                    پنل کاربری
+                  </Button>
+                </Link>
+                <Link href="/admin/profile">
+                  <Button size="lg" variant="outline" className="text-lg px-8 py-6 border-2">
+                    <UserCircle className="w-5 h-5 ml-2" />
+                    پروفایل من
+                  </Button>
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link href="/login">
+                  <Button size="lg" className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-lg px-8 py-6 shadow-lg hover:shadow-xl transition-all">
+                    <Play className="w-5 h-5 ml-2" />
+                    ورود به حساب کاربری
+                  </Button>
+                </Link>
+                <Link href="/about">
+                  <Button size="lg" variant="outline" className="text-lg px-8 py-6 border-2">
+                    درباره فری‌نت
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>

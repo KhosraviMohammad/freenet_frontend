@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from 'sonner';
 import { ResponsiveTable } from '@/components/ui/responsive-table';
 import ProviderVerificationModal from './ProviderVerificationModal';
-import { Activity, Loader2 } from 'lucide-react';
+import { Activity } from 'lucide-react';
 
 interface ProvidersTableProps {
   refreshTrigger?: number;
@@ -34,11 +34,44 @@ export default function ProvidersTable({ refreshTrigger }: ProvidersTableProps) 
   const loadProviders = useCallback(async () => {
     try {
       setLoading(true);
-      const data = await providerService.getAdminProviders(filters);
-      setProviders(data);
+      const response = await providerService.getAdminProviders(filters);
+      console.log('Providers API response:', response);
+      console.log('Response type:', typeof response);
+      console.log('Is array:', Array.isArray(response));
+      
+      // Handle different response structures
+      let providersData: AdminProvider[] = [];
+      
+      if (Array.isArray(response)) {
+        providersData = response;
+      } else if (response && typeof response === 'object') {
+        // Check if data is wrapped in a property
+        const responseObj = response as Record<string, unknown>;
+        if ('data' in responseObj && Array.isArray(responseObj.data)) {
+          providersData = responseObj.data as AdminProvider[];
+        } else if ('results' in responseObj && Array.isArray(responseObj.results)) {
+          providersData = responseObj.results as AdminProvider[];
+        } else if ('providers' in responseObj && Array.isArray(responseObj.providers)) {
+          providersData = responseObj.providers as AdminProvider[];
+        }
+      }
+      
+      console.log('Final providers data:', providersData);
+      setProviders(providersData);
     } catch (error) {
       console.error('Error loading providers:', error);
-      toast.error('خطا در بارگذاری ارائه‌دهندگان');
+      console.error('Error details:', {
+        message: error instanceof Error ? error.message : String(error),
+        error
+      });
+      
+      let errorMessage = 'خطا در بارگذاری ارائه‌دهندگان';
+      if (error && typeof error === 'object' && 'message' in error) {
+        errorMessage = (error as { message: string }).message || errorMessage;
+      }
+      
+      toast.error(errorMessage);
+      setProviders([]);
     } finally {
       setLoading(false);
     }
@@ -258,21 +291,21 @@ export default function ProvidersTable({ refreshTrigger }: ProvidersTableProps) 
                 <tr key={provider.id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-gray-800">
                     <span className="block max-w-[150px] sm:max-w-[200px] truncate" title={provider.company_name}>
-                      {provider.company_name}
+                      {provider.company_name || '-'}
                     </span>
                   </td>
                   <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-gray-800">
                     <span className="block max-w-[120px] sm:max-w-[150px] truncate" title={provider.representative_name}>
-                      {provider.representative_name}
+                      {provider.representative_name || '-'}
                     </span>
                   </td>
                   <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-gray-800">
-                    <span className="block max-w-[120px] sm:max-w-[150px] truncate" title={`${provider.user.name} ${provider.user.family}`}>
-                      {provider.user.name} {provider.user.family}
+                    <span className="block max-w-[120px] sm:max-w-[150px] truncate" title={provider.user ? `${provider.user.name || ''} ${provider.user.family || ''}` : '-'}>
+                      {provider.user ? `${provider.user.name || ''} ${provider.user.family || ''}`.trim() || '-' : '-'}
                     </span>
                   </td>
                   <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-gray-800 whitespace-nowrap">
-                    {provider.user.mobile}
+                    {provider.user?.mobile || '-'}
                   </td>
                   <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs whitespace-nowrap">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${getVerificationStatusColor(provider.verification_status)}`}>

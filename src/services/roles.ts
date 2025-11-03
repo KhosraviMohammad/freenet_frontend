@@ -1,5 +1,5 @@
 import { apiClient } from './api';
-import { Role, CreateRoleRequest, UpdateRoleRequest, AssignPermissionsRequest } from '@/interfaces';
+import { Role, CreateRoleRequest, UpdateRoleRequest } from '@/interfaces';
 const prefix = '/api/user-management';
 
 class RoleService {
@@ -23,15 +23,10 @@ class RoleService {
   async deleteRole(id: number): Promise<Role> {
     return apiClient.delete<Role>(`${prefix}/roles/${id}`);
   }
-
-  // Permission management
-  async assignPermissions(id: number, data: AssignPermissionsRequest): Promise<Role> {
-    return apiClient.post<Role>(`${prefix}/roles/${id}/permissions`, data);
-  }
 }
 
 // Export singleton instance
 export const roleService = new RoleService();
 
 // Export individual methods for convenience
-export const { createRole, getRoles, getRole, updateRole, deleteRole, assignPermissions } = roleService;
+export const { createRole, getRoles, getRole, updateRole, deleteRole } = roleService;

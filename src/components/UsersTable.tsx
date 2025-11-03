@@ -47,10 +47,44 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
   const loadUsers = useCallback(async () => {
     try {
       setLoading(true);
-      const data = await userService.getAdminUsers(filters);
-      setUsers(data);
+      const response = await userService.getAdminUsers(filters);
+      console.log('Users API response:', response);
+      console.log('Response type:', typeof response);
+      console.log('Is array:', Array.isArray(response));
+      
+      // Handle different response structures
+      let usersData: AdminUser[] = [];
+      
+      if (Array.isArray(response)) {
+        usersData = response;
+      } else if (response && typeof response === 'object') {
+        // Check if data is wrapped in a property
+        const responseObj = response as Record<string, unknown>;
+        if ('data' in responseObj && Array.isArray(responseObj.data)) {
+          usersData = responseObj.data as AdminUser[];
+        } else if ('results' in responseObj && Array.isArray(responseObj.results)) {
+          usersData = responseObj.results as AdminUser[];
+        } else if ('users' in responseObj && Array.isArray(responseObj.users)) {
+          usersData = responseObj.users as AdminUser[];
+        }
+      }
+      
+      console.log('Final users data:', usersData);
+      setUsers(usersData);
     } catch (error) {
       console.error('Error loading users:', error);
+      console.error('Error details:', {
+        message: error instanceof Error ? error.message : String(error),
+        error
+      });
+      
+      let errorMessage = 'خطا در بارگذاری کاربران';
+      if (error && typeof error === 'object' && 'message' in error) {
+        errorMessage = (error as { message: string }).message || errorMessage;
+      }
+      
+      toast.error(errorMessage);
+      setUsers([]);
     } finally {
       setLoading(false);
     }
@@ -72,9 +106,11 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
     const loadRoles = async () => {
       try {
         const rolesData = await roleService.getRoles();
-        setRoles(rolesData);
+        // Ensure roles is always an array
+        setRoles(Array.isArray(rolesData) ? rolesData : []);
       } catch (error) {
         console.error('Error loading roles:', error);
+        setRoles([]);
       }
     };
 
@@ -246,7 +282,7 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="ALL">همه</SelectItem>
-                {roles.map((role) => (
+                {Array.isArray(roles) && roles.map((role) => (
                   <SelectItem key={role.id} value={role.name}>{role.name}</SelectItem>
                 ))}
               </SelectContent>
@@ -307,16 +343,16 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
               users.map((user) => (
                 <tr key={user.id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-gray-800">
-                    <span className="block max-w-[120px] sm:max-w-[150px] truncate" title={user.name}>{user.name}</span>
+                    <span className="block max-w-[120px] sm:max-w-[150px] truncate" title={user.name || ''}>{user.name || '-'}</span>
                   </td>
                   <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-gray-800">
-                    <span className="block max-w-[120px] sm:max-w-[150px] truncate" title={user.family}>{user.family}</span>
+                    <span className="block max-w-[120px] sm:max-w-[150px] truncate" title={user.family || ''}>{user.family || '-'}</span>
                   </td>
                   <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-gray-600">
-                    <span className="block max-w-[150px] sm:max-w-[200px] truncate" title={user.email}>{user.email}</span>
+                    <span className="block max-w-[150px] sm:max-w-[200px] truncate" title={user.email || ''}>{user.email || '-'}</span>
                   </td>
                   <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-gray-800 whitespace-nowrap">
-                    {user.mobile}
+                    {user.mobile || '-'}
                   </td>
                   <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs whitespace-nowrap">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${
@@ -329,7 +365,7 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
                     </span>
                   </td>
                   <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-gray-800 whitespace-nowrap">
-                    <span className="block max-w-[100px] truncate" title={user.role.name}>{user.role.name}</span>
+                    <span className="block max-w-[100px] truncate" title={user.role?.name || '-'}>{user.role?.name || '-'}</span>
                   </td>
                   <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs whitespace-nowrap">
                     <div className="flex gap-1 sm:gap-2 flex-wrap">

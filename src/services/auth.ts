@@ -20,9 +20,8 @@ class AuthService {
     const role = getRoleFromToken(tokens.access_token);
     const userId = getUserIdFromToken(tokens.access_token);
 
-    if (permissions.length > 0) {
-      storage.setItem('user_permissions', JSON.stringify(permissions));
-    }
+    // Always store permissions, even if empty array, to ensure consistent state
+    storage.setItem('user_permissions', JSON.stringify(permissions || []));
     if (role) {
       storage.setItem('user_role', role);
     }
@@ -174,9 +173,8 @@ class AuthService {
     const role = getRoleFromToken(adminTokens.access_token);
     const userId = getUserIdFromToken(adminTokens.access_token);
 
-    if (permissions.length > 0) {
-      storage.setItem('user_permissions', JSON.stringify(permissions));
-    }
+    // Always store permissions, even if empty array, to ensure consistent state
+    storage.setItem('user_permissions', JSON.stringify(permissions || []));
     if (role) {
       storage.setItem('user_role', role);
     }

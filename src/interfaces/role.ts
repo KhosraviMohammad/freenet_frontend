@@ -21,15 +21,13 @@ export interface Role {
 export interface CreateRoleRequest {
   name: string;
   description: string;
+  permissionIds?: number[];
 }
 
 export interface UpdateRoleRequest {
   name?: string;
   description?: string;
-}
-
-export interface AssignPermissionsRequest {
-  permissionIds: number[];
+  permissionIds?: number[];
 }
 
 export interface RoleResponse {

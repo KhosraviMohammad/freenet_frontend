@@ -5,9 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, Edit, Trash2 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Plus, Edit, Trash2, X } from "lucide-react";
 import { roleService } from "@/services/roles";
-import { Role, CreateRoleRequest, UpdateRoleRequest } from "@/interfaces";
+import { permissionService } from "@/services/permissions";
+import { Role, CreateRoleRequest, UpdateRoleRequest, Permission } from "@/interfaces";
 import { ResponsiveTable } from "@/components/ui/responsive-table";
 import DeleteConfirmationModal from "@/components/DeleteConfirmationModal";
 
@@ -213,8 +215,48 @@ function AddRoleModal({ isOpen, onClose, onRoleAdded }: {
     name: "",
     description: ""
   });
+  const [permissions, setPermissions] = useState<Permission[]>([]);
+  const [selectedPermissionIds, setSelectedPermissionIds] = useState<number[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadingPermissions, setLoadingPermissions] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (isOpen) {
+      loadPermissions();
+      setFormData({ name: "", description: "" });
+      setSelectedPermissionIds([]);
+      setError("");
+    }
+  }, [isOpen]);
+
+  const loadPermissions = async () => {
+    try {
+      setLoadingPermissions(true);
+      const permissionsData = await permissionService.getPermissions();
+      setPermissions(permissionsData);
+    } catch (err) {
+      console.error('Error loading permissions:', err);
+    } finally {
+      setLoadingPermissions(false);
+    }
+  };
+
+  const handlePermissionToggle = (permissionId: number) => {
+    setSelectedPermissionIds(prev => 
+      prev.includes(permissionId)
+        ? prev.filter(id => id !== permissionId)
+        : [...prev, permissionId]
+    );
+  };
+
+  const handleSelectAll = () => {
+    if (selectedPermissionIds.length === permissions.length) {
+      setSelectedPermissionIds([]);
+    } else {
+      setSelectedPermissionIds(permissions.map(p => p.id));
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -224,11 +266,13 @@ function AddRoleModal({ isOpen, onClose, onRoleAdded }: {
     try {
       const roleData: CreateRoleRequest = {
         name: formData.name,
-        description: formData.description
+        description: formData.description,
+        permissionIds: selectedPermissionIds.length > 0 ? selectedPermissionIds : undefined
       };
 
       await roleService.createRole(roleData);
       setFormData({ name: "", description: "" });
+      setSelectedPermissionIds([]);
       onRoleAdded();
       onClose();
     } catch (err: unknown) {
@@ -241,48 +285,97 @@ function AddRoleModal({ isOpen, onClose, onRoleAdded }: {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-md flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-md flex items-center justify-center p-4 z-50 overflow-y-auto">
+      <div className="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 w-full max-w-3xl my-8">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-gray-800">افزودن نقش جدید</h2>
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-800">افزودن نقش جدید</h2>
           <button
             onClick={onClose}
             className="text-gray-500 hover:text-gray-700 transition-colors"
             disabled={isLoading}
           >
-            <Plus className="w-6 h-6" />
+            <X className="w-6 h-6" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-6">
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-right">
               {error}
             </div>
           )}
 
-          <div>
-            <Label className="text-right">نام نقش</Label>
-            <Input
-              type="text"
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              placeholder="نام نقش"
-              required
-            />
+          <div className="grid grid-cols-1 gap-4">
+            <div>
+              <Label className="text-right">نام نقش</Label>
+              <Input
+                type="text"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                placeholder="نام نقش"
+                required
+              />
+            </div>
+
+            <div>
+              <Label className="text-right">توضیحات</Label>
+              <Textarea
+                value={formData.description}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                placeholder="توضیحات نقش"
+                rows={3}
+              />
+            </div>
           </div>
 
-          <div>
-            <Label className="text-right">توضیحات</Label>
-            <Textarea
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              placeholder="توضیحات نقش"
-              rows={3}
-            />
+          <div className="border-t pt-4">
+            <div className="flex items-center justify-between mb-4">
+              <Label className="text-right text-base font-semibold">مجوزها</Label>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleSelectAll}
+                disabled={loadingPermissions || permissions.length === 0}
+              >
+                {selectedPermissionIds.length === permissions.length && permissions.length > 0
+                  ? "لغو انتخاب همه"
+                  : "انتخاب همه"}
+              </Button>
+            </div>
+
+            {loadingPermissions ? (
+              <div className="text-center text-gray-500 py-8">در حال بارگذاری مجوزها...</div>
+            ) : permissions.length === 0 ? (
+              <div className="text-center text-gray-500 py-8">هیچ مجوزی یافت نشد</div>
+            ) : (
+              <div className="max-h-96 overflow-y-auto border rounded-lg p-4 space-y-3">
+                {permissions.map((permission) => (
+                  <label
+                    key={permission.id}
+                    className="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
+                  >
+                    <Checkbox
+                      checked={selectedPermissionIds.includes(permission.id)}
+                      onChange={() => handlePermissionToggle(permission.id)}
+                      className="mt-1"
+                    />
+                    <div className="flex-1">
+                      <div className="font-medium text-gray-800">{permission.name}</div>
+                      {permission.description && (
+                        <div className="text-sm text-gray-600 mt-1">{permission.description}</div>
+                      )}
+                      {permission.code && (
+                        <div className="text-xs text-gray-500 mt-1">کد: {permission.code}</div>
+                      )}
+                    </div>
+                  </label>
+                ))}
+              </div>
+            )}
           </div>
 
-          <div className="flex gap-3 mt-6">
+          <div className="flex gap-3 pt-4 border-t">
             <Button
               type="submit"
               disabled={isLoading}
@@ -316,17 +409,53 @@ function EditRoleModal({ isOpen, onClose, onRoleUpdated, role }: {
     name: "",
     description: ""
   });
+  const [permissions, setPermissions] = useState<Permission[]>([]);
+  const [selectedPermissionIds, setSelectedPermissionIds] = useState<number[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadingPermissions, setLoadingPermissions] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (role) {
+    if (isOpen && role) {
+      loadPermissions();
       setFormData({
         name: role.name,
         description: role.description
       });
+      // Extract permission IDs from role permissions
+      const rolePermissionIds = role.permissions?.map(rp => rp.permission.id) || [];
+      setSelectedPermissionIds(rolePermissionIds);
+      setError("");
     }
-  }, [role]);
+  }, [isOpen, role]);
+
+  const loadPermissions = async () => {
+    try {
+      setLoadingPermissions(true);
+      const permissionsData = await permissionService.getPermissions();
+      setPermissions(permissionsData);
+    } catch (err) {
+      console.error('Error loading permissions:', err);
+    } finally {
+      setLoadingPermissions(false);
+    }
+  };
+
+  const handlePermissionToggle = (permissionId: number) => {
+    setSelectedPermissionIds(prev => 
+      prev.includes(permissionId)
+        ? prev.filter(id => id !== permissionId)
+        : [...prev, permissionId]
+    );
+  };
+
+  const handleSelectAll = () => {
+    if (selectedPermissionIds.length === permissions.length) {
+      setSelectedPermissionIds([]);
+    } else {
+      setSelectedPermissionIds(permissions.map(p => p.id));
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -338,7 +467,8 @@ function EditRoleModal({ isOpen, onClose, onRoleUpdated, role }: {
     try {
       const roleData: UpdateRoleRequest = {
         name: formData.name,
-        description: formData.description
+        description: formData.description,
+        permissionIds: selectedPermissionIds.length > 0 ? selectedPermissionIds : undefined
       };
 
       await roleService.updateRole(role.id, roleData);
@@ -354,48 +484,97 @@ function EditRoleModal({ isOpen, onClose, onRoleUpdated, role }: {
   if (!isOpen || !role) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-md flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-md flex items-center justify-center p-4 z-50 overflow-y-auto">
+      <div className="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 w-full max-w-3xl my-8">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-gray-800">ویرایش نقش</h2>
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-800">ویرایش نقش</h2>
           <button
             onClick={onClose}
             className="text-gray-500 hover:text-gray-700 transition-colors"
             disabled={isLoading}
           >
-            <Edit className="w-6 h-6" />
+            <X className="w-6 h-6" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-6">
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-right">
               {error}
             </div>
           )}
 
-          <div>
-            <Label className="text-right">نام نقش</Label>
-            <Input
-              type="text"
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              placeholder="نام نقش"
-              required
-            />
+          <div className="grid grid-cols-1 gap-4">
+            <div>
+              <Label className="text-right">نام نقش</Label>
+              <Input
+                type="text"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                placeholder="نام نقش"
+                required
+              />
+            </div>
+
+            <div>
+              <Label className="text-right">توضیحات</Label>
+              <Textarea
+                value={formData.description}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                placeholder="توضیحات نقش"
+                rows={3}
+              />
+            </div>
           </div>
 
-          <div>
-            <Label className="text-right">توضیحات</Label>
-            <Textarea
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              placeholder="توضیحات نقش"
-              rows={3}
-            />
+          <div className="border-t pt-4">
+            <div className="flex items-center justify-between mb-4">
+              <Label className="text-right text-base font-semibold">مجوزها</Label>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleSelectAll}
+                disabled={loadingPermissions || permissions.length === 0}
+              >
+                {selectedPermissionIds.length === permissions.length && permissions.length > 0
+                  ? "لغو انتخاب همه"
+                  : "انتخاب همه"}
+              </Button>
+            </div>
+
+            {loadingPermissions ? (
+              <div className="text-center text-gray-500 py-8">در حال بارگذاری مجوزها...</div>
+            ) : permissions.length === 0 ? (
+              <div className="text-center text-gray-500 py-8">هیچ مجوزی یافت نشد</div>
+            ) : (
+              <div className="max-h-96 overflow-y-auto border rounded-lg p-4 space-y-3">
+                {permissions.map((permission) => (
+                  <label
+                    key={permission.id}
+                    className="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
+                  >
+                    <Checkbox
+                      checked={selectedPermissionIds.includes(permission.id)}
+                      onChange={() => handlePermissionToggle(permission.id)}
+                      className="mt-1"
+                    />
+                    <div className="flex-1">
+                      <div className="font-medium text-gray-800">{permission.name}</div>
+                      {permission.description && (
+                        <div className="text-sm text-gray-600 mt-1">{permission.description}</div>
+                      )}
+                      {permission.code && (
+                        <div className="text-xs text-gray-500 mt-1">کد: {permission.code}</div>
+                      )}
+                    </div>
+                  </label>
+                ))}
+              </div>
+            )}
           </div>
 
-          <div className="flex gap-3 mt-6">
+          <div className="flex gap-3 pt-4 border-t">
             <Button
               type="submit"
               disabled={isLoading}

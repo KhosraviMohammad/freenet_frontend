@@ -95,9 +95,13 @@ export default function ProviderVerificationModal({
 
         <div className="mb-6 p-4 bg-gray-50 rounded-lg">
           <h3 className="font-semibold text-gray-800 mb-2">ارائه‌دهنده:</h3>
-          <p className="text-gray-700">{provider.company_name}</p>
-          <p className="text-sm text-gray-600">{provider.user.name} {provider.user.family}</p>
-          <p className="text-sm text-gray-600">{provider.user.mobile}</p>
+          <p className="text-gray-700">{provider.company_name || '-'}</p>
+          {provider.user && (
+            <>
+              <p className="text-sm text-gray-600">{provider.user.name || ''} {provider.user.family || ''}</p>
+              <p className="text-sm text-gray-600">{provider.user.mobile || '-'}</p>
+            </>
+          )}
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
