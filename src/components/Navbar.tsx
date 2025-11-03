@@ -84,8 +84,8 @@ export default function Navbar() {
   return (
     <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
       isScrolled 
-        ? "bg-white/95 backdrop-blur-xl shadow-lg border-b border-gray-200/50" 
-        : "bg-white/80 backdrop-blur-md border-b border-gray-200/30"
+        ? "bg-white/95 backdrop-blur-xl shadow-lg border-b border-red-200/50" 
+        : "bg-white/80 backdrop-blur-md border-b border-red-200/30"
     }`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16 lg:h-18">
@@ -94,7 +94,7 @@ export default function Navbar() {
             href="/" 
             className="flex items-center cursor-pointer group transition-all duration-300 hover:scale-105"
           >
-            <span className="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-purple-600 via-pink-600 to-indigo-600 bg-clip-text text-transparent group-hover:from-purple-700 group-hover:via-pink-700 group-hover:to-indigo-700 transition-all duration-300">
+            <span className="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-red-600 via-red-700 to-red-800 bg-clip-text text-transparent group-hover:from-red-700 group-hover:via-red-800 group-hover:to-red-900 transition-all duration-300">
               فری‌نت
             </span>
           </Link>
@@ -104,28 +104,28 @@ export default function Navbar() {
             <Link href="/about">
               <Button 
                 variant="ghost" 
-                className="relative px-4 py-2 text-gray-700 hover:text-purple-600 hover:bg-purple-50 transition-all duration-300 group"
+                className="relative px-4 py-2 text-black hover:text-red-600 hover:bg-red-50 transition-all duration-300 group"
               >
                 درباره فری‌نت
-                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-600 to-pink-600 group-hover:w-full transition-all duration-300"></span>
+                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-red-600 to-red-700 group-hover:w-full transition-all duration-300"></span>
               </Button>
             </Link>
             <Link href="/business">
               <Button 
                 variant="ghost" 
-                className="relative px-4 py-2 text-gray-700 hover:text-purple-600 hover:bg-purple-50 transition-all duration-300 group"
+                className="relative px-4 py-2 text-black hover:text-red-600 hover:bg-red-50 transition-all duration-300 group"
               >
                 مشتریان تجاری
-                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-600 to-pink-600 group-hover:w-full transition-all duration-300"></span>
+                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-red-600 to-red-700 group-hover:w-full transition-all duration-300"></span>
               </Button>
             </Link>
             <Link href="/users">
               <Button 
                 variant="ghost" 
-                className="relative px-4 py-2 text-gray-700 hover:text-purple-600 hover:bg-purple-50 transition-all duration-300 group"
+                className="relative px-4 py-2 text-black hover:text-red-600 hover:bg-red-50 transition-all duration-300 group"
               >
                 کاربران
-                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-600 to-pink-600 group-hover:w-full transition-all duration-300"></span>
+                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-red-600 to-red-700 group-hover:w-full transition-all duration-300"></span>
               </Button>
             </Link>
           </div>
@@ -137,7 +137,7 @@ export default function Navbar() {
                 {isImpersonating && (
                   <Button
                     onClick={handleSwitchBackToAdmin}
-                    className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-4 py-2 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 border-0 flex items-center gap-2"
+                    className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-4 py-2 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 border-0 flex items-center gap-2"
                   >
                     <ArrowLeftRight className="w-4 h-4" />
                     بازگشت به ادمین
@@ -146,7 +146,7 @@ export default function Navbar() {
                 <Link href="/admin/dashboard">
                   <Button
                     variant="outline"
-                    className="px-4 py-2 rounded-full border-2 border-purple-400 text-purple-700 hover:border-purple-600 hover:text-purple-900 hover:bg-purple-50 transition-all duration-300 transform hover:scale-105 flex items-center gap-2"
+                    className="px-4 py-2 rounded-full border-2 border-red-400 text-red-700 hover:border-red-600 hover:text-red-900 hover:bg-red-50 transition-all duration-300 transform hover:scale-105 flex items-center gap-2"
                   >
                     <LayoutDashboard className="w-4 h-4" />
                     پنل
@@ -154,7 +154,7 @@ export default function Navbar() {
                 </Link>
                 <Button
                   onClick={handleLogout}
-                  className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-4 py-2 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 border-0 flex items-center gap-2"
+                    className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-4 py-2 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 border-0 flex items-center gap-2"
                 >
                   <LogOut className="w-4 h-4" />
                   خروج
@@ -181,7 +181,7 @@ export default function Navbar() {
 
           {/* Mobile Menu Button */}
           <button
-            className="lg:hidden inline-flex items-center justify-center p-2 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-purple-600 transition-all duration-300 cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center p-2 rounded-lg text-black hover:bg-red-100 hover:text-red-600 transition-all duration-300 cursor-pointer"
             aria-label="Toggle menu"
             aria-expanded={isOpen}
             onClick={() => setIsOpen((v) => !v)}
@@ -205,11 +205,11 @@ export default function Navbar() {
         <div className={`lg:hidden overflow-hidden transition-all duration-300 ${
           isOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
         }`}>
-          <div className="py-4 space-y-2 border-t border-gray-200/50">
+          <div className="py-4 space-y-2 border-t border-red-200/50">
             <Link href="/about" onClick={() => setIsOpen(false)}>
               <Button 
                 variant="ghost" 
-                className="w-full justify-start px-4 py-3 text-gray-700 hover:text-purple-600 hover:bg-purple-50 transition-all duration-300"
+                className="w-full justify-start px-4 py-3 text-black hover:text-red-600 hover:bg-red-50 transition-all duration-300"
               >
                 درباره فری‌نت
               </Button>
@@ -217,7 +217,7 @@ export default function Navbar() {
             <Link href="/business" onClick={() => setIsOpen(false)}>
               <Button 
                 variant="ghost" 
-                className="w-full justify-start px-4 py-3 text-gray-700 hover:text-purple-600 hover:bg-purple-50 transition-all duration-300"
+                className="w-full justify-start px-4 py-3 text-black hover:text-red-600 hover:bg-red-50 transition-all duration-300"
               >
                 مشتریان تجاری
               </Button>
@@ -225,7 +225,7 @@ export default function Navbar() {
             <Link href="/users" onClick={() => setIsOpen(false)}>
               <Button 
                 variant="ghost" 
-                className="w-full justify-start px-4 py-3 text-gray-700 hover:text-purple-600 hover:bg-purple-50 transition-all duration-300"
+                className="w-full justify-start px-4 py-3 text-black hover:text-red-600 hover:bg-red-50 transition-all duration-300"
               >
                 کاربران
               </Button>
@@ -245,7 +245,7 @@ export default function Navbar() {
                   <Link href="/admin/dashboard" onClick={() => setIsOpen(false)}>
                     <Button 
                       variant="outline" 
-                      className="w-full border-2 border-purple-400 text-purple-700 hover:border-purple-600 hover:text-purple-900 hover:bg-purple-50 py-3 rounded-full flex items-center justify-center gap-2"
+                      className="w-full border-2 border-red-400 text-red-700 hover:border-red-600 hover:text-red-900 hover:bg-red-50 py-3 rounded-full flex items-center justify-center gap-2"
                     >
                       <LayoutDashboard className="w-4 h-4" />
                       پنل

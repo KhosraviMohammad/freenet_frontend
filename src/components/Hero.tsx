@@ -37,16 +37,16 @@ export default function Hero() {
     <section className="relative overflow-hidden py-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
         <div className="text-center">
-          <div className="inline-flex items-center gap-2 bg-purple-100 text-purple-700 px-4 py-2 rounded-full mb-6">
+          <div className="inline-flex items-center gap-2 bg-red-100 text-red-700 px-4 py-2 rounded-full mb-6">
             <Zap className="w-4 h-4" />
             <span className="text-sm font-medium">راهکار نوآورانه لوتوس‌تل</span>
           </div>
           
-          <h1 className="text-5xl md:text-7xl font-extrabold mb-6 bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 bg-clip-text text-transparent leading-tight">
+          <h1 className="text-5xl md:text-7xl font-extrabold mb-6 bg-gradient-to-r from-red-600 via-red-700 to-red-800 bg-clip-text text-transparent leading-tight">
             فری‌نت ... هر تعامل، یک اینترنت هدیه!
           </h1>
           
-          <p className="text-xl md:text-2xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-xl md:text-2xl text-black mb-8 max-w-3xl mx-auto leading-relaxed">
             راهکار نوآورانه تبلیغاتی از لوتوس‌تل - دریافت اینترنت رایگان در ازای تعامل با تبلیغات هدفمند
           </p>
           
@@ -54,7 +54,7 @@ export default function Hero() {
             {isAuthenticated ? (
               <>
                 <Link href="/admin/dashboard">
-                  <Button size="lg" className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-lg px-8 py-6 shadow-lg hover:shadow-xl transition-all">
+                  <Button size="lg" className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-lg px-8 py-6 shadow-lg hover:shadow-xl transition-all">
                     <LayoutDashboard className="w-5 h-5 ml-2" />
                     پنل کاربری
                   </Button>
@@ -69,7 +69,7 @@ export default function Hero() {
             ) : (
               <>
                 <Link href="/login">
-                  <Button size="lg" className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-lg px-8 py-6 shadow-lg hover:shadow-xl transition-all">
+                  <Button size="lg" className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-lg px-8 py-6 shadow-lg hover:shadow-xl transition-all">
                     <Play className="w-5 h-5 ml-2" />
                     ورود به حساب کاربری
                   </Button>

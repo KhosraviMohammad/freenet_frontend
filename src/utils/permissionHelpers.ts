@@ -140,12 +140,12 @@ export function isDestructivePermission(permission: PermissionDetail): boolean {
  */
 export function getPermissionBadgeColor(action: string): string {
   const colors: Record<string, string> = {
-    GET: 'blue',
-    POST: 'green',
-    PATCH: 'yellow',
+    GET: 'red',
+    POST: 'red',
+    PATCH: 'red',
     DELETE: 'red',
-    PUT: 'purple',
+    PUT: 'red',
   };
-  return colors[action] || 'gray';
+  return colors[action] || 'red';
 }
 

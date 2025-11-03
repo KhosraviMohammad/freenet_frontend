@@ -102,7 +102,7 @@ export default function AdminSidebar() {
 
   return (
     <aside className="w-64 bg-white shadow-lg hidden md:flex md:flex-col md:h-screen md:sticky md:top-0">
-      <div className="p-6 bg-gradient-to-r from-purple-600 to-blue-600 text-white">
+      <div className="p-6 bg-gradient-to-r from-red-600 to-red-700 text-white">
         <Link
           href="/"
           className="block mb-4 cursor-pointer group"
@@ -111,7 +111,7 @@ export default function AdminSidebar() {
             <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shadow-inner">
               <span className="text-white text-lg font-extrabold">ف</span>
             </div>
-            <span className="text-xl font-bold bg-gradient-to-r from-white via-purple-100 to-blue-100 bg-clip-text text-transparent">
+            <span className="text-xl font-bold bg-gradient-to-r from-white via-red-100 to-red-50 bg-clip-text text-transparent">
               فری‌نت
             </span>
           </div>
@@ -129,8 +129,8 @@ export default function AdminSidebar() {
               href="/admin/dashboard"
               className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                 pathname === "/admin/dashboard"
-                  ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                  : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+                  ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                  : "text-black hover:bg-red-100 hover:translate-x-1"
               }`}
             >
               <LayoutDashboard className="w-5 h-5" />
@@ -144,8 +144,8 @@ export default function AdminSidebar() {
               href="/admin/profile"
               className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                 pathname === "/admin/profile"
-                  ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                  : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+                  ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                  : "text-black hover:bg-red-100 hover:translate-x-1"
               }`}
             >
               <UserCircle className="w-5 h-5" />
@@ -157,7 +157,7 @@ export default function AdminSidebar() {
           {permissions.length > 0 && (
             <>
               <li className="pt-2">
-                <div className="px-4 py-2 text-xs font-semibold text-gray-500">سرویس‌ها</div>
+                <div className="px-4 py-2 text-xs font-semibold text-red-500">سرویس‌ها</div>
               </li>
 
               {/* Users - Requires view_all_users permission */}
@@ -167,8 +167,8 @@ export default function AdminSidebar() {
                     href="/admin/users"
                     className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                       pathname === "/admin/users"
-                        ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                        : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+                        ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                        : "text-black hover:bg-red-100 hover:translate-x-1"
                     }`}
                   >
                     <Users className="w-5 h-5" />
@@ -184,8 +184,8 @@ export default function AdminSidebar() {
                     href="/admin/roles"
                     className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                       pathname === "/admin/roles"
-                        ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                        : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+                        ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                        : "text-black hover:bg-red-100 hover:translate-x-1"
                     }`}
                   >
                     <Shield className="w-5 h-5" />
@@ -201,8 +201,8 @@ export default function AdminSidebar() {
                     href="/admin/permissions"
                     className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                       pathname === "/admin/permissions"
-                        ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                        : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+                        ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                        : "text-black hover:bg-red-100 hover:translate-x-1"
                     }`}
                   >
                     <Key className="w-5 h-5" />
@@ -218,8 +218,8 @@ export default function AdminSidebar() {
                     href="/admin/groups"
                     className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                       pathname === "/admin/groups"
-                        ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                        : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+                        ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                        : "text-black hover:bg-red-100 hover:translate-x-1"
                     }`}
                   >
                     <Users className="w-5 h-5" />
@@ -235,8 +235,8 @@ export default function AdminSidebar() {
                     href="/admin/providers"
                     className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                       pathname === "/admin/providers"
-                        ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                        : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+                        ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                        : "text-black hover:bg-red-100 hover:translate-x-1"
                     }`}
                   >
                     <Building className="w-5 h-5" />
@@ -252,8 +252,8 @@ export default function AdminSidebar() {
                     href="/admin/accounting"
                     className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                       pathname === "/admin/accounting"
-                        ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                        : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+                        ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                        : "text-black hover:bg-red-100 hover:translate-x-1"
                     }`}
                   >
                     <Calculator className="w-5 h-5" />
@@ -269,8 +269,8 @@ export default function AdminSidebar() {
                     href="/admin/balance"
                     className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                       pathname === "/admin/balance"
-                        ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                        : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+                        ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                        : "text-black hover:bg-red-100 hover:translate-x-1"
                     }`}
                   >
                     <Scale className="w-5 h-5" />
@@ -286,8 +286,8 @@ export default function AdminSidebar() {
                     href="/admin/form-builder"
                     className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                       pathname === "/admin/form-builder"
-                        ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                        : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+                        ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                        : "text-black hover:bg-red-100 hover:translate-x-1"
                     }`}
                   >
                     <ClipboardList className="w-5 h-5" />
@@ -303,8 +303,8 @@ export default function AdminSidebar() {
                     href="/admin/media"
                     className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                       pathname === "/admin/media"
-                        ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                        : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+                        ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                        : "text-black hover:bg-red-100 hover:translate-x-1"
                     }`}
                   >
                     {/* eslint-disable-next-line jsx-a11y/alt-text */}
@@ -321,8 +321,8 @@ export default function AdminSidebar() {
                     href="/admin/mission"
                     className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                       pathname === "/admin/mission"
-                        ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                        : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+                        ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                        : "text-black hover:bg-red-100 hover:translate-x-1"
                     }`}
                   >
                     <Flag className="w-5 h-5" />
@@ -338,8 +338,8 @@ export default function AdminSidebar() {
                     href="/admin/notification"
                     className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                       pathname === "/admin/notification"
-                        ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                        : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+                        ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                        : "text-black hover:bg-red-100 hover:translate-x-1"
                     }`}
                   >
                     <Bell className="w-5 h-5" />
@@ -355,8 +355,8 @@ export default function AdminSidebar() {
                     href="/admin/point"
                     className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                       pathname === "/admin/point"
-                        ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                        : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+                        ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                        : "text-black hover:bg-red-100 hover:translate-x-1"
                     }`}
                   >
                     <Coins className="w-5 h-5" />
@@ -372,8 +372,8 @@ export default function AdminSidebar() {
                     href="/admin/process"
                     className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                       pathname === "/admin/process"
-                        ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                        : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+                        ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                        : "text-black hover:bg-red-100 hover:translate-x-1"
                     }`}
                   >
                     <Activity className="w-5 h-5" />
@@ -389,8 +389,8 @@ export default function AdminSidebar() {
                     href="/admin/report"
                     className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                       pathname === "/admin/report"
-                        ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                        : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+                        ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                        : "text-black hover:bg-red-100 hover:translate-x-1"
                     }`}
                   >
                     <BarChart3 className="w-5 h-5" />
@@ -406,8 +406,8 @@ export default function AdminSidebar() {
                     href="/admin/reward"
                     className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                       pathname === "/admin/reward"
-                        ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                        : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+                        ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                        : "text-black hover:bg-red-100 hover:translate-x-1"
                     }`}
                   >
                     <Gift className="w-5 h-5" />
@@ -423,8 +423,8 @@ export default function AdminSidebar() {
                     href="/admin/wallet"
                     className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                       pathname === "/admin/wallet"
-                        ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                        : "text-gray-700 hover:bg-gray-100 hover:translate-x-1"
+                        ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                        : "text-black hover:bg-red-100 hover:translate-x-1"
                     }`}
                   >
                     <Wallet className="w-5 h-5" />
@@ -437,11 +437,11 @@ export default function AdminSidebar() {
         </ul>
       </nav>
 
-      <div className="p-4 border-t bg-gray-50 space-y-2">
+      <div className="p-4 border-t bg-red-50 space-y-2">
         {isImpersonating && (
           <button
             onClick={handleSwitchBackToAdmin}
-            className="flex items-center gap-3 px-4 py-3 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white transition-all duration-300 w-full shadow-md hover:shadow-lg"
+            className="flex items-center gap-3 px-4 py-3 rounded-lg bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white transition-all duration-300 w-full shadow-md hover:shadow-lg"
           >
             <ArrowLeftRight className="w-5 h-5" />
             <span>بازگشت به ادمین</span>

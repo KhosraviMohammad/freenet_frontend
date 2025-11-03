@@ -34,7 +34,7 @@ export default function CTA() {
   }, []);
 
   return (
-    <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600">
+    <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-red-600 via-red-700 to-red-800">
       <div className="max-w-4xl mx-auto text-center">
         <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
           {isAuthenticated ? 'خوش آمدید!' : 'آماده دریافت اینترنت رایگان هستید؟'}
@@ -49,13 +49,13 @@ export default function CTA() {
           {isAuthenticated ? (
             <>
               <Link href="/admin/dashboard">
-                <Button size="lg" className="bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white text-lg px-8 py-6 shadow-xl hover:shadow-2xl transition-all">
+                <Button size="lg" className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white text-lg px-8 py-6 shadow-xl hover:shadow-2xl transition-all">
                   <LayoutDashboard className="w-5 h-5 ml-2" />
                   پنل کاربری
                 </Button>
               </Link>
               <Link href="/admin/profile">
-                <Button size="lg" className="bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white text-lg px-8 py-6 shadow-xl hover:shadow-2xl transition-all">
+                <Button size="lg" className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white text-lg px-8 py-6 shadow-xl hover:shadow-2xl transition-all">
                   <UserCircle className="w-5 h-5 ml-2" />
                   پروفایل من
                 </Button>
@@ -64,13 +64,13 @@ export default function CTA() {
           ) : (
             <>
               <Link href="/login">
-                <Button size="lg" className="bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white text-lg px-8 py-6 shadow-xl hover:shadow-2xl transition-all">
+                <Button size="lg" className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white text-lg px-8 py-6 shadow-xl hover:shadow-2xl transition-all">
                   <Zap className="w-5 h-5 ml-2" />
                   شروع کنید
                 </Button>
               </Link>
               <Link href="/users">
-                <Button size="lg" className="bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white text-lg px-8 py-6 shadow-xl hover:shadow-2xl transition-all">
+                <Button size="lg" className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white text-lg px-8 py-6 shadow-xl hover:shadow-2xl transition-all">
                   مزایای کاربران
                 </Button>
               </Link>

@@ -32,7 +32,7 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 sm:bg-gray-100 flex">
+    <div className="min-h-screen bg-red-50 sm:bg-red-50 flex">
       <AdminSidebar />
       <main className="flex-1 p-2 sm:p-4 md:p-6 lg:p-8 overflow-x-hidden">
         <div className="md:hidden mb-4">
@@ -51,8 +51,8 @@ export default function AdminLayout({
                       href="/admin/dashboard"
                       className={`block px-4 py-3 rounded-lg transition-all ${
                         pathname === "/admin/dashboard"
-                          ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                          : "text-gray-700 hover:bg-gray-100"
+                          ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                          : "text-black hover:bg-red-100"
                       }`}
                     >
                       داشبورد
@@ -65,8 +65,8 @@ export default function AdminLayout({
                       href="/admin/profile"
                       className={`block px-4 py-3 rounded-lg transition-all ${
                         pathname === "/admin/profile"
-                          ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                          : "text-gray-700 hover:bg-gray-100"
+                          ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                          : "text-black hover:bg-red-100"
                       }`}
                     >
                       پروفایل من
@@ -77,7 +77,7 @@ export default function AdminLayout({
                   {permissions.length > 0 && (
                     <>
                       <li className="pt-2">
-                        <div className="px-4 py-2 text-xs font-semibold text-gray-500">سرویس‌ها</div>
+                        <div className="px-4 py-2 text-xs font-semibold text-red-500">سرویس‌ها</div>
                       </li>
 
                       {/* Users - Requires view_all_users permission */}
@@ -87,8 +87,8 @@ export default function AdminLayout({
                             href="/admin/users"
                             className={`block px-4 py-3 rounded-lg transition-all ${
                               pathname === "/admin/users"
-                                ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                                : "text-gray-700 hover:bg-gray-100"
+                                ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                                : "text-black hover:bg-red-100"
                             }`}
                           >
                             کاربران
@@ -103,8 +103,8 @@ export default function AdminLayout({
                             href="/admin/roles"
                             className={`block px-4 py-3 rounded-lg transition-all ${
                               pathname === "/admin/roles"
-                                ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                                : "text-gray-700 hover:bg-gray-100"
+                                ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                                : "text-black hover:bg-red-100"
                             }`}
                           >
                             نقش‌ها
@@ -119,8 +119,8 @@ export default function AdminLayout({
                             href="/admin/permissions"
                             className={`block px-4 py-3 rounded-lg transition-all ${
                               pathname === "/admin/permissions"
-                                ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                                : "text-gray-700 hover:bg-gray-100"
+                                ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                                : "text-black hover:bg-red-100"
                             }`}
                           >
                             دسترسی‌ها
@@ -135,8 +135,8 @@ export default function AdminLayout({
                             href="/admin/groups"
                             className={`block px-4 py-3 rounded-lg transition-all ${
                               pathname === "/admin/groups"
-                                ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                                : "text-gray-700 hover:bg-gray-100"
+                                ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                                : "text-black hover:bg-red-100"
                             }`}
                           >
                             گروه‌ها
@@ -151,8 +151,8 @@ export default function AdminLayout({
                             href="/admin/providers"
                             className={`block px-4 py-3 rounded-lg transition-all ${
                               pathname === "/admin/providers"
-                                ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                                : "text-gray-700 hover:bg-gray-100"
+                                ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                                : "text-black hover:bg-red-100"
                             }`}
                           >
                             تامین کنندگان
@@ -167,8 +167,8 @@ export default function AdminLayout({
                             href="/admin/accounting"
                             className={`block px-4 py-3 rounded-lg transition-all ${
                               pathname === "/admin/accounting"
-                                ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                                : "text-gray-700 hover:bg-gray-100"
+                                ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                                : "text-black hover:bg-red-100"
                             }`}
                           >
                             حسابداری
@@ -183,8 +183,8 @@ export default function AdminLayout({
                             href="/admin/balance"
                             className={`block px-4 py-3 rounded-lg transition-all ${
                               pathname === "/admin/balance"
-                                ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                                : "text-gray-700 hover:bg-gray-100"
+                                ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                                : "text-black hover:bg-red-100"
                             }`}
                           >
                             تراز
@@ -199,8 +199,8 @@ export default function AdminLayout({
                             href="/admin/form-builder"
                             className={`block px-4 py-3 rounded-lg transition-all ${
                               pathname === "/admin/form-builder"
-                                ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                                : "text-gray-700 hover:bg-gray-100"
+                                ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                                : "text-black hover:bg-red-100"
                             }`}
                           >
                             سازنده فرم
@@ -215,8 +215,8 @@ export default function AdminLayout({
                             href="/admin/media"
                             className={`block px-4 py-3 rounded-lg transition-all ${
                               pathname === "/admin/media"
-                                ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                                : "text-gray-700 hover:bg-gray-100"
+                                ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                                : "text-black hover:bg-red-100"
                             }`}
                           >
                             رسانه
@@ -231,8 +231,8 @@ export default function AdminLayout({
                             href="/admin/mission"
                             className={`block px-4 py-3 rounded-lg transition-all ${
                               pathname === "/admin/mission"
-                                ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                                : "text-gray-700 hover:bg-gray-100"
+                                ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                                : "text-black hover:bg-red-100"
                             }`}
                           >
                             ماموریت
@@ -247,8 +247,8 @@ export default function AdminLayout({
                             href="/admin/notification"
                             className={`block px-4 py-3 rounded-lg transition-all ${
                               pathname === "/admin/notification"
-                                ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                                : "text-gray-700 hover:bg-gray-100"
+                                ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                                : "text-black hover:bg-red-100"
                             }`}
                           >
                             اعلان
@@ -263,8 +263,8 @@ export default function AdminLayout({
                             href="/admin/point"
                             className={`block px-4 py-3 rounded-lg transition-all ${
                               pathname === "/admin/point"
-                                ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                                : "text-gray-700 hover:bg-gray-100"
+                                ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                                : "text-black hover:bg-red-100"
                             }`}
                           >
                             امتیاز
@@ -279,8 +279,8 @@ export default function AdminLayout({
                             href="/admin/process"
                             className={`block px-4 py-3 rounded-lg transition-all ${
                               pathname === "/admin/process"
-                                ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                                : "text-gray-700 hover:bg-gray-100"
+                                ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                                : "text-black hover:bg-red-100"
                             }`}
                           >
                             فرایند
@@ -295,8 +295,8 @@ export default function AdminLayout({
                             href="/admin/report"
                             className={`block px-4 py-3 rounded-lg transition-all ${
                               pathname === "/admin/report"
-                                ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                                : "text-gray-700 hover:bg-gray-100"
+                                ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                                : "text-black hover:bg-red-100"
                             }`}
                           >
                             گزارش
@@ -311,8 +311,8 @@ export default function AdminLayout({
                             href="/admin/reward"
                             className={`block px-4 py-3 rounded-lg transition-all ${
                               pathname === "/admin/reward"
-                                ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                                : "text-gray-700 hover:bg-gray-100"
+                                ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                                : "text-black hover:bg-red-100"
                             }`}
                           >
                             پاداش
@@ -327,8 +327,8 @@ export default function AdminLayout({
                             href="/admin/wallet"
                             className={`block px-4 py-3 rounded-lg transition-all ${
                               pathname === "/admin/wallet"
-                                ? "bg-purple-50 text-purple-700 border-r-4 border-purple-500"
-                                : "text-gray-700 hover:bg-gray-100"
+                                ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                                : "text-black hover:bg-red-100"
                             }`}
                           >
                             کیف پول
