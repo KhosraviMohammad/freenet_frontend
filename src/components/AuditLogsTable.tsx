@@ -6,7 +6,7 @@ import { reportService } from '@/services/report';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { ResponsiveTable } from '@/components/ui/responsive-table';
 import { Eye, Loader2, RefreshCw } from 'lucide-react';

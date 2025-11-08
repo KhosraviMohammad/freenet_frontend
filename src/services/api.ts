@@ -47,7 +47,8 @@ class ApiClient {
 
   private getHeaders(customHeaders: Record<string, string> = {}): HeadersInit {
     const headers: HeadersInit = {
-      'Content-Type': 'application/json',
+      'Content-Type': 'application/json; charset=utf-8',
+      'Accept': 'application/json; charset=utf-8',
       ...customHeaders,
     };
 
@@ -63,7 +64,8 @@ class ApiClient {
     if (!response.ok) {
       let errorData: ApiError;
       try {
-        errorData = await response.json();
+        const text = await response.text();
+        errorData = JSON.parse(text);
       } catch {
         errorData = { message: `HTTP ${response.status}: ${response.statusText}` };
       }
@@ -71,7 +73,8 @@ class ApiClient {
     }
 
     try {
-      return await response.json();
+      const text = await response.text();
+      return JSON.parse(text) as T;
     } catch {
       return {} as T;
     }

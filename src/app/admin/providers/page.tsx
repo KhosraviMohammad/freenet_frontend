@@ -4,11 +4,7 @@ import { useState } from "react";
 import ProvidersTable from "@/components/ProvidersTable";
 
 export default function ProvidersPage() {
-  const [refreshTrigger, setRefreshTrigger] = useState(0);
-
-  const handleProviderUpdated = () => {
-    setRefreshTrigger(prev => prev + 1);
-  };
+  const [refreshTrigger] = useState(0);
 
   return (
     <div className="px-2 sm:px-0">

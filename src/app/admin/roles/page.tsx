@@ -23,10 +23,21 @@ export default function RolesPage() {
     isOpen: boolean;
     role: Role | null;
     isLoading: boolean;
+    usersCount: number;
+    checkingUsers: boolean;
+    users: Array<{
+      id: number;
+      name: string;
+      email: string;
+      role: string;
+    }>;
   }>({
     isOpen: false,
     role: null,
-    isLoading: false
+    isLoading: false,
+    usersCount: 0,
+    checkingUsers: false,
+    users: []
   });
 
   useEffect(() => {
@@ -45,12 +56,33 @@ export default function RolesPage() {
     }
   };
 
-  const handleDeleteRole = (role: Role) => {
+  const handleDeleteRole = async (role: Role) => {
+    // Check if role has users before deletion
     setDeleteModal({
       isOpen: true,
       role,
-      isLoading: false
+      isLoading: false,
+      usersCount: 0,
+      checkingUsers: true,
+      users: []
     });
+
+    try {
+      // Fetch all users (with a reasonable limit)
+      const usersData = await roleService.getRoleUsers(role.id, 1, 100);
+      setDeleteModal(prev => ({
+        ...prev,
+        usersCount: usersData.meta.totalItems,
+        users: usersData.data,
+        checkingUsers: false
+      }));
+    } catch (error) {
+      console.error('Error checking role users:', error);
+      setDeleteModal(prev => ({
+        ...prev,
+        checkingUsers: false
+      }));
+    }
   };
 
   const confirmDeleteRole = async () => {
@@ -64,7 +96,10 @@ export default function RolesPage() {
       setDeleteModal({
         isOpen: false,
         role: null,
-        isLoading: false
+        isLoading: false,
+        usersCount: 0,
+        checkingUsers: false,
+        users: []
       });
     } catch (error) {
       console.error('Error deleting role:', error);
@@ -76,7 +111,10 @@ export default function RolesPage() {
     setDeleteModal({
       isOpen: false,
       role: null,
-      isLoading: false
+      isLoading: false,
+      usersCount: 0,
+      checkingUsers: false,
+      users: []
     });
   };
 
@@ -197,9 +235,21 @@ export default function RolesPage() {
         onClose={cancelDeleteRole}
         onConfirm={confirmDeleteRole}
         title="حذف نقش"
-        message="آیا از حذف این نقش اطمینان دارید؟ این عمل قابل بازگشت نیست."
+        message={
+          deleteModal.checkingUsers
+            ? "در حال بررسی کاربران مرتبط..."
+            : deleteModal.usersCount > 0
+            ? `هشدار: این نقش به ${deleteModal.usersCount} کاربر اختصاص یافته است. آیا از حذف این نقش اطمینان دارید؟ این عمل قابل بازگشت نیست.`
+            : "آیا از حذف این نقش اطمینان دارید؟ این عمل قابل بازگشت نیست."
+        }
         itemName={deleteModal.role?.name}
         isLoading={deleteModal.isLoading}
+        members={deleteModal.users.map(user => ({
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role
+        }))}
       />
     </div>
   );

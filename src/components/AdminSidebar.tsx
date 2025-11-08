@@ -34,7 +34,7 @@ export default function AdminSidebar() {
   const router = useRouter();
   const pathname = usePathname();
   const [isImpersonating, setIsImpersonating] = useState(false);
-  const { hasPermission, hasAnyPermission, permissions } = usePermissions();
+  const { hasPermission, permissions } = usePermissions();
 
   // Debug permissions on mount and when they change
   useEffect(() => {

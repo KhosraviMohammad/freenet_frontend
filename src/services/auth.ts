@@ -1,6 +1,6 @@
 import { apiClient } from './api';
 import { LoginRequest, LoginResponse, TokenStorage } from '@/interfaces';
-import { decodeJWT, getPermissionsFromToken, getRoleFromToken, getUserIdFromToken } from '@/utils/jwt';
+import { getPermissionsFromToken, getRoleFromToken, getUserIdFromToken } from '@/utils/jwt';
 
 class AuthService {
   async login(credentials: LoginRequest): Promise<LoginResponse> {

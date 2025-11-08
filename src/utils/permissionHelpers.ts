@@ -1,4 +1,4 @@
-import { PermissionDetail, PermissionCategory, PermissionName } from '@/interfaces/permission';
+import { PermissionDetail, PermissionCategory } from '@/interfaces/permission';
 
 /**
  * Group permissions by resource

@@ -1,3 +1,14 @@
+// Mission Status Enum
+export type MissionStatus = 
+  | 'PENDING'
+  | 'CHECKED'
+  | 'CHECKPAUSED'
+  | 'ACTIVE'
+  | 'UPDATABLE'
+  | 'PAUSED'
+  | 'COMPLETED'
+  | 'CANCELLED';
+
 export interface MissionType {
   id: string;
   name: string;
@@ -43,20 +54,20 @@ export interface MissionConfigsResponse {
 }
 
 export interface MissionPriceCalculationRequest {
-  typeId: string;
-  isRepetition: boolean;
-  isMarketingSelection: boolean;
-  userGroupIds: string[];
-  isConditionable: boolean;
-  missionConditionValue: number;
-  missionOperationId: string;
-  missionContextConditionId: string;
-  isScheduling: boolean;
-  startTime: string;
-  endTime: string;
-  isCampaigning: boolean;
-  startAtDate: string;
-  endAtDate: string;
+  typeId?: string;
+  isRepetition?: boolean;
+  isMarketingSelection?: boolean;
+  userGroupIds?: string[];
+  isConditionable?: boolean;
+  missionConditionValue?: number;
+  missionOperationId?: string;
+  missionContextConditionId?: string;
+  isScheduling?: boolean;
+  startTime?: string;
+  endTime?: string;
+  isDefault?: boolean;
+  view?: number;
+  missionId?: string;
 }
 
 export interface PriceDetails {
@@ -66,12 +77,148 @@ export interface PriceDetails {
 
 export interface MissionPriceCalculationResponse {
   totalPrice: number;
-  priceDetails: {
-    DEFAULT: PriceDetails;
-    REPETITION: PriceDetails;
-    CONDITIONABLE: PriceDetails;
-    MARKETING_SELECTION: PriceDetails;
-    SCHEDULING: PriceDetails;
-    CAMPAIGNING: PriceDetails;
+  priceDetails: Record<string, PriceDetails>;
+}
+
+// Media Interface
+export interface MissionMedia {
+  id?: string;
+  name: string;
+  source: string;
+  metaType: string;
+}
+
+// User Group Interface
+export interface MissionUserGroup {
+  id: string;
+  userGroupId: string;
+}
+
+// Config Price Detail Interface
+export interface MissionConfigPriceDetail {
+  id: string;
+  value: number;
+  missionConfigPrice: {
+    id: string;
+    type: string;
   };
+}
+
+// Mission Interface
+export interface Mission {
+  id: string;
+  title: string;
+  description?: string;
+  targetDescription?: string;
+  view?: number;
+  startTime?: string;
+  endTime?: string;
+  status: MissionStatus;
+  typeId: string | null;
+  missionTargetTypeId?: string | null;
+  suplayerId?: string;
+  pointId?: string | null;
+  budget?: number | null;
+  createdAt: string;
+  updatedAt: string;
+  softDelete: boolean;
+  missionClonedId?: string | null;
+  type?: MissionType | null;
+  missionTargetType?: MissionTargetType | null;
+  media?: MissionMedia | null;
+  userGroups?: MissionUserGroup[];
+  configPrices?: MissionConfigPriceDetail[];
+}
+
+// Create Mission Request
+export interface CreateMissionRequest {
+  title: string;
+  description?: string;
+  targetDescription?: string;
+  typeId: string;
+  missionTargetTypeId?: string;
+  suplayerId?: string;
+  pointId?: string;
+  isRepetition?: boolean;
+  isMarketingSelection?: boolean;
+  userGroupIds?: string[];
+  isConditionable?: boolean;
+  missionConditionValue?: number;
+  missionOperationId?: string;
+  missionContextConditionId?: string;
+  isScheduling?: boolean;
+  startTime?: string;
+  endTime?: string;
+  isDefault?: boolean;
+  view?: number;
+  media?: {
+    name: string;
+    source: string;
+    metaType: string;
+  };
+}
+
+// Update Mission Request (same as create but all optional)
+export type UpdateMissionRequest = Partial<CreateMissionRequest>;
+
+// Update Mission Status Request
+export interface UpdateMissionStatusRequest {
+  status: MissionStatus;
+}
+
+// Get Missions List Request (query params)
+export interface GetMissionsRequest {
+  title?: string;
+  status?: MissionStatus;
+  missionTypeId?: string;
+  campaignId?: string;
+  suplayerId?: string;
+  userId?: string;
+  canDoMission?: boolean;
+  userGroupIds?: string[];
+  createdAtFrom?: string;
+  createdAtTo?: string;
+  page?: number;
+  limit?: number;
+}
+
+// Get Missions List Response
+export interface GetMissionsResponse {
+  data: Mission[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+// Complete Mission By User Request
+export interface CompleteMissionByUserRequest {
+  missionId: string;
+  userId: string;
+}
+
+// Complete Mission By User Response
+export interface UserMission {
+  id: string;
+  missionId: string;
+  userId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Get Mission Config Response
+export interface GetMissionConfigResponse {
+  isRepetition: boolean;
+  isMarketingSelection: boolean;
+  userGroupIds: string[];
+  isConditionable: boolean;
+  missionConditionValue?: number;
+  missionOperationId?: string;
+  missionContextConditionId?: string;
+  isScheduling: boolean;
+  startTime?: string;
+  endTime?: string;
+  isDefault: boolean;
+  view?: number;
+  typeId: string;
 }

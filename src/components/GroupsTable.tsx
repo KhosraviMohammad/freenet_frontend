@@ -10,6 +10,7 @@ import { Edit, Trash2, Users } from 'lucide-react';
 import { ResponsiveTable } from '@/components/ui/responsive-table';
 import GroupModal from './GroupModal';
 import GroupMembersModal from './GroupMembersModal';
+import DeleteConfirmationModal from './DeleteConfirmationModal';
 
 interface GroupsTableProps {
   onCreateClicked?: () => void;
@@ -31,6 +32,27 @@ export default function GroupsTable({ onCreateClicked, refreshKey }: GroupsTable
     group: null,
   });
 
+  const [deleteModal, setDeleteModal] = useState<{
+    isOpen: boolean;
+    group: Group | null;
+    isLoading: boolean;
+    membersCount: number;
+    checkingMembers: boolean;
+    members: Array<{
+      id: string;
+      name: string;
+      family: string;
+      mobile: string;
+    }>;
+  }>({
+    isOpen: false,
+    group: null,
+    isLoading: false,
+    membersCount: 0,
+    checkingMembers: false,
+    members: []
+  });
+
   const loadGroups = useCallback(async () => {
     try {
       setLoading(true);
@@ -48,15 +70,72 @@ export default function GroupsTable({ onCreateClicked, refreshKey }: GroupsTable
     loadGroups();
   }, [loadGroups, refreshKey]);
 
-  const handleDelete = async (groupId: number) => {
-    if (!confirm('حذف این گروه؟')) return;
+  const handleDelete = async (group: Group) => {
+    // Check if group has members before deletion
+    setDeleteModal({
+      isOpen: true,
+      group,
+      isLoading: false,
+      membersCount: 0,
+      checkingMembers: true,
+      members: []
+    });
+
     try {
-      await groupService.deleteGroup(groupId);
-      toast.success('گروه حذف شد');
-      loadGroups();
-    } catch {
-      toast.error('خطا در حذف گروه');
+      const membersData = await groupService.getGroupMembers(group.id);
+      setDeleteModal(prev => ({
+        ...prev,
+        membersCount: membersData.length,
+        members: membersData.map(m => ({
+          id: m.user.id,
+          name: m.user.name,
+          family: m.user.family,
+          mobile: m.user.mobile
+        })),
+        checkingMembers: false
+      }));
+    } catch (error) {
+      console.error('Error checking group members:', error);
+      setDeleteModal(prev => ({
+        ...prev,
+        checkingMembers: false
+      }));
     }
+  };
+
+  const confirmDeleteGroup = async () => {
+    if (!deleteModal.group) return;
+
+    setDeleteModal(prev => ({ ...prev, isLoading: true }));
+
+    try {
+      await groupService.deleteGroup(deleteModal.group.id);
+      toast.success('گروه حذف شد');
+      await loadGroups();
+      setDeleteModal({
+        isOpen: false,
+        group: null,
+        isLoading: false,
+        membersCount: 0,
+        checkingMembers: false,
+        members: []
+      });
+    } catch (error) {
+      console.error('Error deleting group:', error);
+      toast.error('خطا در حذف گروه');
+      setDeleteModal(prev => ({ ...prev, isLoading: false }));
+    }
+  };
+
+  const cancelDeleteGroup = () => {
+    setDeleteModal({
+      isOpen: false,
+      group: null,
+      isLoading: false,
+      membersCount: 0,
+      checkingMembers: false,
+      members: []
+    });
   };
 
   const filtered = groups.filter(g =>
@@ -121,7 +200,7 @@ export default function GroupsTable({ onCreateClicked, refreshKey }: GroupsTable
                         <Edit className="w-3 h-3 sm:w-4 sm:h-4 sm:ml-1" />
                         <span className="hidden sm:inline">ویرایش</span>
                       </Button>
-                      <Button size="sm" variant="destructive" onClick={() => handleDelete(group.id)} className="text-xs px-2 py-1 h-auto">
+                      <Button size="sm" variant="destructive" onClick={() => handleDelete(group)} className="text-xs px-2 py-1 h-auto">
                         <Trash2 className="w-3 h-3 sm:w-4 sm:h-4 sm:ml-1" />
                         <span className="hidden sm:inline">حذف</span>
                       </Button>
@@ -149,6 +228,28 @@ export default function GroupsTable({ onCreateClicked, refreshKey }: GroupsTable
         group={membersModal.group ?? undefined}
         onClose={() => setMembersModal({ isOpen: false, group: null })}
         onChanged={loadGroups}
+      />
+
+      <DeleteConfirmationModal
+        isOpen={deleteModal.isOpen}
+        onClose={cancelDeleteGroup}
+        onConfirm={confirmDeleteGroup}
+        title="حذف گروه"
+        message={
+          deleteModal.checkingMembers
+            ? "در حال بررسی اعضای گروه..."
+            : deleteModal.membersCount > 0
+            ? `هشدار: این گروه دارای ${deleteModal.membersCount} عضو است. آیا از حذف این گروه اطمینان دارید؟ این عمل قابل بازگشت نیست.`
+            : "آیا از حذف این گروه اطمینان دارید؟ این عمل قابل بازگشت نیست."
+        }
+        itemName={deleteModal.group?.name}
+        isLoading={deleteModal.isLoading}
+        members={deleteModal.members.map(member => ({
+          id: member.id,
+          name: member.name,
+          family: member.family,
+          mobile: member.mobile
+        }))}
       />
     </div>
   );

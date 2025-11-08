@@ -71,6 +71,7 @@ export function withAuth<P extends object>(
           return;
         }
       }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [router]);
 
     // Show loading or nothing while checking
