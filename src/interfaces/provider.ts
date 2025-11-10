@@ -55,6 +55,16 @@ export interface AdminProviderFilters {
   search?: string;
   mobile?: string;
   verification_status?: 'PENDING' | 'APPROVED' | 'REJECTED';
+  page?: number;
+  limit?: number;
+}
+
+export interface AdminProvidersResponse {
+  data: AdminProvider[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
 }
 
 export interface UpdateProviderVerificationRequest {

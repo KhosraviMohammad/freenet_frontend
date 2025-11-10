@@ -62,53 +62,88 @@ class ApiClient {
 
   private async handleResponse<T>(response: Response): Promise<T> {
     if (!response.ok) {
-      let errorData: ApiError;
+      let errorData: ApiError & { statusCode?: number };
       try {
         const text = await response.text();
         errorData = JSON.parse(text);
       } catch {
         errorData = { message: `HTTP ${response.status}: ${response.statusText}` };
       }
+      // Always include statusCode in error
+      errorData.statusCode = response.status;
       throw errorData;
     }
 
     try {
       const text = await response.text();
+      if (!text) {
+        return {} as T;
+      }
       return JSON.parse(text) as T;
-    } catch {
+    } catch (parseError) {
+      console.error('Error parsing response:', parseError);
       return {} as T;
     }
   }
 
-  // __dev
   async get<T>(endpoint: string, customHeaders?: Record<string, string>): Promise<T> {
-    console.log('get', `${this._baseURL}${endpoint}`);
-    const response = await fetch(`${this._baseURL}${endpoint}`, {
-      method: 'GET',
-      headers: this.getHeaders(customHeaders),
-    });
+    try {
+      const url = `${this._baseURL}${endpoint}`;
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: this.getHeaders(customHeaders),
+      });
 
-    return this.handleResponse<T>(response);
+      return this.handleResponse<T>(response);
+    } catch (error) {
+      // Handle network errors (fetch failures)
+      console.error('Fetch error in GET:', error);
+      const networkError: ApiError & { statusCode?: number } = {
+        message: error instanceof Error ? error.message : 'خطا در اتصال به سرور',
+        statusCode: 0, // 0 indicates network error
+      };
+      throw networkError;
+    }
   }
 
   async post<T>(endpoint: string, data?: unknown, customHeaders?: Record<string, string>): Promise<T> {
-    const response = await fetch(`${this._baseURL}${endpoint}`, {
-      method: 'POST',
-      headers: this.getHeaders(customHeaders),
-      body: data ? JSON.stringify(data) : undefined,
-    });
+    try {
+      const url = `${this._baseURL}${endpoint}`;
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: this.getHeaders(customHeaders),
+        body: data ? JSON.stringify(data) : undefined,
+      });
 
-    return this.handleResponse<T>(response);
+      return this.handleResponse<T>(response);
+    } catch (error) {
+      console.error('Fetch error in POST:', error);
+      const networkError: ApiError & { statusCode?: number } = {
+        message: error instanceof Error ? error.message : 'خطا در اتصال به سرور',
+        statusCode: 0,
+      };
+      throw networkError;
+    }
   }
 
   async put<T>(endpoint: string, data?: unknown, customHeaders?: Record<string, string>): Promise<T> {
-    const response = await fetch(`${this._baseURL}${endpoint}`, {
-      method: 'PUT',
-      headers: this.getHeaders(customHeaders),
-      body: data ? JSON.stringify(data) : undefined,
-    });
+    try {
+      const url = `${this._baseURL}${endpoint}`;
+      const response = await fetch(url, {
+        method: 'PUT',
+        headers: this.getHeaders(customHeaders),
+        body: data ? JSON.stringify(data) : undefined,
+      });
 
-    return this.handleResponse<T>(response);
+      return this.handleResponse<T>(response);
+    } catch (error) {
+      console.error('Fetch error in PUT:', error);
+      const networkError: ApiError & { statusCode?: number } = {
+        message: error instanceof Error ? error.message : 'خطا در اتصال به سرور',
+        statusCode: 0,
+      };
+      throw networkError;
+    }
   }
 
   async patch<T>(endpoint: string, data?: unknown, customHeaders?: Record<string, string>): Promise<T> {
@@ -116,12 +151,6 @@ class ApiClient {
       const url = `${this._baseURL}${endpoint}`;
       const headers = this.getHeaders(customHeaders);
       
-      console.log('PATCH request:', {
-        url,
-        headers,
-        body: data ? JSON.stringify(data) : undefined
-      });
-
       const response = await fetch(url, {
         method: 'PATCH',
         headers: headers,
@@ -131,20 +160,31 @@ class ApiClient {
       return this.handleResponse<T>(response);
     } catch (error) {
       console.error('Fetch error in PATCH:', error);
-      throw {
-        message: error instanceof Error ? error.message : 'Failed to fetch',
-        cause: error
+      const networkError: ApiError & { statusCode?: number } = {
+        message: error instanceof Error ? error.message : 'خطا در اتصال به سرور',
+        statusCode: 0,
       };
+      throw networkError;
     }
   }
 
   async delete<T>(endpoint: string, customHeaders?: Record<string, string>): Promise<T> {
-    const response = await fetch(`${this._baseURL}${endpoint}`, {
-      method: 'DELETE',
-      headers: this.getHeaders(customHeaders),
-    });
+    try {
+      const url = `${this._baseURL}${endpoint}`;
+      const response = await fetch(url, {
+        method: 'DELETE',
+        headers: this.getHeaders(customHeaders),
+      });
 
-    return this.handleResponse<T>(response);
+      return this.handleResponse<T>(response);
+    } catch (error) {
+      console.error('Fetch error in DELETE:', error);
+      const networkError: ApiError & { statusCode?: number } = {
+        message: error instanceof Error ? error.message : 'خطا در اتصال به سرور',
+        statusCode: 0,
+      };
+      throw networkError;
+    }
   }
 }
 

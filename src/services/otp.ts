@@ -83,7 +83,7 @@ class OtpService {
     }
   }
 
-  async sendOtp(mobileNo: string): Promise<void> {
+  async sendOtp(mobileNo: string, messageId: string = '1'): Promise<void> {
     try {
       if (!this.accessToken) {
         await this.getToken();
@@ -96,7 +96,7 @@ class OtpService {
           'Authorization': `Bearer ${this.accessToken}`,
         },
         body: JSON.stringify({
-          MessageId: '1',
+          MessageId: messageId,
           MobileNo: mobileNo,
         } as SendOtpRequest),
       });

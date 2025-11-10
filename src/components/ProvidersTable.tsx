@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { AdminProvider, AdminProviderFilters } from '@/interfaces';
+import { AdminProvider, AdminProviderFilters, AdminProvidersResponse } from '@/interfaces';
 import { providerService } from '@/services/providers';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,7 +18,8 @@ interface ProvidersTableProps {
 export default function ProvidersTable({ refreshTrigger }: ProvidersTableProps) {
   const [providers, setProviders] = useState<AdminProvider[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filters, setFilters] = useState<AdminProviderFilters>({});
+  const [filters, setFilters] = useState<AdminProviderFilters>({ page: 1, limit: 10 });
+  const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, totalPages: 0 });
   const [searchTerm, setSearchTerm] = useState('');
   const [mobileFilter, setMobileFilter] = useState('');
   const [verificationModal, setVerificationModal] = useState<{
@@ -36,28 +37,21 @@ export default function ProvidersTable({ refreshTrigger }: ProvidersTableProps) 
       setLoading(true);
       const response = await providerService.getAdminProviders(filters);
       console.log('Providers API response:', response);
-      console.log('Response type:', typeof response);
-      console.log('Is array:', Array.isArray(response));
       
-      // Handle different response structures
-      let providersData: AdminProvider[] = [];
-      
-      if (Array.isArray(response)) {
-        providersData = response;
-      } else if (response && typeof response === 'object') {
-        // Check if data is wrapped in a property
-        const responseObj = response as Record<string, unknown>;
-        if ('data' in responseObj && Array.isArray(responseObj.data)) {
-          providersData = responseObj.data as AdminProvider[];
-        } else if ('results' in responseObj && Array.isArray(responseObj.results)) {
-          providersData = responseObj.results as AdminProvider[];
-        } else if ('providers' in responseObj && Array.isArray(responseObj.providers)) {
-          providersData = responseObj.providers as AdminProvider[];
-        }
+      // Handle paginated response
+      if (response && typeof response === 'object' && 'data' in response) {
+        const paginatedResponse = response as AdminProvidersResponse;
+        setProviders(paginatedResponse.data);
+        setPagination({
+          page: paginatedResponse.page || 1,
+          limit: paginatedResponse.limit || 10,
+          total: paginatedResponse.total || 0,
+          totalPages: paginatedResponse.totalPages || 0
+        });
+      } else {
+        setProviders([]);
+        setPagination({ page: 1, limit: 10, total: 0, totalPages: 0 });
       }
-      
-      console.log('Final providers data:', providersData);
-      setProviders(providersData);
     } catch (error) {
       console.error('Error loading providers:', error);
       console.error('Error details:', {
@@ -72,6 +66,7 @@ export default function ProvidersTable({ refreshTrigger }: ProvidersTableProps) 
       
       toast.error(errorMessage);
       setProviders([]);
+      setPagination({ page: 1, limit: 10, total: 0, totalPages: 0 });
     } finally {
       setLoading(false);
     }
@@ -88,17 +83,17 @@ export default function ProvidersTable({ refreshTrigger }: ProvidersTableProps) 
   }, [refreshTrigger, loadProviders]);
 
   const handleSearch = () => {
-    setFilters(prev => ({ ...prev, search: searchTerm }));
+    setFilters(prev => ({ ...prev, search: searchTerm, page: 1 }));
   };
 
   const handleMobileFilter = () => {
     if (mobileFilter) {
-      setFilters(prev => ({ ...prev, mobile: mobileFilter }));
+      setFilters(prev => ({ ...prev, mobile: mobileFilter, page: 1 }));
     } else {
       setFilters(prev => {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { mobile, ...rest } = prev;
-        return rest;
+        return { ...rest, page: 1 };
       });
     }
   };
@@ -108,17 +103,22 @@ export default function ProvidersTable({ refreshTrigger }: ProvidersTableProps) 
       setFilters(prev => {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { verification_status, ...rest } = prev;
-        return rest;
+        return { ...rest, page: 1 };
       });
     } else {
-      setFilters(prev => ({ ...prev, verification_status: filterStatus as AdminProviderFilters['verification_status'] }));
+      setFilters(prev => ({ ...prev, verification_status: filterStatus as AdminProviderFilters['verification_status'], page: 1 }));
     }
   };
 
   const clearFilters = () => {
-    setFilters({});
+    setFilters({ page: 1, limit: 10 });
     setSearchTerm('');
     setMobileFilter('');
+  };
+
+  const handlePageChange = (page: number) => {
+    setFilters(prev => ({ ...prev, page }));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleVerificationChange = (provider: AdminProvider) => {
@@ -319,9 +319,9 @@ export default function ProvidersTable({ refreshTrigger }: ProvidersTableProps) 
                     <div className="flex gap-1 sm:gap-2 flex-wrap">
                       <Button 
                         size="sm" 
-                        variant="secondary"
+                        variant="outline"
                         onClick={() => handleVerificationChange(provider)}
-                        className="text-xs px-2 py-1 h-auto"
+                        className="text-xs px-2 py-1 h-auto bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white border-0"
                         title="تغییر وضعیت تایید"
                       >
                         <Activity className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -334,6 +334,59 @@ export default function ProvidersTable({ refreshTrigger }: ProvidersTableProps) 
           </tbody>
         </table>
       </ResponsiveTable>
+
+      {/* Pagination */}
+      {pagination.totalPages > 1 && (
+        <div className="p-3 sm:p-4 border-t border-red-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="text-xs sm:text-sm text-black">
+            نمایش {((pagination.page - 1) * pagination.limit) + 1} تا {Math.min(pagination.page * pagination.limit, pagination.total)} از {pagination.total}
+          </div>
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handlePageChange(pagination.page - 1)}
+              disabled={pagination.page <= 1 || loading}
+            >
+              قبلی
+            </Button>
+            <div className="flex items-center gap-1">
+              {Array.from({ length: Math.min(5, pagination.totalPages) }, (_, i) => {
+                let pageNum;
+                if (pagination.totalPages <= 5) {
+                  pageNum = i + 1;
+                } else if (pagination.page <= 3) {
+                  pageNum = i + 1;
+                } else if (pagination.page >= pagination.totalPages - 2) {
+                  pageNum = pagination.totalPages - 4 + i;
+                } else {
+                  pageNum = pagination.page - 2 + i;
+                }
+                return (
+                  <Button
+                    key={pageNum}
+                    size="sm"
+                    variant={pagination.page === pageNum ? 'default' : 'outline'}
+                    onClick={() => handlePageChange(pageNum)}
+                    disabled={loading}
+                    className={pagination.page === pageNum ? 'bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white border-0' : 'min-w-[32px]'}
+                  >
+                    {pageNum}
+                  </Button>
+                );
+              })}
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handlePageChange(pagination.page + 1)}
+              disabled={pagination.page >= pagination.totalPages || loading}
+            >
+              بعدی
+            </Button>
+          </div>
+        </div>
+      )}
 
       <ProviderVerificationModal
         isOpen={verificationModal.isOpen}

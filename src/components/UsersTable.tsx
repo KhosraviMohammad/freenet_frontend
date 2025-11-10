@@ -27,6 +27,10 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [roles, setRoles] = useState<Role[]>([]);
   const [impersonating, setImpersonating] = useState<string | null>(null);
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage] = useState(10);
+  const [totalUsers, setTotalUsers] = useState(0);
   const [statusModal, setStatusModal] = useState<{
     isOpen: boolean;
     user: AdminUser | null;
@@ -71,6 +75,7 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
       
       console.log('Final users data:', usersData);
       setUsers(usersData);
+      setTotalUsers(usersData.length);
     } catch (error) {
       console.error('Error loading users:', error);
       console.error('Error details:', {
@@ -107,9 +112,14 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
       try {
         const rolesData = await roleService.getRoles();
         // Ensure roles is always an array
-        setRoles(Array.isArray(rolesData) ? rolesData : []);
+        const rolesArray = Array.isArray(rolesData) ? rolesData : [];
+        setRoles(rolesArray);
+        if (rolesArray.length === 0) {
+          console.warn('No roles found from API');
+        }
       } catch (error) {
         console.error('Error loading roles:', error);
+        toast.error('خطا در بارگذاری نقش‌ها');
         setRoles([]);
       }
     };
@@ -148,7 +158,24 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
   const clearFilters = () => {
     setFilters({});
     setSearchTerm('');
+    setCurrentPage(1);
   };
+
+  // Pagination calculations
+  const totalPages = Math.ceil(totalUsers / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedUsers = users.slice(startIndex, endIndex);
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Reset to first page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filters]);
 
   const handleStatusChange = (user: AdminUser) => {
     setStatusModal({
@@ -213,9 +240,10 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
       
       toast.success(`ورود به عنوان ${user.name} ${user.family} موفقیت آمیز بود`);
       
-      // Navigate to home page
+      // Navigate to user dashboard
       setTimeout(() => {
-        router.push('/');
+        router.push('/admin/dashboard');
+        router.refresh();
       }, 1000);
     } catch (error) {
       console.error('Impersonation error:', error);
@@ -255,7 +283,14 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
                 placeholder="جستجو..."
                 className="flex-1 text-sm"
               />
-              <Button onClick={handleSearch} variant="outline" size="sm" className="whitespace-nowrap">جستجو</Button>
+              <Button 
+                onClick={handleSearch} 
+                variant="outline" 
+                size="sm" 
+                className="whitespace-nowrap bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white border-0"
+              >
+                جستجو
+              </Button>
             </div>
           </div>
           
@@ -282,9 +317,13 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="ALL">همه</SelectItem>
-                {Array.isArray(roles) && roles.map((role) => (
-                  <SelectItem key={role.id} value={role.name}>{role.name}</SelectItem>
-                ))}
+                {Array.isArray(roles) && roles.length > 0 ? (
+                  roles.map((role) => (
+                    <SelectItem key={role.id} value={role.name}>{role.name}</SelectItem>
+                  ))
+                ) : (
+                  <SelectItem value="NO_ROLES" disabled>نقشی یافت نشد</SelectItem>
+                )}
               </SelectContent>
             </Select>
           </div>
@@ -295,7 +334,7 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
               onClick={clearFilters}
               variant="outline"
               size="sm"
-              className="w-full sm:w-auto"
+              className="w-full sm:w-auto bg-gray-200 hover:bg-gray-300 text-gray-700 border-0"
               title="پاک کردن همه فیلترهای اعمال شده"
             >
               پاک کردن فیلترها
@@ -333,14 +372,14 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
             </tr>
           </thead>
           <tbody className="divide-y divide-red-200">
-            {users.length === 0 ? (
+            {paginatedUsers.length === 0 ? (
               <tr>
                 <td colSpan={7} className="px-3 sm:px-4 py-8 sm:py-12 text-center text-red-500 text-sm">
-                  هیچ کاربری یافت نشد
+                  {users.length === 0 ? 'هیچ کاربری یافت نشد' : 'در این صفحه کاربری وجود ندارد'}
                 </td>
               </tr>
             ) : (
-              users.map((user) => (
+              paginatedUsers.map((user) => (
                 <tr key={user.id} className="hover:bg-red-50 transition-colors">
                   <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-black">
                     <span className="block max-w-[120px] sm:max-w-[150px] truncate" title={user.name || ''}>{user.name || '-'}</span>
@@ -373,16 +412,16 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
                         size="sm" 
                         variant="outline"
                         onClick={() => handleEdit(user)}
-                        className="text-xs px-2 py-1 h-auto"
+                        className="text-xs px-2 py-1 h-auto bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white border-0"
                         title="ویرایش"
                       >
                         <Edit className="w-3 h-3 sm:w-4 sm:h-4" />
                       </Button>
                       <Button 
                         size="sm" 
-                        variant="secondary"
+                        variant="outline"
                         onClick={() => handleStatusChange(user)}
-                        className="text-xs px-2 py-1 h-auto hidden sm:inline-flex"
+                        className="text-xs px-2 py-1 h-auto hidden sm:inline-flex bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white border-0"
                         title="تغییر وضعیت"
                       >
                         <Activity className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -392,7 +431,7 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
                         variant="default"
                         onClick={() => handleImpersonate(user)}
                         disabled={impersonating === user.id}
-                        className="text-xs px-2 py-1 h-auto hidden lg:inline-flex"
+                        className="text-xs px-2 py-1 h-auto hidden lg:inline-flex bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white"
                         title="ورود به عنوان کاربر"
                       >
                         {impersonating === user.id ? (
@@ -409,6 +448,65 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
           </tbody>
         </table>
       </ResponsiveTable>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="p-3 sm:p-4 border-t border-red-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="text-xs sm:text-sm text-black">
+            نمایش {startIndex + 1} تا {Math.min(endIndex, totalUsers)} از {totalUsers}
+          </div>
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage <= 1 || loading}
+              className="bg-gray-200 hover:bg-gray-300 text-gray-700 border-0"
+            >
+              قبلی
+            </Button>
+            <div className="flex items-center gap-1">
+              {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                let pageNum;
+                if (totalPages <= 5) {
+                  pageNum = i + 1;
+                } else if (currentPage <= 3) {
+                  pageNum = i + 1;
+                } else if (currentPage >= totalPages - 2) {
+                  pageNum = totalPages - 4 + i;
+                } else {
+                  pageNum = currentPage - 2 + i;
+                }
+                return (
+                  <Button
+                    key={pageNum}
+                    size="sm"
+                    variant={currentPage === pageNum ? 'default' : 'outline'}
+                    onClick={() => handlePageChange(pageNum)}
+                    disabled={loading}
+                    className={`min-w-[32px] ${
+                      currentPage === pageNum
+                        ? 'bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white'
+                        : 'bg-gray-200 hover:bg-gray-300 text-gray-700 border-0'
+                    }`}
+                  >
+                    {pageNum}
+                  </Button>
+                );
+              })}
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage >= totalPages || loading}
+              className="bg-gray-200 hover:bg-gray-300 text-gray-700 border-0"
+            >
+              بعدی
+            </Button>
+          </div>
+        </div>
+      )}
 
       <StatusChangeModal
         isOpen={statusModal.isOpen}

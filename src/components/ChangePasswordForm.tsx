@@ -19,13 +19,31 @@ export default function ChangePasswordForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (formData.newPassword !== confirmPassword) {
-      toast.error('رمز عبور جدید و تکرار آن یکسان نیستند');
+    // Validate current password
+    if (!formData.currentPassword || formData.currentPassword.trim() === '') {
+      toast.error('لطفاً رمز عبور فعلی را وارد کنید');
+      return;
+    }
+
+    // Validate new password
+    if (!formData.newPassword || formData.newPassword.trim() === '') {
+      toast.error('لطفاً رمز عبور جدید را وارد کنید');
       return;
     }
 
     if (formData.newPassword.length < 6) {
       toast.error('رمز عبور باید حداقل 6 کاراکتر باشد');
+      return;
+    }
+
+    // Validate confirm password
+    if (!confirmPassword || confirmPassword.trim() === '') {
+      toast.error('لطفاً تکرار رمز عبور جدید را وارد کنید');
+      return;
+    }
+    
+    if (formData.newPassword !== confirmPassword) {
+      toast.error('رمز عبور جدید و تکرار آن یکسان نیستند');
       return;
     }
 
@@ -56,7 +74,6 @@ export default function ChangePasswordForm() {
             value={formData.currentPassword}
             onChange={(e) => setFormData({ ...formData, currentPassword: e.target.value })}
             placeholder="رمز عبور فعلی"
-            required
             className="text-right"
           />
         </div>
@@ -68,8 +85,6 @@ export default function ChangePasswordForm() {
             value={formData.newPassword}
             onChange={(e) => setFormData({ ...formData, newPassword: e.target.value })}
             placeholder="رمز عبور جدید"
-            required
-            minLength={6}
             className="text-right"
           />
         </div>
@@ -81,8 +96,6 @@ export default function ChangePasswordForm() {
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="تکرار رمز عبور جدید"
-            required
-            minLength={6}
             className="text-right"
           />
         </div>

@@ -22,10 +22,16 @@ export default function ChangeMobileForm({ currentMobile, onMobileChanged }: Cha
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    // Validate mobile number is provided
+    if (!formData.newMobile || formData.newMobile.trim() === '') {
+      toast.error('لطفاً شماره موبایل جدید را وارد کنید');
+      return;
+    }
+
     // Validate Iranian mobile number format
     const mobileRegex = /^09\d{9}$/;
     if (!mobileRegex.test(formData.newMobile)) {
-      toast.error('فرمت شماره موبایل صحیح نمی‌باشد');
+      toast.error('فرمت شماره موبایل صحیح نمی‌باشد. لطفاً شماره موبایل را به صورت صحیح وارد کنید (مثال: 09123456789)');
       return;
     }
 
@@ -70,7 +76,6 @@ export default function ChangeMobileForm({ currentMobile, onMobileChanged }: Cha
             value={formData.newMobile}
             onChange={(e) => setFormData({ newMobile: e.target.value })}
             placeholder="09123456789"
-            required
             pattern="09\d{9}"
             maxLength={11}
             className="text-right"

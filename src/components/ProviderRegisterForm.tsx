@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { providerService } from "@/services/providers";
 import { otpService } from "@/services/otp";
 import { fileService } from "@/services/files";
-import { maskPhoneNumber } from "@/lib/utils";
+import { maskPhoneNumber, translateError } from "@/lib/utils";
 import { Upload, FileText } from "lucide-react";
 
 type Step = "personal-info" | "company-info" | "files" | "otp" | "confirm";
@@ -24,6 +24,41 @@ interface UploadedFile {
 
 function isValidIranMobile(mobile: string): boolean {
   return /^09\d{9}$/.test(mobile);
+}
+
+// Validate name fields (only Persian/English letters and spaces)
+function isValidName(name: string): boolean {
+  // Persian letters: \u0600-\u06FF, English letters: a-zA-Z, spaces, and Persian/English numbers are not allowed
+  return /^[\u0600-\u06FFa-zA-Z\s]+$/.test(name) && !/\d/.test(name);
+}
+
+// Validate password (only English characters, numbers, and special characters - no Persian)
+function isValidPassword(password: string): boolean {
+  // Check if password contains Persian characters
+  const persianRegex = /[\u0600-\u06FF]/;
+  return !persianRegex.test(password);
+}
+
+// Calculate password strength
+function getPasswordStrength(password: string): { strength: 'weak' | 'medium' | 'strong'; message: string } {
+  if (password.length < 6) {
+    return { strength: 'weak', message: 'رمز عبور باید حداقل ۶ کاراکتر باشد' };
+  }
+  
+  let strength = 0;
+  if (password.length >= 8) strength++;
+  if (/[a-z]/.test(password)) strength++;
+  if (/[A-Z]/.test(password)) strength++;
+  if (/\d/.test(password)) strength++;
+  if (/[^a-zA-Z0-9]/.test(password)) strength++;
+  
+  if (strength <= 2) {
+    return { strength: 'weak', message: 'رمز عبور ضعیف است' };
+  } else if (strength <= 3) {
+    return { strength: 'medium', message: 'رمز عبور متوسط است' };
+  } else {
+    return { strength: 'strong', message: 'رمز عبور قوی است' };
+  }
 }
 
 export default function ProviderRegisterForm() {
@@ -46,6 +81,7 @@ export default function ProviderRegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [passwordStrength, setPasswordStrength] = useState<{ strength: 'weak' | 'medium' | 'strong'; message: string } | null>(null);
 
   // steps
   const [currentStep, setCurrentStep] = useState<Step>("personal-info");
@@ -58,14 +94,16 @@ export default function ProviderRegisterForm() {
       const sendOtpOnMount = async () => {
         setSendingOtp(true);
         try {
-          await otpService.sendOtp(mobile);
+          // Use messageId '3' for registration
+          await otpService.sendOtp(mobile, '3');
           toast.success("کد تایید ارسال شد");
           setOtpSent(true);
           setResendCooldown(120); // Start 120 second countdown
         } catch (error) {
           console.error("Error sending OTP:", error);
+          const errorMessage = error instanceof Error ? translateError(error.message) : "لطفاً دوباره تلاش کنید";
           toast.error("خطا در ارسال کد تایید", {
-            description: "لطفاً دوباره تلاش کنید",
+            description: errorMessage,
           });
           // Move back to files step if OTP fails and reset otpSent
           setOtpSent(false);
@@ -94,12 +132,15 @@ export default function ProviderRegisterForm() {
     if (currentStep === "personal-info") {
       const personalErrors = [];
       if (!name.trim()) personalErrors.push("نام الزامی است");
+      else if (!isValidName(name)) personalErrors.push("نام باید فقط شامل حروف فارسی یا انگلیسی باشد");
       if (!family.trim()) personalErrors.push("نام خانوادگی الزامی است");
+      else if (!isValidName(family)) personalErrors.push("نام خانوادگی باید فقط شامل حروف فارسی یا انگلیسی باشد");
       if (!nationalId.trim()) personalErrors.push("کد ملی الزامی است");
       else if (!/^\d{10}$/.test(nationalId)) personalErrors.push("کد ملی باید ۱۰ رقم باشد");
       if (!mobile.trim()) personalErrors.push("شماره موبایل الزامی است");
       else if (!isValidIranMobile(mobile)) personalErrors.push("شماره موبایل باید با ۰۹ شروع شده و ۱۱ رقم باشد");
       if (!password.trim()) personalErrors.push("رمز عبور الزامی است");
+      else if (!isValidPassword(password)) personalErrors.push("رمز عبور نباید شامل کاراکترهای فارسی باشد");
       else if (password.length < 6) personalErrors.push("رمز عبور باید حداقل ۶ کاراکتر باشد");
       if (confirmPassword !== password) personalErrors.push("تکرار رمز عبور با رمز عبور مطابقت ندارد");
       
@@ -115,7 +156,9 @@ export default function ProviderRegisterForm() {
     if (currentStep === "company-info") {
       const companyErrors = [];
       if (!companyName.trim()) companyErrors.push("نام شرکت الزامی است");
+      else if (!isValidName(companyName)) companyErrors.push("نام شرکت باید فقط شامل حروف فارسی یا انگلیسی باشد");
       if (!representativeName.trim()) companyErrors.push("نام نماینده الزامی است");
+      else if (!isValidName(representativeName)) companyErrors.push("نام نماینده باید فقط شامل حروف فارسی یا انگلیسی باشد");
       if (!address.trim()) companyErrors.push("آدرس الزامی است");
       if (!fieldOfActivity.trim()) companyErrors.push("حوزه فعالیت الزامی است");
       
@@ -189,8 +232,11 @@ export default function ProviderRegisterForm() {
       } else {
         toast.error("کد تایید نامعتبر است");
       }
-    } catch {
-      toast.error("خطا در بررسی کد تایید");
+    } catch (error) {
+      const errorMessage = error instanceof Error ? translateError(error.message) : "خطا در بررسی کد تایید";
+      toast.error("خطا در بررسی کد تایید", {
+        description: errorMessage !== "خطا در بررسی کد تایید" ? errorMessage : undefined,
+      });
     } finally {
       setSendingOtp(false);
     }
@@ -206,8 +252,11 @@ export default function ProviderRegisterForm() {
       toast.success("کد تایید مجدداً ارسال شد");
       setOtp("");
       setResendCooldown(120); // Reset countdown to 120 seconds
-    } catch {
-      toast.error("خطا در ارسال مجدد کد");
+    } catch (error) {
+      const errorMessage = error instanceof Error ? translateError(error.message) : "خطا در ارسال مجدد کد";
+      toast.error("خطا در ارسال مجدد کد", {
+        description: errorMessage !== "خطا در ارسال مجدد کد" ? errorMessage : undefined,
+      });
     } finally {
       setSendingOtp(false);
     }
@@ -262,8 +311,9 @@ export default function ProviderRegisterForm() {
       toast.success("فایل با موفقیت آپلود شد");
     } catch (error) {
       console.error("Upload error:", error);
+      const errorMessage = error instanceof Error ? translateError(error.message) : "لطفاً دوباره تلاش کنید";
       toast.error("خطا در آپلود فایل", {
-        description: "لطفاً دوباره تلاش کنید",
+        description: errorMessage,
       });
       setUploadedFiles((prev) => prev.filter((f) => f.id !== fileId));
     }
@@ -305,9 +355,11 @@ export default function ProviderRegisterForm() {
     switch (fieldName) {
       case "name":
         if (!value.trim()) error = "نام الزامی است";
+        else if (!isValidName(value)) error = "نام باید فقط شامل حروف فارسی یا انگلیسی باشد";
         break;
       case "family":
         if (!value.trim()) error = "نام خانوادگی الزامی است";
+        else if (!isValidName(value)) error = "نام خانوادگی باید فقط شامل حروف فارسی یا انگلیسی باشد";
         break;
       case "nationalId":
         if (!value.trim()) {
@@ -326,8 +378,16 @@ export default function ProviderRegisterForm() {
       case "password":
         if (!value.trim()) {
           error = "رمز عبور الزامی است";
+          setPasswordStrength(null);
+        } else if (!isValidPassword(value)) {
+          error = "رمز عبور نباید شامل کاراکترهای فارسی باشد";
+          setPasswordStrength(null);
         } else if (value.length < 6) {
           error = "رمز عبور باید حداقل ۶ کاراکتر باشد";
+          setPasswordStrength(null);
+        } else {
+          const strength = getPasswordStrength(value);
+          setPasswordStrength(strength);
         }
         break;
       case "confirmPassword":
@@ -337,9 +397,11 @@ export default function ProviderRegisterForm() {
         break;
       case "companyName":
         if (!value.trim()) error = "نام شرکت الزامی است";
+        else if (!isValidName(value)) error = "نام شرکت باید فقط شامل حروف فارسی یا انگلیسی باشد";
         break;
       case "representativeName":
         if (!value.trim()) error = "نام نماینده الزامی است";
+        else if (!isValidName(value)) error = "نام نماینده باید فقط شامل حروف فارسی یا انگلیسی باشد";
         break;
       case "address":
         if (!value.trim()) error = "آدرس الزامی است";
@@ -360,9 +422,13 @@ export default function ProviderRegisterForm() {
     // Personal info validations
     if (!name.trim()) {
       errors.push("نام الزامی است");
+    } else if (!isValidName(name)) {
+      errors.push("نام باید فقط شامل حروف فارسی یا انگلیسی باشد");
     }
     if (!family.trim()) {
       errors.push("نام خانوادگی الزامی است");
+    } else if (!isValidName(family)) {
+      errors.push("نام خانوادگی باید فقط شامل حروف فارسی یا انگلیسی باشد");
     }
     if (!nationalId.trim()) {
       errors.push("کد ملی الزامی است");
@@ -386,9 +452,13 @@ export default function ProviderRegisterForm() {
     // Company info validations
     if (!companyName.trim()) {
       errors.push("نام شرکت الزامی است");
+    } else if (!isValidName(companyName)) {
+      errors.push("نام شرکت باید فقط شامل حروف فارسی یا انگلیسی باشد");
     }
     if (!representativeName.trim()) {
       errors.push("نام نماینده الزامی است");
+    } else if (!isValidName(representativeName)) {
+      errors.push("نام نماینده باید فقط شامل حروف فارسی یا انگلیسی باشد");
     }
     if (!address.trim()) {
       errors.push("آدرس الزامی است");
@@ -458,28 +528,88 @@ export default function ProviderRegisterForm() {
     } catch (err: unknown) {
       console.error("Registration error:", err);
       
-      // Convert common API errors to Persian and show toast
+      // Convert all errors to Persian
       let persianError = "خطا در ثبت‌نام";
-      if (err instanceof Error) {
-        const errorMessage = err.message;
-        if (errorMessage?.includes("already exists")) {
-          persianError = "این شماره موبایل قبلاً ثبت شده است";
-        } else if (errorMessage?.includes("invalid")) {
-          persianError = "اطلاعات وارد شده نامعتبر است";
-        } else if (errorMessage?.includes("network")) {
-          persianError = "خطا در اتصال به سرور";
-        } else if (errorMessage?.includes("mobile")) {
-          persianError = "شماره موبایل نامعتبر است";
-        } else if (errorMessage?.includes("password")) {
-          persianError = "رمز عبور نامعتبر است";
-        } else if (errorMessage?.includes("company")) {
-          persianError = "اطلاعات شرکت نامعتبر است";
-        } else {
-          persianError = errorMessage;
+      let errorTitle = "خطا در ثبت‌نام";
+      
+      // Check if error is an ApiError object
+      if (err && typeof err === 'object' && err !== null) {
+        const apiError = err as { message?: string; errors?: Record<string, string[]> };
+        
+        // Check for errors object with field-specific errors
+        if (apiError.errors) {
+          // Prioritize national_id errors
+          if (apiError.errors.national_id) {
+            const nationalIdError = apiError.errors.national_id[0] || '';
+            persianError = translateError(nationalIdError);
+            if (nationalIdError.toLowerCase().includes('duplicate') || 
+                nationalIdError.toLowerCase().includes('exists') ||
+                nationalIdError.toLowerCase().includes('already') ||
+                nationalIdError.toLowerCase().includes('تکراری') ||
+                nationalIdError.toLowerCase().includes('قبلاً')) {
+              errorTitle = "کد ملی تکراری";
+            }
+          }
+          // Then check mobile errors
+          else if (apiError.errors.mobile) {
+            const mobileError = apiError.errors.mobile[0] || '';
+            persianError = translateError(mobileError);
+            if (mobileError.toLowerCase().includes('duplicate') || 
+                mobileError.toLowerCase().includes('exists') ||
+                mobileError.toLowerCase().includes('already') ||
+                mobileError.toLowerCase().includes('تکراری') ||
+                mobileError.toLowerCase().includes('قبلاً')) {
+              errorTitle = "شماره موبایل تکراری";
+            }
+          }
+          // Check other field errors
+          else {
+            const firstErrorKey = Object.keys(apiError.errors)[0];
+            const firstError = apiError.errors[firstErrorKey]?.[0] || '';
+            if (firstError) {
+              persianError = translateError(firstError);
+            }
+          }
+        }
+        // Check for message property
+        else if (apiError.message) {
+          persianError = translateError(apiError.message);
+          const errorMessage = apiError.message.toLowerCase();
+          if (errorMessage.includes("national_id") && (errorMessage.includes("already exists") || 
+              errorMessage.includes("duplicate") ||
+              errorMessage.includes("تکراری") ||
+              errorMessage.includes("قبلاً ثبت"))) {
+            errorTitle = "کد ملی تکراری";
+          } else if (errorMessage.includes("mobile") && (errorMessage.includes("already exists") || 
+              errorMessage.includes("duplicate") ||
+              errorMessage.includes("تکراری") ||
+              errorMessage.includes("قبلاً ثبت"))) {
+            errorTitle = "شماره موبایل تکراری";
+          }
+        }
+      } 
+      // Handle Error instance
+      else if (err instanceof Error) {
+        persianError = translateError(err.message);
+        const errorMessage = err.message.toLowerCase();
+        if (errorMessage.includes("national_id") && (errorMessage.includes("already exists") || 
+            errorMessage.includes("duplicate") ||
+            errorMessage.includes("تکراری") ||
+            errorMessage.includes("قبلاً ثبت"))) {
+          errorTitle = "کد ملی تکراری";
+        } else if (errorMessage.includes("mobile") && (errorMessage.includes("already exists") || 
+            errorMessage.includes("duplicate") ||
+            errorMessage.includes("تکراری") ||
+            errorMessage.includes("قبلاً ثبت"))) {
+          errorTitle = "شماره موبایل تکراری";
         }
       }
+      // Handle string errors
+      else if (typeof err === 'string') {
+        persianError = translateError(err);
+      }
       
-      toast.error("خطا در ثبت‌نام", {
+      toast.error(errorTitle, {
         description: persianError,
         duration: 5000,
       });
@@ -493,10 +623,15 @@ export default function ProviderRegisterForm() {
     return (
       <div>
         <h2 className="text-lg sm:text-xl font-bold text-gray-700 mb-4 text-right">اطلاعات شخصی</h2>
+        <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+          <p className="text-sm text-blue-800 text-right">
+            <strong>توجه:</strong> این فرم مخصوص ثبت‌نام شرکت‌ها و اشخاص حقوقی است. ثبت‌نام افراد حقیقی امکان‌پذیر نیست.
+          </p>
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2 text-right">
-              نام
+              نام <span className="text-red-500">*</span>
             </label>
             <input
               className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition text-sm sm:text-base ${
@@ -504,8 +639,15 @@ export default function ProviderRegisterForm() {
               }`}
               value={name}
               onChange={(e) => {
-                setName(e.target.value);
-                validateField("name", e.target.value);
+                const value = e.target.value;
+                setName(value);
+                validateField("name", value);
+              }}
+              onKeyPress={(e) => {
+                // Prevent numbers from being entered
+                if (/\d/.test(e.key)) {
+                  e.preventDefault();
+                }
               }}
               placeholder="نام"
               required
@@ -516,7 +658,7 @@ export default function ProviderRegisterForm() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2 text-right">
-              نام‌خانوادگی
+              نام‌خانوادگی <span className="text-red-500">*</span>
             </label>
             <input
               className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition text-sm sm:text-base ${
@@ -524,8 +666,15 @@ export default function ProviderRegisterForm() {
               }`}
               value={family}
               onChange={(e) => {
-                setFamily(e.target.value);
-                validateField("family", e.target.value);
+                const value = e.target.value;
+                setFamily(value);
+                validateField("family", value);
+              }}
+              onKeyPress={(e) => {
+                // Prevent numbers from being entered
+                if (/\d/.test(e.key)) {
+                  e.preventDefault();
+                }
               }}
               placeholder="نام‌خانوادگی"
             />
@@ -535,7 +684,7 @@ export default function ProviderRegisterForm() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2 text-right">
-              کدملی
+              کدملی <span className="text-red-500">*</span>
             </label>
             <input
               className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition text-sm sm:text-base ${
@@ -555,20 +704,23 @@ export default function ProviderRegisterForm() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2 text-right">
-              موبایل
+              موبایل <span className="text-red-500">*</span>
             </label>
             <input
-              className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition text-sm sm:text-base ${
+              className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition text-sm sm:text-base text-left ${
                 fieldErrors.mobile ? "border-red-500" : "border-gray-300"
               }`}
               value={mobile}
               onChange={(e) => {
-                setMobile(e.target.value);
-                validateField("mobile", e.target.value);
+                // Only allow digits
+                const value = e.target.value.replace(/\D/g, '');
+                setMobile(value);
+                validateField("mobile", value);
               }}
               placeholder="09123456789"
               inputMode="numeric"
               dir="ltr"
+              style={{ direction: 'ltr', textAlign: 'left' }}
               required
             />
             {fieldErrors.mobile && (
@@ -577,7 +729,7 @@ export default function ProviderRegisterForm() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2 text-right">
-              رمز عبور
+              رمز عبور <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <input
@@ -591,6 +743,8 @@ export default function ProviderRegisterForm() {
                   validateField("password", e.target.value);
                 }}
                 placeholder="••••••••"
+                dir="ltr"
+                style={{ direction: 'ltr', textAlign: 'left' }}
                 required
               />
               <button
@@ -605,10 +759,28 @@ export default function ProviderRegisterForm() {
             {fieldErrors.password && (
               <p className="text-red-500 text-sm mt-1 text-right">{fieldErrors.password}</p>
             )}
+            {passwordStrength && password && !fieldErrors.password && (
+              <div className="mt-2">
+                <div className="w-full bg-gray-200 rounded-full h-2 mb-1">
+                  <div className={`h-2 rounded-full transition-all ${
+                    passwordStrength.strength === 'weak' ? 'bg-red-500 w-1/3' :
+                    passwordStrength.strength === 'medium' ? 'bg-yellow-500 w-2/3' :
+                    'bg-green-500 w-full'
+                  }`}></div>
+                </div>
+                <p className={`text-xs text-right ${
+                  passwordStrength.strength === 'weak' ? 'text-red-600' :
+                  passwordStrength.strength === 'medium' ? 'text-yellow-600' :
+                  'text-green-600'
+                }`}>
+                  {passwordStrength.message}
+                </p>
+              </div>
+            )}
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2 text-right">
-              تکرار رمز عبور
+              تکرار رمز عبور <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <input
@@ -622,6 +794,8 @@ export default function ProviderRegisterForm() {
                   validateField("confirmPassword", e.target.value);
                 }}
                 placeholder="••••••••"
+                dir="ltr"
+                style={{ direction: 'ltr', textAlign: 'left' }}
                 required
               />
               <button
@@ -650,7 +824,7 @@ export default function ProviderRegisterForm() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           <div className="md:col-span-2">
           <label className="block text-sm font-medium text-gray-700 mb-2 text-right">
-            نام شرکت
+            نام شرکت <span className="text-red-500">*</span>
           </label>
           <input
             className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition text-sm sm:text-base ${
@@ -658,8 +832,15 @@ export default function ProviderRegisterForm() {
             }`}
             value={companyName}
             onChange={(e) => {
-              setCompanyName(e.target.value);
-              validateField("companyName", e.target.value);
+              const value = e.target.value;
+              setCompanyName(value);
+              validateField("companyName", value);
+            }}
+            onKeyPress={(e) => {
+              // Prevent numbers from being entered
+              if (/\d/.test(e.key)) {
+                e.preventDefault();
+              }
             }}
             placeholder="شرکت فناوری آوا گستر"
             required
@@ -670,7 +851,7 @@ export default function ProviderRegisterForm() {
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2 text-right">
-            نام نماینده
+            نام نماینده <span className="text-red-500">*</span>
           </label>
           <input
             className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition text-sm sm:text-base ${
@@ -678,8 +859,15 @@ export default function ProviderRegisterForm() {
             }`}
             value={representativeName}
             onChange={(e) => {
-              setRepresentativeName(e.target.value);
-              validateField("representativeName", e.target.value);
+              const value = e.target.value;
+              setRepresentativeName(value);
+              validateField("representativeName", value);
+            }}
+            onKeyPress={(e) => {
+              // Prevent numbers from being entered
+              if (/\d/.test(e.key)) {
+                e.preventDefault();
+              }
             }}
             placeholder="محمد زمانی"
             required
@@ -690,7 +878,7 @@ export default function ProviderRegisterForm() {
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2 text-right">
-            حوزه فعالیت
+            حوزه فعالیت <span className="text-red-500">*</span>
           </label>
           <input
             className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition text-sm sm:text-base ${
@@ -710,7 +898,7 @@ export default function ProviderRegisterForm() {
         </div>
         <div className="md:col-span-2">
           <label className="block text-sm font-medium text-gray-700 mb-2 text-right">
-            آدرس
+            آدرس <span className="text-red-500">*</span>
           </label>
           <textarea
             className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition resize-none text-sm sm:text-base ${
@@ -987,7 +1175,7 @@ export default function ProviderRegisterForm() {
               
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2 text-right">
-                  کد تایید
+                  کد تایید <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"

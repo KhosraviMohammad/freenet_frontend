@@ -4,9 +4,12 @@ import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import AdminSidebar from "@/components/AdminSidebar";
-import { Menu } from "lucide-react";
+import { Menu, LogOut, ArrowLeftRight } from "lucide-react";
 import { usePermissions } from "@/hooks/usePermissions";
 import { PERMISSIONS } from "@/constants/permissions";
+import { authService } from "@/services/auth";
+import { userService } from "@/services/users";
+import { toast } from "sonner";
 
 export default function AdminLayout({
   children,
@@ -16,6 +19,7 @@ export default function AdminLayout({
   const router = useRouter();
   const pathname = usePathname();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isImpersonating, setIsImpersonating] = useState(false);
   const { hasPermission, permissions } = usePermissions();
 
   useEffect(() => {
@@ -26,6 +30,54 @@ export default function AdminLayout({
       router.push("/login");
     }
   }, [router]);
+
+  useEffect(() => {
+    setIsImpersonating(authService.isImpersonating());
+    
+    const checkImpersonating = () => {
+      setIsImpersonating(authService.isImpersonating());
+    };
+    
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'isImpersonating') {
+        checkImpersonating();
+      }
+    };
+    
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('focus', checkImpersonating);
+    
+    const interval = setInterval(checkImpersonating, 1000);
+    
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('focus', checkImpersonating);
+      clearInterval(interval);
+    };
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      await userService.logout();
+    } catch {
+      // no-op
+    } finally {
+      authService.logout();
+      router.replace("/login");
+    }
+  };
+
+  const handleSwitchBackToAdmin = () => {
+    try {
+      authService.switchBackToAdmin();
+      setIsImpersonating(false);
+      toast.success('بازگشت به حساب ادمین موفقیت آمیز بود');
+      router.push('/admin/dashboard');
+    } catch (error) {
+      console.error('Switch back error:', error);
+      toast.error('خطا در بازگشت به حساب ادمین');
+    }
+  };
 
   if (!isAuthenticated) {
     return null;
@@ -339,6 +391,24 @@ export default function AdminLayout({
                   )}
                 </ul>
               </nav>
+              <div className="p-2 border-t mt-2 space-y-2">
+                {isImpersonating && (
+                  <button
+                    onClick={handleSwitchBackToAdmin}
+                    className="flex items-center gap-3 px-4 py-3 rounded-lg bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white transition-all duration-300 w-full shadow-md hover:shadow-lg"
+                  >
+                    <ArrowLeftRight className="w-5 h-5" />
+                    <span>بازگشت به ادمین</span>
+                  </button>
+                )}
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-3 px-4 py-3 rounded-lg text-red-600 hover:bg-red-50 transition-colors w-full"
+                >
+                  <LogOut className="w-5 h-5" />
+                  <span>خروج</span>
+                </button>
+              </div>
             </div>
           </details>
         </div>

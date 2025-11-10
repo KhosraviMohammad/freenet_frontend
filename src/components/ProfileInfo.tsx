@@ -107,22 +107,22 @@ export default function ProfileInfo({ profile, onProfileUpdated }: ProfileInfoPr
 
           <div>
             <label className="block text-sm font-medium text-gray-500 mb-1 text-right">نام</label>
-            <p className="text-gray-800 text-right">{profile.name || '-'}</p>
+            <p className="text-gray-800 text-right break-words overflow-wrap-anywhere">{profile.name || '-'}</p>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-500 mb-1 text-right">نام خانوادگی</label>
-            <p className="text-gray-800 text-right">{profile.family || '-'}</p>
+            <p className="text-gray-800 text-right break-words overflow-wrap-anywhere">{profile.family || '-'}</p>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-500 mb-1 text-right">ایمیل</label>
-            <p className="text-gray-800 text-right">{profile.email || '-'}</p>
+            <p className="text-gray-800 text-right break-words overflow-wrap-anywhere">{profile.email || '-'}</p>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-500 mb-1 text-right">موبایل</label>
-            <p className="text-gray-800 text-right">{profile.mobile}</p>
+            <p className="text-gray-800 text-right break-words overflow-wrap-anywhere">{profile.mobile}</p>
           </div>
 
           <div>

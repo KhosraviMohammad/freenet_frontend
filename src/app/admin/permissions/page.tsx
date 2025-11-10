@@ -9,6 +9,7 @@ import { Plus, Edit, X } from "lucide-react";
 import { permissionService } from "@/services/permissions";
 import { Permission, CreatePermissionRequest } from "@/interfaces";
 import { ResponsiveTable } from "@/components/ui/responsive-table";
+import { toast } from "sonner";
 
 export default function PermissionsPage() {
   const [permissions, setPermissions] = useState<Permission[]>([]);
@@ -16,6 +17,10 @@ export default function PermissionsPage() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingPermission, setEditingPermission] = useState<Permission | null>(null);
+  
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage] = useState(10);
 
   useEffect(() => {
     loadPermissions();
@@ -38,6 +43,22 @@ export default function PermissionsPage() {
     setShowEditModal(true);
   };
 
+  // Pagination calculations
+  const totalPages = Math.ceil(permissions.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const currentPermissions = permissions.slice(startIndex, endIndex);
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    // Reset to first page when permissions change
+    setCurrentPage(1);
+  }, [permissions.length]);
+
   if (loading) {
     return (
       <div className="bg-white rounded-xl shadow-md p-8">
@@ -55,7 +76,7 @@ export default function PermissionsPage() {
         </div>
         <Button
           onClick={() => setShowAddModal(true)}
-          className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white flex items-center justify-center gap-2 w-full sm:w-auto"
+          className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white flex items-center justify-center gap-2 w-full sm:w-auto"
           size="sm"
         >
           <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -99,7 +120,7 @@ export default function PermissionsPage() {
                   </td>
                 </tr>
               ) : (
-                permissions.map((permission) => (
+                currentPermissions.map((permission) => (
                   <tr key={permission.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs text-gray-800">
                       <span className="block max-w-[120px] sm:max-w-[150px] truncate" title={permission.name}>{permission.name}</span>
@@ -144,6 +165,66 @@ export default function PermissionsPage() {
           </table>
         </ResponsiveTable>
       </div>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="mt-4 sm:mt-6 bg-white rounded-xl shadow-md p-3 sm:p-4">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
+            <div className="text-xs sm:text-sm text-gray-600">
+              نمایش {startIndex + 1} تا {Math.min(endIndex, permissions.length)} از {permissions.length} دسترسی
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => handlePageChange(currentPage - 1)}
+                disabled={currentPage === 1}
+                className="text-xs sm:text-sm"
+              >
+                قبلی
+              </Button>
+              <div className="flex items-center gap-1">
+                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                  let pageNum;
+                  if (totalPages <= 5) {
+                    pageNum = i + 1;
+                  } else if (currentPage <= 3) {
+                    pageNum = i + 1;
+                  } else if (currentPage >= totalPages - 2) {
+                    pageNum = totalPages - 4 + i;
+                  } else {
+                    pageNum = currentPage - 2 + i;
+                  }
+                  return (
+                    <Button
+                      key={pageNum}
+                      size="sm"
+                      variant={currentPage === pageNum ? 'default' : 'outline'}
+                      onClick={() => handlePageChange(pageNum)}
+                      className={`min-w-[32px] sm:min-w-[40px] text-xs sm:text-sm ${
+                        currentPage === pageNum 
+                          ? 'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white' 
+                          : ''
+                      }`}
+                    >
+                      {pageNum}
+                    </Button>
+                  );
+                })}
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => handlePageChange(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                className="text-xs sm:text-sm"
+              >
+                بعدی
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <AddPermissionModal
         isOpen={showAddModal}
@@ -196,10 +277,13 @@ function AddPermissionModal({ isOpen, onClose, onPermissionAdded }: {
 
       await permissionService.createPermission(permissionData);
       setFormData({ name: "", code: "", description: "", resource: "", action: "GET" });
+      toast.success("دسترسی با موفقیت ایجاد شد");
       onPermissionAdded();
       onClose();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "خطا در ایجاد دسترسی");
+      const errorMessage = err instanceof Error ? err.message : "خطا در ایجاد دسترسی";
+      setError(errorMessage);
+      toast.error(errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -208,22 +292,22 @@ function AddPermissionModal({ isOpen, onClose, onPermissionAdded }: {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-md flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-gray-800">افزودن دسترسی جدید</h2>
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 z-50">
+      <div className="bg-white rounded-xl sm:rounded-2xl shadow-2xl p-4 sm:p-6 lg:p-8 w-full max-w-md max-h-[95vh] sm:max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between mb-4 sm:mb-6">
+          <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-800">افزودن دسترسی جدید</h2>
           <button
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-700 transition-colors"
+            className="text-gray-500 hover:text-gray-700 transition-colors p-1"
             disabled={isLoading}
           >
-            <X className="w-6 h-6" />
+            <X className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-right">
+            <div className="bg-red-50 border border-red-200 text-red-700 px-3 sm:px-4 py-2 sm:py-3 rounded-lg text-right text-sm sm:text-base">
               {error}
             </div>
           )}
@@ -266,7 +350,7 @@ function AddPermissionModal({ isOpen, onClose, onPermissionAdded }: {
             <select
               value={formData.action}
               onChange={(e) => setFormData({ ...formData, action: e.target.value as 'GET' | 'POST' | 'PATCH' | 'DELETE' | 'PUT' })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="w-full px-3 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
               required
             >
               <option value="GET">GET</option>
@@ -284,14 +368,15 @@ function AddPermissionModal({ isOpen, onClose, onPermissionAdded }: {
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="توضیحات دسترسی"
               rows={3}
+              className="text-sm sm:text-base"
             />
           </div>
 
-          <div className="flex gap-3 mt-6">
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 mt-4 sm:mt-6">
             <Button
               type="submit"
               disabled={isLoading}
-              className="flex-1 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-3 rounded-lg font-semibold"
+              className="flex-1 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white py-2.5 sm:py-3 rounded-lg font-semibold text-sm sm:text-base"
             >
               {isLoading ? "در حال ایجاد..." : "افزودن"}
             </Button>
@@ -299,7 +384,7 @@ function AddPermissionModal({ isOpen, onClose, onPermissionAdded }: {
               type="button"
               onClick={onClose}
               disabled={isLoading}
-              className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 py-3 rounded-lg font-semibold"
+              className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 py-2.5 sm:py-3 rounded-lg font-semibold text-sm sm:text-base"
             >
               انصراف
             </Button>
@@ -356,10 +441,13 @@ function EditPermissionModal({ isOpen, onClose, onPermissionUpdated, permission 
       };
 
       await permissionService.updatePermission(permission.id, permissionData);
+      toast.success("دسترسی با موفقیت ویرایش شد");
       onPermissionUpdated();
       onClose();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "خطا در ویرایش دسترسی");
+      const errorMessage = err instanceof Error ? err.message : "خطا در ویرایش دسترسی";
+      setError(errorMessage);
+      toast.error(errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -368,22 +456,22 @@ function EditPermissionModal({ isOpen, onClose, onPermissionUpdated, permission 
   if (!isOpen || !permission) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-md flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-gray-800">ویرایش دسترسی</h2>
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 z-50">
+      <div className="bg-white rounded-xl sm:rounded-2xl shadow-2xl p-4 sm:p-6 lg:p-8 w-full max-w-md max-h-[95vh] sm:max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between mb-4 sm:mb-6">
+          <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-800">ویرایش دسترسی</h2>
           <button
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-700 transition-colors"
+            className="text-gray-500 hover:text-gray-700 transition-colors p-1"
             disabled={isLoading}
           >
-            <X className="w-6 h-6" />
+            <X className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-right">
+            <div className="bg-red-50 border border-red-200 text-red-700 px-3 sm:px-4 py-2 sm:py-3 rounded-lg text-right text-sm sm:text-base">
               {error}
             </div>
           )}
@@ -426,7 +514,7 @@ function EditPermissionModal({ isOpen, onClose, onPermissionUpdated, permission 
             <select
               value={formData.action}
               onChange={(e) => setFormData({ ...formData, action: e.target.value as 'GET' | 'POST' | 'PATCH' | 'DELETE' | 'PUT' })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="w-full px-3 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
               required
             >
               <option value="GET">GET</option>
@@ -444,14 +532,15 @@ function EditPermissionModal({ isOpen, onClose, onPermissionUpdated, permission 
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="توضیحات دسترسی"
               rows={3}
+              className="text-sm sm:text-base"
             />
           </div>
 
-          <div className="flex gap-3 mt-6">
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 mt-4 sm:mt-6">
             <Button
               type="submit"
               disabled={isLoading}
-              className="flex-1 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-3 rounded-lg font-semibold"
+              className="flex-1 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white py-2.5 sm:py-3 rounded-lg font-semibold text-sm sm:text-base"
             >
               {isLoading ? "در حال ویرایش..." : "ویرایش"}
             </Button>
@@ -459,7 +548,7 @@ function EditPermissionModal({ isOpen, onClose, onPermissionUpdated, permission 
               type="button"
               onClick={onClose}
               disabled={isLoading}
-              className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 py-3 rounded-lg font-semibold"
+              className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 py-2.5 sm:py-3 rounded-lg font-semibold text-sm sm:text-base"
             >
               انصراف
             </Button>

@@ -36,9 +36,63 @@ export default function ProviderVerificationModal({
     }
   }, [provider]);
 
+  // Helper function to translate English error messages to Persian
+  const translateError = (errorMessage: string): string => {
+    const errorLower = errorMessage.toLowerCase().trim();
+    
+    // Handle verification message required when rejecting
+    if (errorLower.includes('verification message is required') || 
+        errorLower.includes('verification_message must be a string') ||
+        errorLower.includes('verification_message is required')) {
+      return 'هنگام رد کردن تأمین‌کننده، پیام تایید الزامی است';
+    }
+    
+    // Handle verification status errors
+    if (errorLower.includes('verification_status should not be empty') ||
+        errorLower.includes('verification_status must be one of the following values')) {
+      return 'وضعیت تایید الزامی است و باید یکی از مقادیر زیر باشد: در انتظار، تایید شده، رد شده';
+    }
+    
+    if (errorLower.includes('verification_status') && errorLower.includes('required')) {
+      return 'وضعیت تایید الزامی است';
+    }
+    
+    if (errorLower.includes('verification_status') && errorLower.includes('must be')) {
+      return 'وضعیت تایید باید یکی از مقادیر زیر باشد: در انتظار، تایید شده، رد شده';
+    }
+    
+    // Handle network errors
+    if (errorLower.includes('failed to fetch') || errorLower.includes('network')) {
+      return 'اتصال به سرور برقرار نشد. لطفاً اتصال اینترنت خود را بررسی کنید.';
+    }
+    
+    // If message contains common English words but no pattern matched, return generic message
+    if (/[a-z]/.test(errorMessage) && !/[آ-ی]/.test(errorMessage)) {
+      return 'خطا در اعتبارسنجی فیلدها';
+    }
+    
+    return errorMessage;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!provider) return;
+
+    // Validate required fields
+    if (!selectedStatus) {
+      const errorMsg = 'وضعیت تایید الزامی است';
+      setError(errorMsg);
+      toast.error(errorMsg);
+      return;
+    }
+
+    // Validate verification message when rejecting
+    if (selectedStatus === 'REJECTED' && !verificationMessage.trim()) {
+      const errorMsg = 'هنگام رد کردن تأمین‌کننده، پیام تایید الزامی است';
+      setError(errorMsg);
+      toast.error(errorMsg);
+      return;
+    }
 
     setIsSubmitting(true);
     setError("");
@@ -60,14 +114,24 @@ export default function ProviderVerificationModal({
       let errorMessage = "خطا در تغییر وضعیت تایید";
       
       if (err && typeof err === 'object') {
-        if ('message' in err) {
-          const msg = (err as { message: string }).message;
-          errorMessage = msg === 'Failed to fetch' 
-            ? 'اتصال به سرور برقرار نشد. لطفاً اتصال اینترنت خود را بررسی کنید.'
-            : msg;
+        const apiError = err as { message?: string; errors?: Record<string, string[]> };
+        
+        // Check for errors object with field-specific errors
+        if (apiError.errors) {
+          const errorMessages: string[] = [];
+          Object.entries(apiError.errors).forEach(([, messages]) => {
+            messages.forEach(msg => {
+              errorMessages.push(translateError(msg));
+            });
+          });
+          if (errorMessages.length > 0) {
+            errorMessage = errorMessages.join('، ');
+          }
+        } else if (apiError.message) {
+          errorMessage = translateError(apiError.message);
         }
       } else if (err instanceof Error) {
-        errorMessage = err.message;
+        errorMessage = translateError(err.message);
       }
       
       setError(errorMessage);
@@ -112,10 +176,13 @@ export default function ProviderVerificationModal({
           )}
 
           <div>
-            <Label className="text-right">وضعیت تایید</Label>
+            <Label className="text-right">وضعیت تایید <span className="text-red-500">*</span></Label>
             <Select 
               value={selectedStatus} 
-              onValueChange={setSelectedStatus}
+              onValueChange={(value) => {
+                setSelectedStatus(value);
+                setError(""); // Clear error when status changes
+              }}
               disabled={isSubmitting}
             >
               <SelectTrigger>
@@ -130,14 +197,26 @@ export default function ProviderVerificationModal({
           </div>
 
           <div>
-            <Label className="text-right">پیام تایید (اختیاری)</Label>
+            <Label className="text-right">
+              پیام تایید {selectedStatus === 'REJECTED' && <span className="text-red-500">*</span>}
+              {selectedStatus !== 'REJECTED' && <span className="text-gray-500 text-xs">(اختیاری)</span>}
+            </Label>
             <Textarea
               value={verificationMessage}
-              onChange={(e) => setVerificationMessage(e.target.value)}
-              placeholder="پیام مربوط به تایید یا رد..."
+              onChange={(e) => {
+                setVerificationMessage(e.target.value);
+                setError(""); // Clear error when message changes
+              }}
+              placeholder={selectedStatus === 'REJECTED' ? "پیام رد تأمین‌کننده (الزامی)..." : "پیام مربوط به تایید یا رد..."}
               rows={3}
               disabled={isSubmitting}
+              className={selectedStatus === 'REJECTED' && !verificationMessage.trim() ? 'border-red-300' : ''}
             />
+            {selectedStatus === 'REJECTED' && (
+              <p className="text-xs text-red-600 mt-1 text-right">
+                هنگام رد کردن تأمین‌کننده، پیام تایید الزامی است
+              </p>
+            )}
           </div>
 
           <div className="flex gap-3 mt-6">
