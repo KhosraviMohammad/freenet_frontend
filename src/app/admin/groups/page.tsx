@@ -19,7 +19,7 @@ export default function GroupsPage() {
         </div>
         <Button
           onClick={() => setShowModal(true)}
-          className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white flex items-center gap-2"
+          className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white flex items-center gap-2"
         >
           <Plus className="w-5 h-5" />
           افزودن گروه

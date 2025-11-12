@@ -130,7 +130,7 @@ export default function EditUserModal({ isOpen, onClose, onUpdateUser, user }: E
           <div className="flex gap-3 mt-6">
             <Button
               type="submit"
-              className="flex-1 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-3 rounded-lg font-semibold"
+              className="flex-1 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white py-3 rounded-lg font-semibold"
               disabled={loading}
             >
               {loading ? 'در حال به‌روزرسانی...' : 'به‌روزرسانی'}

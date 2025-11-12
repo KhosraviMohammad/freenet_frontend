@@ -321,7 +321,7 @@ export default function ProvidersTable({ refreshTrigger }: ProvidersTableProps) 
                         size="sm" 
                         variant="outline"
                         onClick={() => handleVerificationChange(provider)}
-                        className="text-xs px-2 py-1 h-auto bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white border-0"
+                        className="text-xs px-2 py-1 h-auto bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white border-0"
                         title="تغییر وضعیت تایید"
                       >
                         <Activity className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -369,7 +369,7 @@ export default function ProvidersTable({ refreshTrigger }: ProvidersTableProps) 
                     variant={pagination.page === pageNum ? 'default' : 'outline'}
                     onClick={() => handlePageChange(pageNum)}
                     disabled={loading}
-                    className={pagination.page === pageNum ? 'bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white border-0' : 'min-w-[32px]'}
+                    className={pagination.page === pageNum ? 'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white border-0' : 'min-w-[32px]'}
                   >
                     {pageNum}
                   </Button>

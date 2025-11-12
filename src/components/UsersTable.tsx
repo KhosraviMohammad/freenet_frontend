@@ -287,7 +287,7 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
                 onClick={handleSearch} 
                 variant="outline" 
                 size="sm" 
-                className="whitespace-nowrap bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white border-0"
+                className="whitespace-nowrap bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white border-0"
               >
                 جستجو
               </Button>
@@ -412,7 +412,7 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
                         size="sm" 
                         variant="outline"
                         onClick={() => handleEdit(user)}
-                        className="text-xs px-2 py-1 h-auto bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white border-0"
+                        className="text-xs px-2 py-1 h-auto bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white border-0"
                         title="ویرایش"
                       >
                         <Edit className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -421,7 +421,7 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
                         size="sm" 
                         variant="outline"
                         onClick={() => handleStatusChange(user)}
-                        className="text-xs px-2 py-1 h-auto hidden sm:inline-flex bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white border-0"
+                        className="text-xs px-2 py-1 h-auto hidden sm:inline-flex bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white border-0"
                         title="تغییر وضعیت"
                       >
                         <Activity className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -431,7 +431,7 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
                         variant="default"
                         onClick={() => handleImpersonate(user)}
                         disabled={impersonating === user.id}
-                        className="text-xs px-2 py-1 h-auto hidden lg:inline-flex bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white"
+                        className="text-xs px-2 py-1 h-auto hidden lg:inline-flex bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white"
                         title="ورود به عنوان کاربر"
                       >
                         {impersonating === user.id ? (
@@ -486,7 +486,7 @@ export default function UsersTable({ refreshTrigger }: UsersTableProps) {
                     disabled={loading}
                     className={`min-w-[32px] ${
                       currentPage === pageNum
-                        ? 'bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white'
+                        ? 'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white'
                         : 'bg-gray-200 hover:bg-gray-300 text-gray-700 border-0'
                     }`}
                   >

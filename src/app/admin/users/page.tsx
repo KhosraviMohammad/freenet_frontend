@@ -25,7 +25,7 @@ export default function UsersPage() {
         </div>
         <Button
           onClick={() => setShowAddModal(true)}
-          className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white flex items-center justify-center gap-2 w-full sm:w-auto"
+          className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white flex items-center justify-center gap-2 w-full sm:w-auto"
           size="sm"
         >
           <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
