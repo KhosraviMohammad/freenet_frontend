@@ -76,28 +76,40 @@ class ApiClient {
 
     try {
       const text = await response.text();
-      if (!text) {
+      if (!text || text.trim() === '') {
+        console.warn('Empty response body received');
         return {} as T;
       }
       return JSON.parse(text) as T;
     } catch (parseError) {
       console.error('Error parsing response:', parseError);
-      return {} as T;
+      throw {
+        message: 'خطا در پردازش پاسخ سرور',
+        statusCode: response.status,
+        parseError: parseError instanceof Error ? parseError.message : 'Unknown parse error'
+      };
     }
   }
 
   async get<T>(endpoint: string, customHeaders?: Record<string, string>): Promise<T> {
     try {
       const url = `${this._baseURL}${endpoint}`;
+      console.log('API GET request:', url);
       const response = await fetch(url, {
         method: 'GET',
         headers: this.getHeaders(customHeaders),
       });
 
+      console.log('API GET response status:', response.status, response.statusText);
       return this.handleResponse<T>(response);
     } catch (error) {
       // Handle network errors (fetch failures)
-      console.error('Fetch error in GET:', error);
+      console.error('Fetch error in GET:', {
+        endpoint,
+        error,
+        errorType: typeof error,
+        errorMessage: error instanceof Error ? error.message : String(error)
+      });
       const networkError: ApiError & { statusCode?: number } = {
         message: error instanceof Error ? error.message : 'خطا در اتصال به سرور',
         statusCode: 0, // 0 indicates network error

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { mediaService } from '@/services/media';
+import { fileService } from '@/services/files';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ResponsiveTable } from '@/components/ui/responsive-table';
+import { toast } from 'sonner';
 
 interface MediaRecord {
   id: string;
@@ -40,9 +41,33 @@ export default function MediaServiceTable() {
   const loadMediaItems = async () => {
     try {
       setLoading(true);
-      const data = await mediaService.getMediaItems();
-      // Ensure data matches local interface shape
-      setMediaItems(Array.isArray(data) ? (data as unknown as MediaRecord[]) : []);
+      const data = await fileService.getMyFiles();
+      // Map MyFile to MediaRecord format
+      const mappedData: MediaRecord[] = data.map((file) => {
+        // Determine type from mimeType
+        let type: 'image' | 'video' | 'document' | 'audio' = 'document';
+        if (file.mimeType.startsWith('image/')) {
+          type = 'image';
+        } else if (file.mimeType.startsWith('video/')) {
+          type = 'video';
+        } else if (file.mimeType.includes('audio/') || file.mimeType.includes('sound/')) {
+          type = 'audio';
+        } else if (file.mimeType.includes('pdf') || file.mimeType.includes('document') || file.mimeType.includes('text/')) {
+          type = 'document';
+        }
+
+        return {
+          id: file.id,
+          fileName: file.fileName,
+          originalName: file.originalName,
+          type,
+          size: file.size,
+          uploadedBy: file.userId,
+          uploadedAt: file.createdAt,
+          url: file.publicUrl,
+        };
+      });
+      setMediaItems(mappedData);
     } catch (error) {
       console.error('Error loading media items:', error);
     } finally {
@@ -52,18 +77,11 @@ export default function MediaServiceTable() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    try {
-      if (editingMedia) {
-        await mediaService.updateMediaItem(editingMedia.id, formData);
-      } else {
-        await mediaService.createMediaItem(formData);
-      }
-      await loadMediaItems();
-      setIsDialogOpen(false);
-      resetForm();
-    } catch (error) {
-      console.error('Error saving media item:', error);
-    }
+    // Note: Creating/updating media items through the API is not available
+    // This form is kept for UI consistency but won't actually save
+    toast.error('این قابلیت در حال حاضر در دسترس نیست. لطفاً از بخش آپلود فایل استفاده کنید.');
+    setIsDialogOpen(false);
+    resetForm();
   };
 
   const handleEdit = (media: MediaRecord) => {
@@ -80,8 +98,11 @@ export default function MediaServiceTable() {
   const handleDelete = async (id: string) => {
     if (confirm('آیا مطمئن هستید که می‌خواهید این فایل را حذف کنید؟')) {
       try {
-        await mediaService.deleteMediaItem(id);
-        await loadMediaItems();
+        const file = mediaItems.find(item => item.id === id);
+        if (file) {
+          await fileService.deleteFile(file.fileName);
+          await loadMediaItems();
+        }
       } catch (error) {
         console.error('Error deleting media item:', error);
       }
@@ -300,7 +321,15 @@ export default function MediaServiceTable() {
                         <span className="block max-w-[150px] truncate" title={item.uploadedBy}>{item.uploadedBy}</span>
                       </td>
                       <td className="p-2 text-sm">
-                        <span className="block max-w-[120px] truncate" title={item.uploadedAt}>{item.uploadedAt}</span>
+                        <span className="block max-w-[120px] truncate" title={item.uploadedAt}>
+                          {new Date(item.uploadedAt).toLocaleDateString('fa-IR', {
+                            year: 'numeric',
+                            month: '2-digit',
+                            day: '2-digit',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })}
+                        </span>
                       </td>
                       <td className="p-2 text-xs">
                         <div className="flex gap-1 flex-wrap">

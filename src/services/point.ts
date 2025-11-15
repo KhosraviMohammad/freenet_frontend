@@ -1,33 +1,53 @@
+import { apiClient } from './api';
+import { GetPointsRequest, GetPointsResponse, Point } from '@/interfaces/point';
+
+const prefix = '/api/point';
+
 class PointService {
-  async getPoints(): Promise<unknown[]> {
-    // empty for now
-    return [] as unknown[];
+  async getPoints(params?: GetPointsRequest): Promise<GetPointsResponse> {
+    const queryParams = new URLSearchParams();
+    
+    if (params) {
+      for (const [key, value] of Object.entries(params)) {
+        if (value !== undefined && value !== null) {
+          queryParams.append(key, String(value));
+        }
+      }
+    }
+
+    const queryString = queryParams.toString();
+    const url = queryString ? `${prefix}/points?${queryString}` : `${prefix}/points`;
+    
+    return apiClient.get<GetPointsResponse>(url);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  async getPoint(_id: string): Promise<unknown> {
-    // empty for now
-    return {} as unknown;
+  async getPoint(id: string): Promise<Point> {
+    return apiClient.get<Point>(`${prefix}/points/${id}`);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  async createPoint(_data: unknown): Promise<unknown> {
-    // empty for now
-    return {} as unknown;
+  async createPoint(data: {
+    userId: string;
+    userName: string;
+    points: number;
+    reason: string;
+    type: 'earned' | 'spent' | 'bonus' | 'penalty';
+  }): Promise<Point> {
+    return apiClient.post<Point>(`${prefix}/points`, data);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  async updatePoint(_id: string, _data: unknown): Promise<unknown> {
-    // empty for now
-    return {} as unknown;
+  async updatePoint(id: string, data: {
+    userId: string;
+    userName: string;
+    points: number;
+    reason: string;
+    type: 'earned' | 'spent' | 'bonus' | 'penalty';
+  }): Promise<Point> {
+    return apiClient.patch<Point>(`${prefix}/points/${id}`, data);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  async deletePoint(_id: string): Promise<void> {
-    // empty for now
-    return;
+  async deletePoint(id: string): Promise<void> {
+    return apiClient.delete<void>(`${prefix}/points/${id}`);
   }
 }
 
 export const pointService = new PointService();
-export const { getPoints, getPoint, createPoint, updatePoint, deletePoint } = pointService;

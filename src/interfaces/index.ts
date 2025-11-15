@@ -15,3 +15,5 @@ export * from './file';
 export * from './mission';
 export * from './role';
 export * from './report';
+export * from './point';
+export * from './form';

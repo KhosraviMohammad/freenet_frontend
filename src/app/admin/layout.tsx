@@ -79,6 +79,18 @@ export default function AdminLayout({
     }
   };
 
+  const handleFormBuilderClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const tokens = authService.getStoredTokens();
+    const token = tokens?.access_token;
+    if (!token) {
+      toast.error('لطفا ابتدا وارد سیستم شوید');
+      return;
+    }
+    const formBuilderUrl = `https://freenetstaging.lotustel.ir/form-builder/auth/handoff?token=${token}`;
+    window.open(formBuilderUrl, '_blank');
+  };
+
   if (!isAuthenticated) {
     return null;
   }
@@ -247,16 +259,16 @@ export default function AdminLayout({
                       {/* Form Builder - Only show if user has any permissions */}
                       {permissions.length > 0 && (
                         <li>
-                          <Link
-                            href="/admin/form-builder"
-                            className={`block px-4 py-3 rounded-lg transition-all ${
+                          <button
+                            onClick={handleFormBuilderClick}
+                            className={`block w-full text-left px-4 py-3 rounded-lg transition-all ${
                               pathname === "/admin/form-builder"
                                 ? "bg-red-50 text-red-700 border-r-4 border-red-500"
                                 : "text-black hover:bg-red-100"
                             }`}
                           >
                             سازنده فرم
-                          </Link>
+                          </button>
                         </li>
                       )}
 

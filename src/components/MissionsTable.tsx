@@ -3,6 +3,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Mission, MissionStatus, GetMissionsRequest } from '@/interfaces';
 import { missionService } from '@/services/mission';
+import { formatPersianDate } from '@/utils/persian-date';
+import { getValidStatusTransitions, getStatusTransitionRequirements, getStatusTransitionReason } from '@/utils/mission-status-state-machine';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -79,9 +81,42 @@ export default function MissionsTable({ refreshTrigger, onEdit, onCreate }: Miss
   const loadMissionConfigs = useCallback(async () => {
     try {
       const configs = await missionService.getMissionConfigs();
-      setMissionConfigs(configs);
-    } catch (error) {
-      console.error('Error loading mission configs:', error);
+      // Validate that configs has the expected structure
+      if (configs && (configs.missionTypes || configs.missionTargetTypes)) {
+        setMissionConfigs(configs);
+      } else {
+        console.warn('Mission configs response is empty or invalid:', configs);
+        // Don't show error for empty response, just set to null
+        setMissionConfigs(null);
+      }
+    } catch (error: unknown) {
+      // Log full error details for debugging
+      console.error('Error loading mission configs:', {
+        error,
+        errorType: typeof error,
+        errorKeys: error && typeof error === 'object' ? Object.keys(error) : [],
+        errorString: String(error),
+        errorJSON: JSON.stringify(error, null, 2)
+      });
+      
+      // Extract error message
+      let errorMessage = 'خطا در بارگذاری تنظیمات ماموریت';
+      if (error) {
+        if (typeof error === 'object' && error !== null) {
+          if ('message' in error && typeof error.message === 'string') {
+            errorMessage = error.message;
+          } else if ('statusCode' in error && typeof error.statusCode === 'number') {
+            errorMessage = `خطا در بارگذاری تنظیمات (کد: ${error.statusCode})`;
+          } else if (Object.keys(error).length === 0) {
+            errorMessage = 'پاسخ خالی از سرور دریافت شد';
+          }
+        } else if (typeof error === 'string') {
+          errorMessage = error;
+        }
+      }
+      
+      toast.error(errorMessage);
+      setMissionConfigs(null);
     }
   }, []);
 
@@ -144,13 +179,69 @@ export default function MissionsTable({ refreshTrigger, onEdit, onCreate }: Miss
   };
 
   const handleStatusChange = async (mission: Mission, newStatus: MissionStatus) => {
+    // Validate transition using state machine
+    const validTransitions = getValidStatusTransitions(mission.status);
+    if (!validTransitions.includes(newStatus)) {
+      toast.error(`تغییر وضعیت از "${getStatusLabel(mission.status)}" به "${getStatusLabel(newStatus)}" مجاز نیست`);
+      return;
+    }
+
+    // Check requirements
+    const requirements = getStatusTransitionRequirements(mission.status, newStatus);
+    
+    if (requirements.requiresPointId && !mission.pointId) {
+      toast.error('برای تغییر وضعیت به "بررسی شده"، ماموریت باید دارای شناسه امتیاز باشد');
+      return;
+    }
+
+    // Note: Campaign restriction check would require campaign info in Mission interface
+    // This will be handled by the backend and error will be shown
+
     try {
       await missionService.updateMissionStatus(mission.id, { status: newStatus });
-      toast.success('وضعیت ماموریت با موفقیت تغییر کرد');
+      const reason = getStatusTransitionReason(mission.status, newStatus);
+      toast.success(reason || 'وضعیت ماموریت با موفقیت تغییر کرد');
       loadMissions();
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error updating mission status:', error);
-      toast.error('خطا در تغییر وضعیت ماموریت');
+      
+      // Extract error message (could be string or array)
+      let errorMessage = '';
+      let statusCode: number | undefined;
+      
+      if (error && typeof error === 'object' && error !== null) {
+        if ('message' in error) {
+          if (Array.isArray(error.message)) {
+            errorMessage = error.message.join(', ');
+          } else if (typeof error.message === 'string') {
+            errorMessage = error.message;
+          }
+        }
+        if ('statusCode' in error && typeof error.statusCode === 'number') {
+          statusCode = error.statusCode;
+        }
+      }
+      
+      // Handle specific error messages
+      if (statusCode === 400) {
+        if (errorMessage.includes('STATUS_CHANGE_INVALID') || errorMessage.includes('تغییر وضعیت')) {
+          toast.error('تغییر وضعیت از وضعیت فعلی به وضعیت جدید مجاز نیست');
+        } else if (errorMessage.includes('MISSION_POINT_ID_NOT_FOUND') || errorMessage.includes('pointId')) {
+          toast.error('برای تغییر وضعیت به "بررسی شده"، ماموریت باید دارای شناسه امتیاز باشد');
+        } else if (errorMessage.includes('MISSION_STATUS_CANNOT_CHANGE_IN_CAMPAIGN') || errorMessage.includes('کمپین')) {
+          toast.error('نمی‌توان وضعیت ماموریت را تغییر داد زیرا در یک کمپین قرار دارد');
+        } else if (errorMessage) {
+          toast.error(errorMessage);
+        } else {
+          toast.error('خطا در تغییر وضعیت ماموریت');
+        }
+      } else if (statusCode === 404) {
+        toast.error('ماموریت یافت نشد');
+      } else if (statusCode === 401 || statusCode === 403) {
+        toast.error('شما مجوز تغییر وضعیت ماموریت را ندارید');
+      } else {
+        toast.error('خطا در تغییر وضعیت ماموریت');
+      }
     }
   };
 
@@ -186,28 +277,50 @@ export default function MissionsTable({ refreshTrigger, onEdit, onCreate }: Miss
     {
       key: 'status',
       label: 'وضعیت',
-      render: (mission: Mission) => (
-        <div className="flex items-center gap-2">
-          <span className={`px-2 py-1 rounded-full text-xs font-medium ${STATUS_STYLES[mission.status]}`}>
-            {getStatusLabel(mission.status)}
-          </span>
-          <Select
-            value={mission.status}
-            onValueChange={(value) => handleStatusChange(mission, value as MissionStatus)}
-          >
-            <SelectTrigger className="w-8 h-8 p-0 border-0">
-              <RefreshCw className="h-4 w-4" />
-            </SelectTrigger>
-            <SelectContent>
-              {STATUS_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      ),
+      render: (mission: Mission) => {
+        const validTransitions = getValidStatusTransitions(mission.status);
+        const canChangeStatus = validTransitions.length > 0;
+        
+        return (
+          <div className="flex items-center gap-2">
+            <span className={`px-2 py-1 rounded-full text-xs font-medium ${STATUS_STYLES[mission.status]}`}>
+              {getStatusLabel(mission.status)}
+            </span>
+            {canChangeStatus ? (
+              <Select
+                value={mission.status}
+                onValueChange={(value) => handleStatusChange(mission, value as MissionStatus)}
+              >
+                <SelectTrigger className="w-8 h-8 p-0 border-0">
+                  <RefreshCw className="h-4 w-4" />
+                </SelectTrigger>
+                <SelectContent>
+                  {/* Current status (disabled) */}
+                  <SelectItem value={mission.status} disabled>
+                    {getStatusLabel(mission.status)} (فعلی)
+                  </SelectItem>
+                  {/* Valid transitions */}
+                  {validTransitions
+                    .filter((status) => status !== mission.status)
+                    .map((status) => {
+                      const option = STATUS_OPTIONS.find(opt => opt.value === status);
+                      return option ? (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ) : null;
+                    })
+                    .filter(Boolean)}
+                </SelectContent>
+              </Select>
+            ) : (
+              <span className="text-xs text-gray-400" title="این وضعیت نهایی است و قابل تغییر نیست">
+                -
+              </span>
+            )}
+          </div>
+        );
+      },
     },
     {
       key: 'budget',
@@ -223,33 +336,18 @@ export default function MissionsTable({ refreshTrigger, onEdit, onCreate }: Miss
     {
       key: 'dates',
       label: 'زمان',
-      render: (mission: Mission) => {
-        const startDate = mission.startTime ? new Date(mission.startTime) : null;
-        const endDate = mission.endTime ? new Date(mission.endTime) : null;
-        const isValidStartDate = startDate && startDate.getFullYear() > 1970;
-        const isValidEndDate = endDate && endDate.getFullYear() > 1970;
-        
-        return (
-          <div className="text-sm">
-            {isValidStartDate ? (
-              <div>شروع: {startDate!.toLocaleDateString('fa-IR')}</div>
-            ) : (
-              <div className="text-gray-400">شروع: -</div>
-            )}
-            {isValidEndDate ? (
-              <div>پایان: {endDate!.toLocaleDateString('fa-IR')}</div>
-            ) : (
-              <div className="text-gray-400">پایان: -</div>
-            )}
-          </div>
-        );
-      },
+      render: (mission: Mission) => (
+        <div className="text-sm">
+          <div>شروع: {formatPersianDate(mission.startTime, true)}</div>
+          <div>پایان: {formatPersianDate(mission.endTime, true)}</div>
+        </div>
+      ),
     },
     {
       key: 'createdAt',
       label: 'تاریخ ایجاد',
       render: (mission: Mission) => (
-        <span className="text-sm">{new Date(mission.createdAt).toLocaleDateString('fa-IR')}</span>
+        <span className="text-sm">{formatPersianDate(mission.createdAt)}</span>
       ),
     },
     {

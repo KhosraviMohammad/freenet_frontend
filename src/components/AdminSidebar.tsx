@@ -100,6 +100,18 @@ export default function AdminSidebar() {
     }
   };
 
+  const handleFormBuilderClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const tokens = authService.getStoredTokens();
+    const token = tokens?.access_token;
+    if (!token) {
+      toast.error('لطفا ابتدا وارد سیستم شوید');
+      return;
+    }
+    const formBuilderUrl = `https://freenetstaging.lotustel.ir/form-builder/auth/handoff?token=${token}`;
+    window.open(formBuilderUrl, '_blank');
+  };
+
   return (
     <aside className="w-64 bg-white shadow-lg hidden md:flex md:flex-col md:h-screen md:sticky md:top-0">
       <div className="p-6 bg-gradient-to-r from-red-600 to-red-700 text-white">
@@ -282,9 +294,9 @@ export default function AdminSidebar() {
               {/* Form Builder - Only show if user has any permissions (specific permission can be added later) */}
               {permissions.length > 0 && (
                 <li>
-                  <Link
-                    href="/admin/form-builder"
-                    className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+                  <button
+                    onClick={handleFormBuilderClick}
+                    className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all w-full text-left ${
                       pathname === "/admin/form-builder"
                         ? "bg-red-50 text-red-700 border-r-4 border-red-500"
                         : "text-black hover:bg-red-100 hover:translate-x-1"
@@ -292,7 +304,7 @@ export default function AdminSidebar() {
                   >
                     <ClipboardList className="w-5 h-5" />
                     <span>سازنده فرم</span>
-                  </Link>
+                  </button>
                 </li>
               )}
 

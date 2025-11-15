@@ -42,3 +42,21 @@ export interface FileUploadOptions {
   onSuccess?: (response: FileUploadResponse) => void;
   onError?: (error: FileErrorResponse) => void;
 }
+
+export interface MyFile {
+  id: string;
+  fileName: string;
+  originalName: string;
+  mimeType: string;
+  size: number;
+  bucket: string;
+  createdAt: string;
+  userId: string;
+  presignedUrl: string;
+  publicUrl: string;
+}
+
+export interface MyFilesResponse {
+  totalFiles: number;
+  files: MyFile[];
+}

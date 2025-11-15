@@ -1,5 +1,5 @@
 import { apiClient } from './api';
-import { FileUploadResponse, PresignedUrlResponse, PublicUrlResponse, FileDeleteResponse, FileUploadOptions, FileErrorResponse } from '@/interfaces';
+import { FileUploadResponse, PresignedUrlResponse, PublicUrlResponse, FileDeleteResponse, FileUploadOptions, FileErrorResponse, MyFile, MyFilesResponse } from '@/interfaces';
 
 const prefix = '/api/media';
 
@@ -67,6 +67,12 @@ class FileService {
     return apiClient.delete<FileDeleteResponse>(endpoint);
   }
 
+  async getMyFiles(): Promise<MyFile[]> {
+    const endpoint = `${prefix}/files/my-files`;
+    const response = await apiClient.get<MyFilesResponse>(endpoint);
+    return response.files || [];
+  }
+
   getAuthToken(): string | null {
     if (typeof window === 'undefined') return null;
     return localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
@@ -103,4 +109,4 @@ class FileService {
 export const fileService = new FileService();
 
 // Export individual methods for convenience
-export const { uploadFile, getPresignedUrl, getPublicUrl, deleteFile, validateFileType, validateFileSize, formatFileSize } = fileService;
+export const { uploadFile, getPresignedUrl, getPublicUrl, deleteFile, getMyFiles, validateFileType, validateFileSize, formatFileSize } = fileService;

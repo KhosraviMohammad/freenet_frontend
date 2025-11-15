@@ -12,6 +12,7 @@ export type MissionStatus =
 export interface MissionType {
   id: string;
   name: string;
+  contentType?: string;
 }
 
 export interface MissionOperation {
