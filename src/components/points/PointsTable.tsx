@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Point, GetPointsRequest } from '@/interfaces/point';
+import { GetPointsRequest } from '@/interfaces/point';
 import { useGetPointsQuery } from '@/store/api/points';
 import {
   Box,
@@ -17,14 +17,13 @@ import {
   TableRow,
   Paper,
   Typography,
-  Chip,
   CircularProgress,
   Stack,
   Pagination,
 } from '@mui/material';
 import { Search } from '@mui/icons-material';
 import { toast } from 'sonner';
-import { formatPersianDate } from '@/utils/persian-date';
+import { pointsTableColumns } from './PointsTableColumns';
 
 export default function PointsTable() {
   const [filters, setFilters] = useState<GetPointsRequest>({
@@ -53,54 +52,6 @@ export default function PointsTable() {
   const handlePageChange = (newPage: number) => {
     setFilters({ ...filters, page: newPage });
   };
-
-  const getStatusBadge = (isActive: boolean) => {
-    return (
-      <Chip
-        label={isActive ? 'فعال' : 'غیرفعال'}
-        color={isActive ? 'success' : 'default'}
-        size="small"
-        sx={{
-          fontWeight: 'medium',
-        }}
-      />
-    );
-  };
-
-  const columns = [
-    {
-      key: 'title',
-      label: 'عنوان',
-      render: (point: Point) => (
-        <Typography variant="body2" fontWeight="medium">
-          {point.title}
-        </Typography>
-      ),
-    },
-    {
-      key: 'value',
-      label: 'مقدار',
-      render: (point: Point) => (
-        <Typography variant="body2" fontWeight="medium">
-          {point.value.toLocaleString()}
-        </Typography>
-      ),
-    },
-    {
-      key: 'isActive',
-      label: 'وضعیت',
-      render: (point: Point) => getStatusBadge(point.isActive),
-    },
-    {
-      key: 'pointType',
-      label: 'نوع امتیاز',
-      render: (point: Point) => (
-        <Typography variant="body2">
-          {point.pointType?.title || '-'}
-        </Typography>
-      ),
-    },
-  ];
 
   return (
     <Card sx={{ borderRadius: 2, boxShadow: 2 }}>
@@ -137,7 +88,7 @@ export default function PointsTable() {
           <Table>
             <TableHead>
               <TableRow sx={{ bgcolor: 'grey.50' }}>
-                {columns.map((column) => (
+                {pointsTableColumns.map((column) => (
                   <TableCell
                     key={column.key}
                     align="right"
@@ -156,7 +107,7 @@ export default function PointsTable() {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={columns.length} align="center" sx={{ py: 8 }}>
+                  <TableCell colSpan={pointsTableColumns.length} align="center" sx={{ py: 8 }}>
                     <CircularProgress size={24} />
                     <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
                       در حال بارگذاری...
@@ -165,7 +116,7 @@ export default function PointsTable() {
                 </TableRow>
               ) : points.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={columns.length} align="center" sx={{ py: 8 }}>
+                  <TableCell colSpan={pointsTableColumns.length} align="center" sx={{ py: 8 }}>
                     <Typography variant="body2" color="text.secondary">
                       امتیازی یافت نشد
                     </Typography>
@@ -180,7 +131,7 @@ export default function PointsTable() {
                       transition: 'background-color 0.2s',
                     }}
                   >
-                    {columns.map((column) => (
+                    {pointsTableColumns.map((column) => (
                       <TableCell
                         key={column.key}
                         align="right"
