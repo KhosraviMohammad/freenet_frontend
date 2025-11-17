@@ -423,7 +423,7 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
       {/* Mobile Drawer */}
       <Drawer
         variant="temporary"
-        anchor="right"
+        anchor="left"
         open={mobileOpen}
         onClose={onMobileClose}
         ModalProps={{
@@ -436,6 +436,9 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
             width: drawerWidth,
             height: "100vh",
             overflow: "hidden",
+            // position: "fixed",
+            right: 0,
+            left: "auto", // Override RTL default
           },
         }}
       >
