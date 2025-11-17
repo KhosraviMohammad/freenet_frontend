@@ -26,17 +26,21 @@ export const CLEAR_HEADER = 'CLEAR_HEADER';
 // Points types
 export interface PointsState {
   editDialogOpen: boolean;
+  createDialogOpen: boolean;
   selectedPoint: string | null;
 }
 
 export const POINTS_INITIAL_STATE: PointsState = {
   editDialogOpen: false,
+  createDialogOpen: false,
   selectedPoint: null,
 };
 
 // Points action types
 export const OPEN_EDIT_POINT_DIALOG = 'OPEN_EDIT_POINT_DIALOG';
 export const CLOSE_EDIT_POINT_DIALOG = 'CLOSE_EDIT_POINT_DIALOG';
+export const OPEN_CREATE_POINT_DIALOG = 'OPEN_CREATE_POINT_DIALOG';
+export const CLOSE_CREATE_POINT_DIALOG = 'CLOSE_CREATE_POINT_DIALOG';
 
 // Confirmation dialog types
 export interface ConfirmationDialogState {

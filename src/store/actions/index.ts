@@ -10,7 +10,12 @@ export const placeholderAction = () => ({ type: 'PLACEHOLDER' });
 export { setHeaderTitle, clearHeader } from './headerActions';
 
 // Points actions
-export { openEditPointDialog, closeEditPointDialog } from './pointsActions';
+export { 
+  openEditPointDialog, 
+  closeEditPointDialog,
+  openCreatePointDialog,
+  closeCreatePointDialog,
+} from './pointsActions';
 
 // Confirmation dialog actions
 export { openConfirmationDialog, closeConfirmationDialog } from './confirmationDialogActions';

@@ -1,6 +1,8 @@
 import {
   OPEN_EDIT_POINT_DIALOG,
   CLOSE_EDIT_POINT_DIALOG,
+  OPEN_CREATE_POINT_DIALOG,
+  CLOSE_CREATE_POINT_DIALOG,
   POINTS_INITIAL_STATE,
 } from '@/store/types';
 import { PointsAction } from '@/store/actions/pointsActions';
@@ -19,6 +21,18 @@ export const pointsReducer = (state = POINTS_INITIAL_STATE, action: PointsAction
         ...state,
         editDialogOpen: false,
         selectedPoint: null,
+      };
+
+    case OPEN_CREATE_POINT_DIALOG:
+      return {
+        ...state,
+        createDialogOpen: true,
+      };
+
+    case CLOSE_CREATE_POINT_DIALOG:
+      return {
+        ...state,
+        createDialogOpen: false,
       };
 
     default:

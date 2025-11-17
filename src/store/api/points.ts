@@ -2,6 +2,13 @@ import { createApi } from '@reduxjs/toolkit/query/react';
 import { GetPointsRequest, GetPointsResponse, Point } from '@/interfaces/point';
 import { baseQueryWithReauth } from './baseApi';
 
+export interface CreatePointRequest {
+  title: string;
+  value?: number;
+  pointTypeId: string;
+  isActive?: boolean;
+}
+
 export interface UpdatePointRequest {
   title?: string;
   value?: number;
@@ -33,6 +40,14 @@ export const pointsApi = createApi({
       },
       providesTags: ['Points'],
     }),
+    createPoint: builder.mutation<Point, CreatePointRequest>({
+      query: (data) => ({
+        url: '/api/point/points',
+        method: 'POST',
+        body: data,
+      }),
+      invalidatesTags: ['Points'],
+    }),
     getPoint: builder.query<Point, string>({
       query: (id) => `/api/point/points/${id}`,
       providesTags: (result, error, id) => [{ type: 'Points', id }],
@@ -58,6 +73,7 @@ export const pointsApi = createApi({
 export const {
   useGetPointsQuery,
   useGetPointQuery,
+  useCreatePointMutation,
   useUpdatePointMutation,
   useDeletePointMutation,
 } = pointsApi;

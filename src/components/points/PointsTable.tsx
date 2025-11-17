@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { GetPointsRequest, Point } from '@/interfaces/point';
 import { useGetPointsQuery, useDeletePointMutation } from '@/store/api/points';
 import { useAppDispatch } from '@/store/hooks';
-import { openEditPointDialog, openConfirmationDialog } from '@/store/actions';
+import { openEditPointDialog, openConfirmationDialog, openCreatePointDialog } from '@/store/actions';
 import {
   Box,
   Card,
@@ -27,6 +27,7 @@ import { Search } from '@mui/icons-material';
 import { toast } from 'sonner';
 import { pointsTableColumns } from './PointsTableColumns';
 import EditPointDialog from './EditPointDialog';
+import CreatePointDialog from './CreatePointDialog';
 import ConfirmationDialog from '@/components/global/ConfirmationDialog';
 
 export default function PointsTable() {
@@ -84,6 +85,22 @@ export default function PointsTable() {
   return (
     <Card sx={{ borderRadius: 2, boxShadow: 2 }}>
       <CardContent sx={{ p: 3 }}>
+        {/* Header with Add Button */}
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+          <Button
+            variant="contained"
+            onClick={() => dispatch(openCreatePointDialog())}
+            sx={{
+              bgcolor: '#dc2626',
+              '&:hover': {
+                bgcolor: '#b91c1c',
+              },
+            }}
+          >
+            افزودن امتیاز
+          </Button>
+        </Box>
+
         {/* Filters */}
         <Box sx={{ mb: 3 }}>
           <Stack direction="row" spacing={2} alignItems="center">
@@ -208,6 +225,7 @@ export default function PointsTable() {
       </CardContent>
       
       <EditPointDialog />
+      <CreatePointDialog />
       <ConfirmationDialog />
     </Card>
   );
