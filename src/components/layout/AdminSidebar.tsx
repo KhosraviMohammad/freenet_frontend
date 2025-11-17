@@ -32,7 +32,7 @@ interface AdminSidebarProps {
   onMobileClose: () => void;
 }
 
-const drawerWidth = 256;
+export const drawerWidth = 256;
 
 export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebarProps) {
   const router = useRouter();
@@ -409,9 +409,11 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
             boxSizing: "border-box",
             width: drawerWidth,
             borderLeft: "none",
-            position: "relative",
+            position: "fixed",
             height: "100vh",
             overflow: "hidden",
+            top: 0,
+            right: 0,
           },
         }}
       >

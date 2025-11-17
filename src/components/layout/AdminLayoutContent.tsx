@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { Box, Container } from "@mui/material";
-import AdminSidebar from "./AdminSidebar";
+import AdminSidebar, { drawerWidth } from "./AdminSidebar";
 import AdminHeader from "./AdminHeader";
 
 interface AdminLayoutContentProps {
@@ -40,7 +40,8 @@ export default function AdminLayoutContent({ children }: AdminLayoutContentProps
           display: "flex",
           flexDirection: "column",
           flex: 1,
-          width: { md: `calc(100% - 256px)` },
+          width: { md: `calc(100% - ${drawerWidth}px)` },
+          marginRight: { md: `${drawerWidth}px` },
           overflow: "hidden",
         }}
       >
