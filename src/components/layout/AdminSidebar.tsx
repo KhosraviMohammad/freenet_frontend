@@ -421,6 +421,7 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
       {/* Mobile Drawer */}
       <Drawer
         variant="temporary"
+        anchor="right"
         open={mobileOpen}
         onClose={onMobileClose}
         ModalProps={{
