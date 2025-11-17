@@ -1,0 +1,8 @@
+// Export all action creators here
+// Example:
+// export * from './auth';
+// export * from './user';
+
+// Placeholder - add your actions here
+export const placeholderAction = () => ({ type: 'PLACEHOLDER' });
+

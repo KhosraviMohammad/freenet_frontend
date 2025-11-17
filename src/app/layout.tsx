@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
+import ReduxProvider from "@/store/ReduxProvider";
 
 export const metadata: Metadata = {
   title: "فری‌نت - هر تعامل، یک اینترنت هدیه!",
@@ -15,8 +16,10 @@ export default function RootLayout({
   return (
     <html lang="fa" dir="rtl">
       <body className="antialiased" style={{ fontFamily: 'IRANSansX' }}>
-        {children}
-        <Toaster />
+        <ReduxProvider>
+          {children}
+          <Toaster />
+        </ReduxProvider>
       </body>
     </html>
   );

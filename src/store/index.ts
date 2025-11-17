@@ -1,0 +1,101 @@
+import { configureStore } from '@reduxjs/toolkit';
+import { combineReducers } from 'redux';
+import { STORE_CONFIG } from './constants';
+import { setupListeners } from '@reduxjs/toolkit/query';
+import type { TypedUseSelectorHook } from 'react-redux';
+
+// Import reducers
+// When you add reducers, import them like:
+// import authReducer from './reducers/auth';
+// import userReducer from './reducers/user';
+import placeholderReducer from './reducers/placeholder';
+
+// Import RTK Query APIs (add your APIs here when needed)
+// import { authApi } from './api/auth';
+
+// Combine reducers
+const rootReducer = combineReducers({
+  // Placeholder reducer - remove this when you add your first real reducer
+  placeholder: placeholderReducer,
+  // Add your reducers here when you create them
+  // Example:
+  // auth: authReducer,
+  // user: userReducer,
+});
+
+// Check if we're in browser environment
+const isBrowser = typeof window !== 'undefined';
+const shouldDisablePersistence = process.env.NEXT_PUBLIC_DISABLE_REDUX_PERSIST === 'true';
+
+// Store and persistor types
+let store: ReturnType<typeof makeStore>;
+let persistor: any;
+
+// Create store function
+function makeStore() {
+  // RTK Query middleware array (add your APIs here)
+  const rtkQueryMiddleware: any[] = [];
+  // Example: rtkQueryMiddleware.push(authApi.middleware);
+
+  if (isBrowser && !shouldDisablePersistence) {
+    // Browser environment: use redux-persist
+    try {
+      const { persistStore, persistReducer } = require('redux-persist');
+      const storage = require('redux-persist/lib/storage').default;
+
+      const persistConfig = {
+        key: STORE_CONFIG.PERSIST_KEY,
+        storage: storage,
+        whitelist: STORE_CONFIG.PERSIST_WHITELIST,
+      };
+
+      const persistedReducer = persistReducer(persistConfig, rootReducer);
+
+      const configuredStore = configureStore({
+        reducer: persistedReducer,
+        middleware: (getDefaultMiddleware) =>
+          getDefaultMiddleware({
+            serializableCheck: {
+              ignoredActions: ['persist/PERSIST', 'persist/REHYDRATE', 'persist/PURGE'],
+            },
+          }).concat(...rtkQueryMiddleware),
+      });
+
+      persistor = persistStore(configuredStore, null, () => {
+        if (isBrowser) {
+          console.log('Redux store rehydration completed');
+        }
+      });
+
+      setupListeners(configuredStore.dispatch);
+      return configuredStore;
+    } catch (error) {
+      console.warn('Failed to setup redux-persist, using regular store:', error);
+    }
+  }
+
+  // SSR or persistence disabled: use regular store
+  const configuredStore = configureStore({
+    reducer: rootReducer,
+    middleware: (getDefaultMiddleware) =>
+      getDefaultMiddleware({
+        serializableCheck: false,
+      }).concat(...rtkQueryMiddleware),
+  });
+
+  setupListeners(configuredStore.dispatch);
+  return configuredStore;
+}
+
+// Initialize store
+store = makeStore();
+
+export { store, persistor };
+
+// Infer the `RootState` and `AppDispatch` types from the store itself
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;
+
+// Typed hooks for use in components
+export type UseAppDispatch = () => AppDispatch;
+export type UseAppSelector = TypedUseSelectorHook<RootState>;
