@@ -1,7 +1,7 @@
 'use client';
 
 import { Provider } from 'react-redux';
-import { store, persistor } from './index';
+import { store, persistor } from '../store/index';
 import { ReactNode } from 'react';
 
 // Dynamic import for PersistGate to avoid type issues

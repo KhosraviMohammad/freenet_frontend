@@ -1,9 +1,15 @@
+import { Typography, Box } from '@mui/material';
+
 export default function PointsPageHero() {
   return (
-    <div className="mb-8">
-      <h1 className="text-3xl font-bold text-gray-800 mb-2">امتیازات</h1>
-      <p className="text-gray-600">مدیریت انواع امتیازات و تنظیمات آن‌ها.</p>
-    </div>
+    <Box sx={{ mb: 4 }}>
+      <Typography variant="h3" component="h1" fontWeight="bold" color="text.primary" sx={{ mb: 1 }}>
+        امتیازات
+      </Typography>
+      <Typography variant="body1" color="text.secondary">
+        مدیریت انواع امتیازات و تنظیمات آن‌ها.
+      </Typography>
+    </Box>
   );
 }
 

@@ -12,6 +12,7 @@ import placeholderReducer from './reducers/placeholder';
 
 // Import RTK Query APIs (add your APIs here when needed)
 // import { authApi } from './api/auth';
+import { pointsApi } from './api/points';
 
 // Combine reducers
 const rootReducer = combineReducers({
@@ -21,6 +22,8 @@ const rootReducer = combineReducers({
   // Example:
   // auth: authReducer,
   // user: userReducer,
+  // RTK Query APIs
+  [pointsApi.reducerPath]: pointsApi.reducer,
 });
 
 // Check if we're in browser environment
@@ -34,7 +37,7 @@ let persistor: any;
 // Create store function
 function makeStore() {
   // RTK Query middleware array (add your APIs here)
-  const rtkQueryMiddleware: any[] = [];
+  const rtkQueryMiddleware: any[] = [pointsApi.middleware];
   // Example: rtkQueryMiddleware.push(authApi.middleware);
 
   if (isBrowser && !shouldDisablePersistence) {
