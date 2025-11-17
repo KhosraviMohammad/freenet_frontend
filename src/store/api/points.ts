@@ -1,5 +1,5 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { GetPointsRequest, GetPointsResponse, Point } from '@/interfaces/point';
+import { GetPointsRequest, GetPointsResponse } from '@/interfaces/point';
 import { baseQueryWithReauth } from './baseApi';
 
 export const pointsApi = createApi({

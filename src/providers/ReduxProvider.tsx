@@ -5,13 +5,14 @@ import { store, persistor } from '../store/index';
 import { ReactNode } from 'react';
 
 // Dynamic import for PersistGate to avoid type issues
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 let PersistGate: any = null;
 if (typeof window !== 'undefined') {
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const persistIntegration = require('redux-persist/integration/react');
     PersistGate = persistIntegration.PersistGate;
-  } catch (error) {
+  } catch {
     console.warn('redux-persist/integration/react not available');
   }
 }

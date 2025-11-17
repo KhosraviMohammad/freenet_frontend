@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { Box, Container } from "@mui/material";
+import { useRouter } from "next/navigation";
+import { Box } from "@mui/material";
 import AdminSidebar, { drawerWidth } from "./AdminSidebar";
 import AdminHeader from "./AdminHeader";
 

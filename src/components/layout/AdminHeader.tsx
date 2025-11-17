@@ -2,20 +2,18 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import {
   AppBar,
   Toolbar,
   IconButton,
   Typography,
   Box,
-  useTheme,
-  useMediaQuery,
 } from "@mui/material";
 import { Menu, LogOut, ArrowLeftRight } from "lucide-react";
 import { authService } from "@/services/auth";
 import { userService } from "@/services/users";
 import { toast } from "sonner";
+import { useAppSelector } from "@/store/hooks";
 
 interface AdminHeaderProps {
   onMenuClick: () => void;
@@ -23,9 +21,8 @@ interface AdminHeaderProps {
 
 export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
   const router = useRouter();
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const [isImpersonating, setIsImpersonating] = useState(false);
+  const pageTitle = useAppSelector((state) => state.header.title);
 
   useEffect(() => {
     setIsImpersonating(authService.isImpersonating());
@@ -87,7 +84,7 @@ export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
       }}
     >
       <Toolbar sx={{ justifyContent: "space-between", px: { xs: 1, sm: 2 } }}>
-        {/* Left side - Menu button and Logo */}
+        {/* Left side - Menu button and Page Title */}
         <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
           <IconButton
             edge="start"
@@ -102,43 +99,17 @@ export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
             <Menu size={24} />
           </IconButton>
 
-          <Link href="/" style={{ textDecoration: "none" }}>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-              <Box
-                sx={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: "50%",
-                  bgcolor: "#dc2626",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Typography
-                  sx={{
-                    color: "white",
-                    fontWeight: 900,
-                    fontSize: 18,
-                  }}
-                >
-                  ف
-                </Typography>
-              </Box>
-              <Typography
-                variant="h6"
-                sx={{
-                  fontWeight: "bold",
-                  background: "linear-gradient(to left, #dc2626, #b91c1c)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                  display: { xs: "none", sm: "block" },
-                }}
-              >
-                فری‌نت
-              </Typography>
-            </Box>
-          </Link>
+          {pageTitle && (
+            <Typography
+              variant="h6"
+              sx={{
+                fontWeight: "bold",
+                color: "text.primary",
+              }}
+            >
+              {pageTitle}
+            </Typography>
+          )}
         </Box>
 
         {/* Right side - Actions */}

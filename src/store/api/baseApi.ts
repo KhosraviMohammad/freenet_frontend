@@ -28,7 +28,7 @@ const API_BASE_URL = isRunningLocally()
 const baseQuery = fetchBaseQuery({
     baseUrl: API_BASE_URL,
     credentials: 'include',
-    prepareHeaders: (headers, { getState }) => {
+    prepareHeaders: (headers) => {
         headers.set('Content-Type', 'application/json; charset=utf-8')
         headers.set('Accept', 'application/json; charset=utf-8')
 
@@ -50,13 +50,15 @@ interface BackendErrorData {
     extra?: unknown;
 }
 
-interface BaseQueryWithReauthOptions {
-    skipReauth?: boolean;
-}
-
 // Enhanced baseQuery with 401 logout handling and response formatting
-export const baseQueryWithReauth = async (args: string | FetchArgs, api: any, extraOptions: any, _options: BaseQueryWithReauthOptions = {}) => {
-    let result = await baseQuery(args, api, extraOptions)
+export const baseQueryWithReauth = async (
+    args: string | FetchArgs,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    api: any,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    extraOptions: any
+) => {
+    const result = await baseQuery(args, api, extraOptions)
 
     if (result.error && result.error.status === 401) {
         // Clear tokens and redirect to login
@@ -78,7 +80,9 @@ export const baseQueryWithReauth = async (args: string | FetchArgs, api: any, ex
                 if (status === SYSTEM_ERRORS.FETCH_ERROR.key) {
                     throw createError(SYSTEM_ERRORS.FETCH_ERROR.key, SYSTEM_ERRORS.FETCH_ERROR.message)
                 } else {
-                    throw createError(SYSTEM_ERRORS.UNKNOWN.key, `app error: report to developer: ${status}, ${(error as any).error}`)
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    const errorMessage = (error as any).error || 'Unknown error';
+                    throw createError(SYSTEM_ERRORS.UNKNOWN.key, `app error: report to developer: ${status}, ${errorMessage}`)
                 }
             } else if (status === 400) {
                 if (Array.isArray(data.message)) {
@@ -121,6 +125,7 @@ export const baseQueryWithReauth = async (args: string | FetchArgs, api: any, ex
             : createError(SYSTEM_ERRORS.UNKNOWN.key, 'An unexpected error occurred code=1')
     } finally {
         if (appError) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             result.error = appError as any
         }
     }

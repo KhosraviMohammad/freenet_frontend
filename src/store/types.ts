@@ -7,7 +7,19 @@
 // }
 
 // Placeholder - add your types here
-export interface StoreState {
-  // Add your state types here
+// StoreState can be extended when needed
+export type StoreState = Record<string, unknown>;
+
+// Header types
+export interface HeaderState {
+  title: string | null;
 }
+
+export const HEADER_INITIAL_STATE: HeaderState = {
+  title: null,
+};
+
+// Header action types
+export const SET_HEADER_TITLE = 'SET_HEADER_TITLE';
+export const CLEAR_HEADER = 'CLEAR_HEADER';
 

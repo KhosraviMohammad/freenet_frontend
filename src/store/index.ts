@@ -9,6 +9,7 @@ import type { TypedUseSelectorHook } from 'react-redux';
 // import authReducer from './reducers/auth';
 // import userReducer from './reducers/user';
 import placeholderReducer from './reducers/placeholder';
+import headerReducer from './reducers/header';
 
 // Import RTK Query APIs (add your APIs here when needed)
 // import { authApi } from './api/auth';
@@ -18,6 +19,8 @@ import { pointsApi } from './api/points';
 const rootReducer = combineReducers({
   // Placeholder reducer - remove this when you add your first real reducer
   placeholder: placeholderReducer,
+  // Header reducer
+  header: headerReducer,
   // Add your reducers here when you create them
   // Example:
   // auth: authReducer,
@@ -31,19 +34,22 @@ const isBrowser = typeof window !== 'undefined';
 const shouldDisablePersistence = process.env.NEXT_PUBLIC_DISABLE_REDUX_PERSIST === 'true';
 
 // Store and persistor types
-let store: ReturnType<typeof makeStore>;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 let persistor: any;
 
 // Create store function
 function makeStore() {
   // RTK Query middleware array (add your APIs here)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const rtkQueryMiddleware: any[] = [pointsApi.middleware];
   // Example: rtkQueryMiddleware.push(authApi.middleware);
 
   if (isBrowser && !shouldDisablePersistence) {
     // Browser environment: use redux-persist
     try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { persistStore, persistReducer } = require('redux-persist');
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       const storage = require('redux-persist/lib/storage').default;
 
       const persistConfig = {
@@ -91,7 +97,7 @@ function makeStore() {
 }
 
 // Initialize store
-store = makeStore();
+const store = makeStore();
 
 export { store, persistor };
 

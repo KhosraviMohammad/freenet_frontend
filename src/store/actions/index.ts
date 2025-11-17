@@ -6,3 +6,6 @@
 // Placeholder - add your actions here
 export const placeholderAction = () => ({ type: 'PLACEHOLDER' });
 
+// Header actions
+export { setHeaderTitle, clearHeader } from './headerActions';
+
