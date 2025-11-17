@@ -25,6 +25,7 @@ const API_BASE_URL = isRunningLocally()
   ? '/api/proxy'  // Use Next.js proxy only when running locally
   : BASE_URL;      // Use direct URL in production/staging
 
+
 const baseQuery = fetchBaseQuery({
     baseUrl: API_BASE_URL,
     credentials: 'include',

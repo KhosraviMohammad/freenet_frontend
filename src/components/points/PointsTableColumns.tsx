@@ -58,7 +58,7 @@ export const pointsTableColumns: PointsTableColumn[] = [
     key: 'actions',
     label: 'عملیات',
     render: (point: Point, onEdit?: (point: Point) => void, onDelete?: (point: Point) => void) => (
-      <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-start' }}>
+      <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center' }}>
         <IconButton
           size="small"
           onClick={() => onEdit?.(point)}
