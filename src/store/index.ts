@@ -10,6 +10,7 @@ import type { TypedUseSelectorHook } from 'react-redux';
 // import userReducer from './reducers/user';
 import placeholderReducer from './reducers/placeholder';
 import headerReducer from './reducers/header';
+import pointsReducer from './reducers/points';
 
 // Import RTK Query APIs (add your APIs here when needed)
 // import { authApi } from './api/auth';
@@ -21,6 +22,8 @@ const rootReducer = combineReducers({
   placeholder: placeholderReducer,
   // Header reducer
   header: headerReducer,
+  // Points reducer
+  points: pointsReducer,
   // Add your reducers here when you create them
   // Example:
   // auth: authReducer,

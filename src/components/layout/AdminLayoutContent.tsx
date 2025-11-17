@@ -41,7 +41,7 @@ export default function AdminLayoutContent({ children }: AdminLayoutContentProps
           flexDirection: "column",
           flex: 1,
           width: { md: `calc(100% - ${drawerWidth}px)` },
-          marginRight: { md: `${drawerWidth}px` },
+          marginLeft: { md: `${drawerWidth}px` },
           overflow: "hidden",
         }}
       >

@@ -219,11 +219,10 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
                     borderRadius: 2,
                     bgcolor: isActive ? "rgba(220, 38, 38, 0.1)" : "transparent",
                     color: isActive ? "#dc2626" : "text.primary",
-                    borderRight: isActive ? "4px solid #dc2626" : "none",
-                    flexDirection: "row-reverse", // RTL: icon on right, text on left
+                    borderLeft: isActive ? "4px solid #dc2626" : "none",
                     "&:hover": {
                       bgcolor: isActive ? "rgba(220, 38, 38, 0.15)" : "rgba(220, 38, 38, 0.05)",
-                      transform: "translateX(-4px)",
+                      transform: "translateX(4px)",
                     },
                     transition: "all 0.2s",
                   }}
@@ -232,16 +231,12 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
                     sx={{
                       minWidth: 40,
                       color: isActive ? "#dc2626" : "inherit",
-                      justifyContent: "flex-end", // RTL: icon on right
                     }}
                   >
                     <Icon size={20} />
                   </ListItemIcon>
                   <ListItemText
                     primary={item.title}
-                    sx={{
-                      textAlign: "right", // RTL: text aligned to right
-                    }}
                   />
                 </ListItemButton>
               </ListItem>
@@ -287,11 +282,10 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
                           borderRadius: 2,
                           bgcolor: isActive ? "rgba(220, 38, 38, 0.1)" : "transparent",
                           color: isActive ? "#dc2626" : "text.primary",
-                          borderRight: isActive ? "4px solid #dc2626" : "none",
-                          flexDirection: "row-reverse", // RTL: icon on right, text on left
+                          borderLeft: isActive ? "4px solid #dc2626" : "none",
                           "&:hover": {
                             bgcolor: isActive ? "rgba(220, 38, 38, 0.15)" : "rgba(220, 38, 38, 0.05)",
-                            transform: "translateX(-4px)",
+                            transform: "translateX(4px)",
                           },
                           transition: "all 0.2s",
                         }}
@@ -300,16 +294,12 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
                           sx={{
                             minWidth: 40,
                             color: isActive ? "#dc2626" : "inherit",
-                            justifyContent: "flex-end", // RTL: icon on right
                           }}
                         >
                           <Icon size={20} />
                         </ListItemIcon>
                         <ListItemText
                           primary={item.title}
-                          sx={{
-                            textAlign: "right", // RTL: text aligned to right
-                          }}
                         />
                       </ListItemButton>
                     </ListItem>
@@ -326,11 +316,10 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
                         borderRadius: 2,
                         bgcolor: isActive ? "rgba(220, 38, 38, 0.1)" : "transparent",
                         color: isActive ? "#dc2626" : "text.primary",
-                        borderRight: isActive ? "4px solid #dc2626" : "none",
-                        flexDirection: "row-reverse", // RTL: icon on right, text on left
+                        borderLeft: isActive ? "4px solid #dc2626" : "none",
                         "&:hover": {
                           bgcolor: isActive ? "rgba(220, 38, 38, 0.15)" : "rgba(220, 38, 38, 0.05)",
-                          transform: "translateX(-4px)",
+                          transform: "translateX(4px)",
                         },
                         transition: "all 0.2s",
                       }}
@@ -339,16 +328,12 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
                         sx={{
                           minWidth: 40,
                           color: isActive ? "#dc2626" : "inherit",
-                          justifyContent: "flex-end", // RTL: icon on right
                         }}
                       >
                         <Icon size={20} />
                       </ListItemIcon>
                       <ListItemText
                         primary={item.title}
-                        sx={{
-                          textAlign: "right", // RTL: text aligned to right
-                        }}
                       />
                     </ListItemButton>
                   </ListItem>
@@ -413,7 +398,6 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
             height: "100vh",
             overflow: "hidden",
             top: 0,
-            right: 0,
           },
         }}
       >
@@ -423,7 +407,6 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
       {/* Mobile Drawer */}
       <Drawer
         variant="temporary"
-        anchor="left"
         open={mobileOpen}
         onClose={onMobileClose}
         ModalProps={{
@@ -436,9 +419,6 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
             width: drawerWidth,
             height: "100vh",
             overflow: "hidden",
-            // position: "fixed",
-            right: 0,
-            left: "auto", // Override RTL default
           },
         }}
       >

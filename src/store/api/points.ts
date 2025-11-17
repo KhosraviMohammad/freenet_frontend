@@ -1,6 +1,13 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { GetPointsRequest, GetPointsResponse } from '@/interfaces/point';
+import { GetPointsRequest, GetPointsResponse, Point } from '@/interfaces/point';
 import { baseQueryWithReauth } from './baseApi';
+
+export interface UpdatePointRequest {
+  title?: string;
+  value?: number;
+  pointTypeId?: string;
+  isActive?: boolean;
+}
 
 export const pointsApi = createApi({
   reducerPath: 'pointsApi',
@@ -26,8 +33,32 @@ export const pointsApi = createApi({
       },
       providesTags: ['Points'],
     }),
+    getPoint: builder.query<Point, string>({
+      query: (id) => `/api/point/points/${id}`,
+      providesTags: (result, error, id) => [{ type: 'Points', id }],
+    }),
+    updatePoint: builder.mutation<Point, { id: string; data: UpdatePointRequest }>({
+      query: ({ id, data }) => ({
+        url: `/api/point/points/${id}`,
+        method: 'PATCH',
+        body: data,
+      }),
+      invalidatesTags: ['Points'],
+    }),
+    deletePoint: builder.mutation<void, string>({
+      query: (id) => ({
+        url: `/api/point/points/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Points'],
+    }),
   }),
 });
 
-export const { useGetPointsQuery } = pointsApi;
+export const {
+  useGetPointsQuery,
+  useGetPointQuery,
+  useUpdatePointMutation,
+  useDeletePointMutation,
+} = pointsApi;
 

@@ -1,8 +1,10 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { GetPointsRequest } from '@/interfaces/point';
-import { useGetPointsQuery } from '@/store/api/points';
+import { GetPointsRequest, Point } from '@/interfaces/point';
+import { useGetPointsQuery, useDeletePointMutation } from '@/store/api/points';
+import { useAppDispatch } from '@/store/hooks';
+import { openEditPointDialog } from '@/store/actions';
 import {
   Box,
   Card,
@@ -24,15 +26,18 @@ import {
 import { Search } from '@mui/icons-material';
 import { toast } from 'sonner';
 import { pointsTableColumns } from './PointsTableColumns';
+import EditPointDialog from './EditPointDialog';
 
 export default function PointsTable() {
+  const dispatch = useAppDispatch();
   const [filters, setFilters] = useState<GetPointsRequest>({
     page: 1,
-    limit: 10,
+    limit: 15,
   });
   const [searchTerm, setSearchTerm] = useState('');
 
   const { data: response, isLoading: loading, error } = useGetPointsQuery(filters);
+  const [deletePoint] = useDeletePointMutation();
 
   const points = response?.data || [];
   const totalPages = response?.totalPages || 0;
@@ -51,6 +56,24 @@ export default function PointsTable() {
 
   const handlePageChange = (newPage: number) => {
     setFilters({ ...filters, page: newPage });
+  };
+
+  const handleEdit = (point: Point) => {
+    dispatch(openEditPointDialog(point.id));
+  };
+
+  const handleDelete = async (point: Point) => {
+    if (!confirm(`آیا از حذف امتیاز "${point.title}" اطمینان دارید؟`)) {
+      return;
+    }
+
+    try {
+      await deletePoint(point.id).unwrap();
+      toast.success('امتیاز با موفقیت حذف شد');
+    } catch (error) {
+      console.error('Error deleting point:', error);
+      toast.error('خطا در حذف امتیاز');
+    }
   };
 
   return (
@@ -140,7 +163,7 @@ export default function PointsTable() {
                           color: 'text.primary',
                         }}
                       >
-                        {column.render(point)}
+                        {column.render(point, handleEdit, handleDelete)}
                       </TableCell>
                     ))}
                   </TableRow>
@@ -151,10 +174,10 @@ export default function PointsTable() {
         </TableContainer>
 
         {/* Pagination */}
-        {totalPages > 1 && (
-          <Box sx={{ mt: 3, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 2 }}>
+        {totalPages > 0 && (
+          <Box sx={{ mt: 3, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
             <Typography variant="body2" color="text.secondary">
-              صفحه {filters.page} از {totalPages} (مجموع: {total})
+              صفحه {filters.page} از {totalPages} (مجموع: {total.toLocaleString()} مورد)
             </Typography>
             <Pagination
               count={totalPages}
@@ -163,10 +186,23 @@ export default function PointsTable() {
               color="primary"
               shape="rounded"
               size="medium"
+              sx={{
+                '& .MuiPaginationItem-root': {
+                  '&.Mui-selected': {
+                    bgcolor: '#dc2626',
+                    color: 'white',
+                    '&:hover': {
+                      bgcolor: '#b91c1c',
+                    },
+                  },
+                },
+              }}
             />
           </Box>
         )}
       </CardContent>
+      
+      <EditPointDialog />
     </Card>
   );
 }
