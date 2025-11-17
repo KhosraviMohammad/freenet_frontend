@@ -18,30 +18,13 @@ import {
   useMediaQuery,
 } from "@mui/material";
 import {
-  LayoutDashboard,
-  Users,
   LogOut,
-  Calculator,
-  Scale,
-  ClipboardList,
-  Image,
-  Flag,
-  Bell,
-  Coins,
-  Activity,
-  BarChart3,
-  Gift,
-  Wallet,
-  Shield,
-  UserCircle,
   ArrowLeftRight,
-  Key,
-  Building,
 } from "lucide-react";
+import { menuItems, serviceItems } from "./menuItems";
 import { authService } from "@/services/auth";
 import { userService } from "@/services/users";
 import { usePermissions } from "@/hooks/usePermissions";
-import { PERMISSIONS } from "@/constants/permissions";
 import { toast } from "sonner";
 
 interface AdminSidebarProps {
@@ -130,127 +113,16 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
     }
   };
 
-  const menuItems = [
-    {
-      title: "داشبورد",
-      icon: LayoutDashboard,
-      path: "/admin/dashboard",
-      alwaysVisible: true,
-    },
-    {
-      title: "پروفایل من",
-      icon: UserCircle,
-      path: "/admin/profile",
-      alwaysVisible: true,
-    },
-  ];
-
-  const serviceItems = [
-    {
-      title: "کاربران",
-      icon: Users,
-      path: "/admin/users",
-      permission: PERMISSIONS.USER_MANAGEMENT.VIEW_ALL_USERS,
-    },
-    {
-      title: "نقش‌ها",
-      icon: Shield,
-      path: "/admin/roles",
-      permission: PERMISSIONS.ROLE_MANAGEMENT.GET_ROLE_LIST,
-    },
-    {
-      title: "دسترسی‌ها",
-      icon: Key,
-      path: "/admin/permissions",
-      permission: PERMISSIONS.PERMISSION_MANAGEMENT.GET_PERMISSION_LIST,
-    },
-    {
-      title: "گروه‌ها",
-      icon: Users,
-      path: "/admin/groups",
-      permission: PERMISSIONS.GROUP_MANAGEMENT.VIEW_GROUPS,
-    },
-    {
-      title: "تامین کنندگان",
-      icon: Building,
-      path: "/admin/providers",
-      permission: PERMISSIONS.PROVIDER_MANAGEMENT.VIEW_PROVIDERS,
-    },
-    {
-      title: "حسابداری",
-      icon: Calculator,
-      path: "/admin/accounting",
-      showIfHasAnyPermission: true,
-    },
-    {
-      title: "تراز",
-      icon: Scale,
-      path: "/admin/balance",
-      showIfHasAnyPermission: true,
-    },
-    {
-      title: "سازنده فرم",
-      icon: ClipboardList,
-      path: "/admin/form-builder",
-      isButton: true,
-      onClick: handleFormBuilderClick,
-      showIfHasAnyPermission: true,
-    },
-    {
-      title: "رسانه",
-      icon: Image,
-      path: "/admin/media",
-      showIfHasAnyPermission: true,
-    },
-    {
-      title: "ماموریت",
-      icon: Flag,
-      path: "/admin/mission",
-      permission: PERMISSIONS.MISSION_MANAGEMENT.GET_MISSIONS,
-    },
-    {
-      title: "اعلان",
-      icon: Bell,
-      path: "/admin/notification",
-      showIfHasAnyPermission: true,
-    },
-    {
-      title: "امتیازات",
-      icon: Coins,
-      path: "/admin/points",
-      showIfHasAnyPermission: true,
-    },
-    {
-      title: "امتیازات کاربران",
-      icon: Coins,
-      path: "/admin/point",
-      showIfHasAnyPermission: true,
-    },
-    {
-      title: "فرایند",
-      icon: Activity,
-      path: "/admin/process",
-      showIfHasAnyPermission: true,
-    },
-    {
-      title: "گزارش",
-      icon: BarChart3,
-      path: "/admin/report",
-      showIfHasAnyPermission: true,
-    },
-    {
-      title: "پاداش",
-      icon: Gift,
-      path: "/admin/reward",
-      showIfHasAnyPermission: true,
-    },
-    {
-      title: "کیف پول",
-      icon: Wallet,
-      path: "/admin/wallet",
-      showIfHasAnyPermission: true,
-    },
-  ];
+  // Add onClick handler to form builder item
+  const serviceItemsWithHandlers = serviceItems.map((item) => {
+    if (item.path === "/admin/form-builder" && item.isButton) {
+      return {
+        ...item,
+        onClick: handleFormBuilderClick,
+      };
+    }
+    return item;
+  });
 
   const drawerContent = (
     <Box sx={{ height: "100vh", display: "flex", flexDirection: "column", overflow: "hidden" }}>
@@ -393,7 +265,7 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
                 سرویس‌ها
               </Typography>
 
-              {serviceItems.map((item) => {
+              {serviceItemsWithHandlers.map((item) => {
                 const Icon = item.icon;
                 const isActive = pathname === item.path;
                 let shouldShow = false;
