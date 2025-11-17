@@ -38,3 +38,24 @@ export const POINTS_INITIAL_STATE: PointsState = {
 export const OPEN_EDIT_POINT_DIALOG = 'OPEN_EDIT_POINT_DIALOG';
 export const CLOSE_EDIT_POINT_DIALOG = 'CLOSE_EDIT_POINT_DIALOG';
 
+// Confirmation dialog types
+export interface ConfirmationDialogState {
+  open: boolean;
+  title: string;
+  message: string;
+  onConfirm: (() => void) | null;
+  onCancel: (() => void) | null;
+}
+
+export const CONFIRMATION_DIALOG_INITIAL_STATE: ConfirmationDialogState = {
+  open: false,
+  title: '',
+  message: '',
+  onConfirm: null,
+  onCancel: null,
+};
+
+// Confirmation dialog action types
+export const OPEN_CONFIRMATION_DIALOG = 'OPEN_CONFIRMATION_DIALOG';
+export const CLOSE_CONFIRMATION_DIALOG = 'CLOSE_CONFIRMATION_DIALOG';
+

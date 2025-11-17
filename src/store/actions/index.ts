@@ -12,3 +12,6 @@ export { setHeaderTitle, clearHeader } from './headerActions';
 // Points actions
 export { openEditPointDialog, closeEditPointDialog } from './pointsActions';
 
+// Confirmation dialog actions
+export { openConfirmationDialog, closeConfirmationDialog } from './confirmationDialogActions';
+

@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { GetPointsRequest, Point } from '@/interfaces/point';
 import { useGetPointsQuery, useDeletePointMutation } from '@/store/api/points';
 import { useAppDispatch } from '@/store/hooks';
-import { openEditPointDialog } from '@/store/actions';
+import { openEditPointDialog, openConfirmationDialog } from '@/store/actions';
 import {
   Box,
   Card,
@@ -27,6 +27,7 @@ import { Search } from '@mui/icons-material';
 import { toast } from 'sonner';
 import { pointsTableColumns } from './PointsTableColumns';
 import EditPointDialog from './EditPointDialog';
+import ConfirmationDialog from '@/components/global/ConfirmationDialog';
 
 export default function PointsTable() {
   const dispatch = useAppDispatch();
@@ -62,18 +63,22 @@ export default function PointsTable() {
     dispatch(openEditPointDialog(point.id));
   };
 
-  const handleDelete = async (point: Point) => {
-    if (!confirm(`آیا از حذف امتیاز "${point.title}" اطمینان دارید؟`)) {
-      return;
-    }
-
-    try {
-      await deletePoint(point.id).unwrap();
-      toast.success('امتیاز با موفقیت حذف شد');
-    } catch (error) {
-      console.error('Error deleting point:', error);
-      toast.error('خطا در حذف امتیاز');
-    }
+  const handleDelete = (point: Point) => {
+    dispatch(
+      openConfirmationDialog(
+        'حذف امتیاز',
+        `آیا از حذف امتیاز "${point.title}" اطمینان دارید؟`,
+        async () => {
+          try {
+            await deletePoint(point.id).unwrap();
+            toast.success('امتیاز با موفقیت حذف شد');
+          } catch (error) {
+            console.error('Error deleting point:', error);
+            toast.error('خطا در حذف امتیاز');
+          }
+        }
+      )
+    );
   };
 
   return (
@@ -203,6 +208,7 @@ export default function PointsTable() {
       </CardContent>
       
       <EditPointDialog />
+      <ConfirmationDialog />
     </Card>
   );
 }

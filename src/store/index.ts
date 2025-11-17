@@ -11,6 +11,7 @@ import type { TypedUseSelectorHook } from 'react-redux';
 import placeholderReducer from './reducers/placeholder';
 import headerReducer from './reducers/header';
 import pointsReducer from './reducers/points';
+import confirmationDialogReducer from './reducers/confirmationDialog';
 
 // Import RTK Query APIs (add your APIs here when needed)
 // import { authApi } from './api/auth';
@@ -24,6 +25,8 @@ const rootReducer = combineReducers({
   header: headerReducer,
   // Points reducer
   points: pointsReducer,
+  // Confirmation dialog reducer
+  confirmationDialog: confirmationDialogReducer,
   // Add your reducers here when you create them
   // Example:
   // auth: authReducer,
