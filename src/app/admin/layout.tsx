@@ -320,7 +320,23 @@ export default function AdminLayout({
                         </li>
                       )}
 
-                      {/* Point - Only show if user has any permissions */}
+                      {/* Points - Only show if user has any permissions */}
+                      {permissions.length > 0 && (
+                        <li>
+                          <Link
+                            href="/admin/points"
+                            className={`block px-4 py-3 rounded-lg transition-all ${
+                              pathname === "/admin/points"
+                                ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                                : "text-black hover:bg-red-100"
+                            }`}
+                          >
+                            امتیازات
+                          </Link>
+                        </li>
+                      )}
+
+                      {/* Point (User Points) - Only show if user has any permissions */}
                       {permissions.length > 0 && (
                         <li>
                           <Link
@@ -331,7 +347,7 @@ export default function AdminLayout({
                                 : "text-black hover:bg-red-100"
                             }`}
                           >
-                            امتیاز
+                            امتیازات کاربران
                           </Link>
                         </li>
                       )}

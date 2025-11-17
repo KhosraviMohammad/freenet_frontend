@@ -360,7 +360,24 @@ export default function AdminSidebar() {
                 </li>
               )}
 
-              {/* Point - Only show if user has any permissions (specific permission can be added later) */}
+              {/* Points - Only show if user has any permissions (specific permission can be added later) */}
+              {permissions.length > 0 && (
+                <li>
+                  <Link
+                    href="/admin/points"
+                    className={`group flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+                      pathname === "/admin/points"
+                        ? "bg-red-50 text-red-700 border-r-4 border-red-500"
+                        : "text-black hover:bg-red-100 hover:translate-x-1"
+                    }`}
+                  >
+                    <Coins className="w-5 h-5" />
+                    <span>امتیازات</span>
+                  </Link>
+                </li>
+              )}
+
+              {/* Point (User Points) - Only show if user has any permissions (specific permission can be added later) */}
               {permissions.length > 0 && (
                 <li>
                   <Link
@@ -372,7 +389,7 @@ export default function AdminSidebar() {
                     }`}
                   >
                     <Coins className="w-5 h-5" />
-                    <span>امتیاز</span>
+                    <span>امتیازات کاربران</span>
                   </Link>
                 </li>
               )}
