@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { useForm, Controller } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect } from "react";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Dialog,
   DialogTitle,
@@ -16,23 +16,25 @@ import {
   Box,
   CircularProgress,
   Typography,
-} from '@mui/material';
-import { useAppSelector, useAppDispatch } from '@/store/hooks';
-import { closeEditPointDialog } from '@/store/actions';
-import { useGetPointQuery, useUpdatePointMutation } from '@/store/api/points';
-import { toast } from 'sonner';
-import { pointFormSchema, type PointFormData } from '@/schemas/point';
+} from "@mui/material";
+import { useAppSelector, useAppDispatch } from "@/store/hooks";
+import { closeEditPointDialog } from "@/store/actions";
+import { useGetPointQuery, useUpdatePointMutation } from "@/store/api/points";
+import { toast } from "sonner";
+import { pointFormSchema, type PointFormData } from "@/schemas/point";
 
 export default function EditPointDialog() {
   const dispatch = useAppDispatch();
-  const { editDialogOpen, selectedPoint } = useAppSelector((state) => state.points);
-  
-  const { data: point, isLoading } = useGetPointQuery(selectedPoint || '', {
+  const { editDialogOpen, selectedPoint } = useAppSelector(
+    (state) => state.points
+  );
+
+  const { data: point, isLoading } = useGetPointQuery(selectedPoint || "", {
     skip: !selectedPoint,
   });
-  
+
   const [updatePoint, { isLoading: isUpdating }] = useUpdatePointMutation();
-  
+
   const {
     control,
     handleSubmit,
@@ -41,9 +43,9 @@ export default function EditPointDialog() {
   } = useForm<PointFormData>({
     resolver: zodResolver(pointFormSchema),
     defaultValues: {
-      title: '',
+      title: "",
       value: 0,
-      pointTypeId: '',
+      pointTypeId: "",
       isActive: true,
     },
   });
@@ -51,9 +53,9 @@ export default function EditPointDialog() {
   useEffect(() => {
     if (point) {
       reset({
-        title: point.title || '',
+        title: point.title || "",
         value: point.value || 0,
-        pointTypeId: point.pointTypeId || '',
+        pointTypeId: point.pointTypeId || "",
         isActive: point.isActive ?? true,
       });
     }
@@ -77,12 +79,12 @@ export default function EditPointDialog() {
           isActive: data.isActive,
         },
       }).unwrap();
-      
-      toast.success('امتیاز با موفقیت بروزرسانی شد');
+
+      toast.success("امتیاز با موفقیت بروزرسانی شد");
       handleClose();
     } catch (error) {
-      console.error('Error updating point:', error);
-      toast.error('خطا در بروزرسانی امتیاز');
+      console.error("Error updating point:", error);
+      toast.error("خطا در بروزرسانی امتیاز");
     }
   };
 
@@ -99,19 +101,21 @@ export default function EditPointDialog() {
       }}
     >
       <form onSubmit={handleSubmit(onSubmit)}>
-        <DialogTitle sx={{ pb: 2, borderBottom: 1, borderColor: 'divider' }}>
-          <Typography variant="h6" fontWeight="bold">
+        <DialogTitle sx={{ pb: 2, borderBottom: 1, borderColor: "divider" }}>
+          <Typography component="span" variant="h6" fontWeight="bold">
             ویرایش امتیاز
           </Typography>
         </DialogTitle>
-        
-        <DialogContent sx={{ pt: 3 }}>
+
+        <DialogContent>
           {isLoading ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+            <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
               <CircularProgress size={32} />
             </Box>
           ) : (
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <Box
+              sx={{ display: "flex", flexDirection: "column", gap: 3, pt: 3 }}
+            >
               <Controller
                 name="title"
                 control={control}
@@ -121,19 +125,18 @@ export default function EditPointDialog() {
                     label="عنوان"
                     variant="outlined"
                     fullWidth
-                    required
                     size="small"
                     error={!!errors.title}
                     helperText={errors.title?.message}
                     sx={{
-                      '& .MuiOutlinedInput-root': {
+                      "& .MuiOutlinedInput-root": {
                         borderRadius: 1,
                       },
                     }}
                   />
                 )}
               />
-              
+
               <Controller
                 name="value"
                 control={control}
@@ -144,21 +147,20 @@ export default function EditPointDialog() {
                     variant="outlined"
                     type="number"
                     fullWidth
-                    required
                     size="small"
                     inputProps={{ min: 0 }}
                     error={!!errors.value}
                     helperText={errors.value?.message}
                     onChange={(e) => field.onChange(Number(e.target.value))}
                     sx={{
-                      '& .MuiOutlinedInput-root': {
+                      "& .MuiOutlinedInput-root": {
                         borderRadius: 1,
                       },
                     }}
                   />
                 )}
               />
-              
+
               <Controller
                 name="pointTypeId"
                 control={control}
@@ -171,7 +173,7 @@ export default function EditPointDialog() {
                     size="small"
                     select
                     sx={{
-                      '& .MuiOutlinedInput-root': {
+                      "& .MuiOutlinedInput-root": {
                         borderRadius: 1,
                       },
                     }}
@@ -185,7 +187,7 @@ export default function EditPointDialog() {
                   </TextField>
                 )}
               />
-              
+
               <Controller
                 name="isActive"
                 control={control}
@@ -205,17 +207,19 @@ export default function EditPointDialog() {
             </Box>
           )}
         </DialogContent>
-        
-        <DialogActions sx={{ px: 3, py: 2, borderTop: 1, borderColor: 'divider' }}>
+
+        <DialogActions
+          sx={{ px: 3, py: 2, borderTop: 1, borderColor: "divider" }}
+        >
           <Button
             onClick={handleClose}
             variant="outlined"
             sx={{
-              color: '#dc2626',
-              borderColor: '#dc2626',
-              '&:hover': {
-                borderColor: '#b91c1c',
-                bgcolor: 'rgba(220, 38, 38, 0.05)',
+              color: "#800020",
+              borderColor: "#800020",
+              "&:hover": {
+                borderColor: "#600010",
+                bgcolor: "rgba(128, 0, 32, 0.05)",
               },
             }}
           >
@@ -226,17 +230,20 @@ export default function EditPointDialog() {
             variant="contained"
             disabled={isLoading || isUpdating}
             sx={{
-              bgcolor: '#dc2626',
-              '&:hover': {
-                bgcolor: '#b91c1c',
+              bgcolor: "#800020",
+              "&:hover": {
+                bgcolor: "#600010",
               },
             }}
           >
-            {isUpdating ? <CircularProgress size={20} color="inherit" /> : 'ذخیره'}
+            {isUpdating ? (
+              <CircularProgress size={20} color="inherit" />
+            ) : (
+              "ذخیره"
+            )}
           </Button>
         </DialogActions>
       </form>
     </Dialog>
   );
 }
-

@@ -79,13 +79,13 @@ export default function CreatePointDialog() {
     >
       <form onSubmit={handleSubmit(onSubmit)}>
         <DialogTitle sx={{ pb: 2, borderBottom: 1, borderColor: 'divider' }}>
-          <Typography variant="h6" fontWeight="bold">
+          <Typography component="span" variant="h6" fontWeight="bold">
             افزودن امتیاز جدید
           </Typography>
         </DialogTitle>
         
-        <DialogContent sx={{ pt: 3 }}>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+        <DialogContent>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, pt:3}}>
             <Controller
               name="title"
               control={control}
@@ -95,7 +95,6 @@ export default function CreatePointDialog() {
                   label="عنوان"
                   variant="outlined"
                   fullWidth
-                  required
                   size="small"
                   error={!!errors.title}
                   helperText={errors.title?.message}
@@ -141,7 +140,6 @@ export default function CreatePointDialog() {
                   label="نوع امتیاز"
                   variant="outlined"
                   fullWidth
-                  required
                   size="small"
                   error={!!errors.pointTypeId}
                   helperText={errors.pointTypeId?.message}
@@ -178,11 +176,11 @@ export default function CreatePointDialog() {
             onClick={handleClose}
             variant="outlined"
             sx={{
-              color: '#dc2626',
-              borderColor: '#dc2626',
+              color: '#800020',
+              borderColor: '#800020',
               '&:hover': {
-                borderColor: '#b91c1c',
-                bgcolor: 'rgba(220, 38, 38, 0.05)',
+                borderColor: '#600010',
+                bgcolor: 'rgba(128, 0, 32, 0.05)',
               },
             }}
           >
@@ -193,9 +191,9 @@ export default function CreatePointDialog() {
             variant="contained"
             disabled={isCreating}
             sx={{
-              bgcolor: '#dc2626',
+              bgcolor: '#800020',
               '&:hover': {
-                bgcolor: '#b91c1c',
+                bgcolor: '#600010',
               },
             }}
           >
