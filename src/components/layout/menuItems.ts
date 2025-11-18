@@ -121,6 +121,12 @@ export const serviceItems: MenuItem[] = [
     showIfHasAnyPermission: true,
   },
   {
+    title: "نوع امتیاز",
+    icon: Coins,
+    path: "/admin/point-types",
+    showIfHasAnyPermission: true,
+  },
+  {
     title: "امتیازات کاربران",
     icon: Coins,
     path: "/admin/point",

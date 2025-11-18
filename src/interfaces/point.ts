@@ -34,3 +34,18 @@ export interface GetPointsResponse {
   totalPages: number;
 }
 
+export interface GetPointTypesRequest {
+  page?: number;
+  limit?: number;
+  search?: string;
+  isActive?: boolean;
+}
+
+export interface GetPointTypesResponse {
+  data: PointType[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+

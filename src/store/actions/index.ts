@@ -17,6 +17,14 @@ export {
   closeCreatePointDialog,
 } from './pointsActions';
 
+// Point types actions
+export { 
+  openEditPointTypeDialog, 
+  closeEditPointTypeDialog,
+  openCreatePointTypeDialog,
+  closeCreatePointTypeDialog,
+} from './pointTypesActions';
+
 // Confirmation dialog actions
 export { openConfirmationDialog, closeConfirmationDialog } from './confirmationDialogActions';
 

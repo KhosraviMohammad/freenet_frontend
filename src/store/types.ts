@@ -42,6 +42,25 @@ export const CLOSE_EDIT_POINT_DIALOG = 'CLOSE_EDIT_POINT_DIALOG';
 export const OPEN_CREATE_POINT_DIALOG = 'OPEN_CREATE_POINT_DIALOG';
 export const CLOSE_CREATE_POINT_DIALOG = 'CLOSE_CREATE_POINT_DIALOG';
 
+// Point types types
+export interface PointTypesState {
+  editDialogOpen: boolean;
+  createDialogOpen: boolean;
+  selectedPointType: string | null;
+}
+
+export const POINT_TYPES_INITIAL_STATE: PointTypesState = {
+  editDialogOpen: false,
+  createDialogOpen: false,
+  selectedPointType: null,
+};
+
+// Point types action types
+export const OPEN_EDIT_POINT_TYPE_DIALOG = 'OPEN_EDIT_POINT_TYPE_DIALOG';
+export const CLOSE_EDIT_POINT_TYPE_DIALOG = 'CLOSE_EDIT_POINT_TYPE_DIALOG';
+export const OPEN_CREATE_POINT_TYPE_DIALOG = 'OPEN_CREATE_POINT_TYPE_DIALOG';
+export const CLOSE_CREATE_POINT_TYPE_DIALOG = 'CLOSE_CREATE_POINT_TYPE_DIALOG';
+
 // Confirmation dialog types
 export interface ConfirmationDialogState {
   open: boolean;
