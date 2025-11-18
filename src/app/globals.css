@@ -259,9 +259,18 @@
     transition-duration: 0.01ms !important;
   }
   
-  /* Better touch targets */
-  button, a, input, select, textarea {
+  /* Better touch targets - only for interactive elements, not inputs */
+  button:not([class*="Mui"]), a {
     min-height: 44px;
     min-width: 44px;
+  }
+  
+  /* MUI components should use their own sizing */
+  .MuiButton-root {
+    min-height: 36px !important;
+  }
+  
+  .MuiTextField-root .MuiInputBase-root {
+    min-height: 40px !important;
   }
 }

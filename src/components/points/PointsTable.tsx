@@ -107,11 +107,10 @@ export default function PointsTable() {
             alignItems: "center",
             mb: 3,
             gap: 1,
-            flexDirection: "row",
+            flexDirection: { xs: "column", sm: "row" },
           }}
         >
           <TextField
-            fullWidth={true}
             placeholder="جستجو بر اساس عنوان..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -121,16 +120,20 @@ export default function PointsTable() {
               endAdornment: <Search sx={{ color: "text.secondary", ml: 1 }} />,
             }}
             sx={{
-              maxWidth: "250px",
+              width: "250px",
+              "& .MuiInputBase-root": {
+                height: { xs: "40px", sm: "auto" },
+              },
             }}
           />
           <Button
             variant="contained"
             onClick={() => dispatch(openCreatePointDialog())}
+            size="small"
             sx={{
-              bgcolor: "#dc2626",
+              bgcolor: "#800020",
               "&:hover": {
-                bgcolor: "#b91c1c",
+                bgcolor: "#600010",
               },
             }}
           >
@@ -251,10 +254,10 @@ export default function PointsTable() {
                   minHeight: "32px",
                   height: "32px",
                   "&.Mui-selected": {
-                    bgcolor: "#dc2626",
+                    bgcolor: "#800020",
                     color: "white",
                     "&:hover": {
-                      bgcolor: "#b91c1c",
+                      bgcolor: "#600010",
                     },
                   },
                 },
