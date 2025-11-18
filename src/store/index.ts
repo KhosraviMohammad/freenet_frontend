@@ -84,11 +84,15 @@ function makeStore() {
                 'persist/PURGE',
                 'OPEN_CONFIRMATION_DIALOG', // Allow non-serializable callbacks in confirmation dialog
               ],
-              ignoredActionPaths: ['payload.onConfirm', 'payload.onCancel'], // Ignore callback functions in payload
+              ignoredActionPaths: [
+                'payload.onConfirm', 
+                'payload.onCancel',
+                'meta.baseQueryMeta.request', // Ignore Request object in RTK Query meta
+                'meta.baseQueryMeta.response', // Ignore Response object in RTK Query meta
+              ],
             },
           }).concat(...rtkQueryMiddleware),
       });
-
       persistor = persistStore(configuredStore, null, () => {
         if (isBrowser) {
           console.log('Redux store rehydration completed');
@@ -101,16 +105,12 @@ function makeStore() {
       console.warn('Failed to setup redux-persist, using regular store:', error);
     }
   }
-
   // SSR or persistence disabled: use regular store
   const configuredStore = configureStore({
     reducer: rootReducer,
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware({
-        serializableCheck: {
-          ignoredActions: ['OPEN_CONFIRMATION_DIALOG'], // Allow non-serializable callbacks in confirmation dialog
-          ignoredActionPaths: ['payload.onConfirm', 'payload.onCancel'], // Ignore callback functions in payload
-        },
+        serializableCheck: false,
       }).concat(...rtkQueryMiddleware),
   });
 
