@@ -8,15 +8,31 @@ import type { RootState } from '@/store'
 // Base URL configuration (same as api.ts)
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://freenetstaging.lotustel.ir';
 
+// Check if running locally (must be both development mode AND localhost)
+const isRunningLocally = (): boolean => {
+  if (process.env.NODE_ENV !== 'development') {
+    return false;
+  }
+  
+  if (typeof window !== 'undefined') {
+    const hostname = window.location.hostname;
+    return hostname === 'localhost' || hostname === '127.0.0.1';
+  }
+  
+  return true;
+};
 
+const API_BASE_URL = isRunningLocally()
+  ? '/api/proxy'  // Use Next.js proxy only when running locally
+  : BASE_URL;      // Use direct URL in production/staging
 
 
 const baseQuery = fetchBaseQuery({
-    baseUrl: BASE_URL,
+    baseUrl: API_BASE_URL,
     // credentials: 'include',
     prepareHeaders: (headers, { getState }) => {
-        headers.set('Content-Type', 'application/json; charset=utf-8')
-        headers.set('Accept', 'application/json; charset=utf-8')
+        // headers.set('Content-Type', 'application/json; charset=utf-8')
+        // headers.set('Accept', 'application/json; charset=utf-8')
 
         // Try to get token from Redux store first
         const state = getState() as RootState;
