@@ -6,13 +6,13 @@ import type { TypedUseSelectorHook } from 'react-redux';
 
 // Import reducers
 // When you add reducers, import them like:
-// import authReducer from './reducers/auth';
 // import userReducer from './reducers/user';
 import placeholderReducer from './reducers/placeholder';
 import headerReducer from './reducers/header';
 import pointsReducer from './reducers/points';
 import pointTypesReducer from './reducers/pointTypes';
 import confirmationDialogReducer from './reducers/confirmationDialog';
+import authReducer from './reducers/auth';
 
 // Import RTK Query APIs (add your APIs here when needed)
 // import { authApi } from './api/auth';
@@ -31,9 +31,10 @@ const rootReducer = combineReducers({
   pointTypes: pointTypesReducer,
   // Confirmation dialog reducer
   confirmationDialog: confirmationDialogReducer,
+  // Auth reducer
+  auth: authReducer,
   // Add your reducers here when you create them
   // Example:
-  // auth: authReducer,
   // user: userReducer,
   // RTK Query APIs
   [pointsApi.reducerPath]: pointsApi.reducer,
@@ -67,6 +68,7 @@ function makeStore() {
         key: STORE_CONFIG.PERSIST_KEY,
         storage: storage,
         whitelist: STORE_CONFIG.PERSIST_WHITELIST,
+        blacklist: ['confirmationDialog'], // Never persist confirmation dialog (contains non-serializable callbacks)
       };
 
       const persistedReducer = persistReducer(persistConfig, rootReducer);
@@ -76,7 +78,13 @@ function makeStore() {
         middleware: (getDefaultMiddleware) =>
           getDefaultMiddleware({
             serializableCheck: {
-              ignoredActions: ['persist/PERSIST', 'persist/REHYDRATE', 'persist/PURGE'],
+              ignoredActions: [
+                'persist/PERSIST',
+                'persist/REHYDRATE',
+                'persist/PURGE',
+                'OPEN_CONFIRMATION_DIALOG', // Allow non-serializable callbacks in confirmation dialog
+              ],
+              ignoredActionPaths: ['payload.onConfirm', 'payload.onCancel'], // Ignore callback functions in payload
             },
           }).concat(...rtkQueryMiddleware),
       });
@@ -99,7 +107,10 @@ function makeStore() {
     reducer: rootReducer,
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware({
-        serializableCheck: false,
+        serializableCheck: {
+          ignoredActions: ['OPEN_CONFIRMATION_DIALOG'], // Allow non-serializable callbacks in confirmation dialog
+          ignoredActionPaths: ['payload.onConfirm', 'payload.onCancel'], // Ignore callback functions in payload
+        },
       }).concat(...rtkQueryMiddleware),
   });
 

@@ -107,7 +107,6 @@ export default function PointTypesTable() {
             alignItems: "center",
             mb: 3,
             gap: 1,
-            flexDirection: { xs: "column", sm: "row" },
           }}
         >
           <TextField
@@ -121,9 +120,6 @@ export default function PointTypesTable() {
             }}
             sx={{
               width: "250px",
-              "& .MuiInputBase-root": {
-                height: { xs: "40px", sm: "auto" },
-              },
             }}
           />
           <Button
@@ -135,8 +131,6 @@ export default function PointTypesTable() {
               "&:hover": {
                 bgcolor: "#600010",
               },
-              width: { xs: "100%", sm: "auto" },
-              minHeight: { xs: "40px", sm: "auto" },
             }}
           >
             افزودن نوع امتیاز

@@ -107,11 +107,10 @@ export default function PointsTable() {
             alignItems: "center",
             mb: 3,
             gap: 1,
-            flexDirection: { xs: "column", sm: "row" },
           }}
         >
           <TextField
-            placeholder="جستجو بر اساس عنوان..."
+            placeholder="جستجو..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             size="small"
@@ -120,10 +119,8 @@ export default function PointsTable() {
               endAdornment: <Search sx={{ color: "text.secondary", ml: 1 }} />,
             }}
             sx={{
-              width: "250px",
-              "& .MuiInputBase-root": {
-                height: { xs: "40px", sm: "auto" },
-              },
+              width: "100%",
+              maxWidth: "200px",
             }}
           />
           <Button

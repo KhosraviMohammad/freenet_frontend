@@ -68,6 +68,13 @@ const theme = createTheme({
     },
   },
   components: {
+    MuiDialogContent: {
+      styleOverrides: {
+        root: {
+          paddingTop: '20px !important',
+        },
+      },
+    },
     MuiCssBaseline: {
       styleOverrides: {
         body: {

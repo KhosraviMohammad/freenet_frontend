@@ -45,12 +45,12 @@ export default function ConfirmationDialog() {
       }}
     >
       <DialogTitle sx={{ pb: 2, borderBottom: 1, borderColor: 'divider' }}>
-        <Typography variant="h6" fontWeight="bold">
+        <Typography component="span" variant="h6" fontWeight="bold">
           {title}
         </Typography>
       </DialogTitle>
 
-      <DialogContent sx={{ pt: 3 }}>
+      <DialogContent>
         <Box>
           <Typography variant="body1" color="text.secondary">
             {message}
