@@ -14,23 +14,31 @@ const cacheRtl = createCache({
 });
 
 // Create a custom theme with RTL support
+// Colors inspired by Lotus Tel logo (dark red/maroon)
 const theme = createTheme({
   direction: 'rtl',
   palette: {
     primary: {
-      main: '#dc2626', // red-600
-      light: '#ef4444', // red-500
-      dark: '#b91c1c', // red-700
+      main: '#800020', // Burgundy/Maroon - matching logo dark red
+      light: '#A00030', // Lighter burgundy for hover states
+      dark: '#600010', // Darker burgundy for pressed states
+      contrastText: '#ffffff', // White text on dark red
     },
     secondary: {
-      main: '#7c3aed', // purple-600
-      light: '#a78bfa', // purple-400
-      dark: '#5b21b6', // purple-800
+      main: '#7F1D1D', // Dark red - complementary to primary
+      light: '#991B1B', // Lighter dark red
+      dark: '#5F1515', // Darker dark red
+      contrastText: '#ffffff',
     },
     background: {
-      default: '#fef2f2', // red-50
-      paper: '#ffffff',
+      default: '#f5f5f5', // Light gray background (maintains readability)
+      paper: '#ffffff', // White for cards/paper
     },
+    text: {
+      primary: '#1a1a1a', // Dark text for light background
+      secondary: 'rgba(0, 0, 0, 0.6)', // Secondary text
+    },
+    divider: 'rgba(0, 0, 0, 0.12)', // Subtle divider
   },
   typography: {
     fontFamily: 'IRANSansX, Arial, sans-serif',

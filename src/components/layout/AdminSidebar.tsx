@@ -2,6 +2,7 @@
 
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { useState, useEffect } from "react";
 import {
   Drawer,
@@ -130,7 +131,7 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
       <Box
         sx={{
           p: 3,
-          background: "linear-gradient(to left, #dc2626, #b91c1c)",
+          background: "linear-gradient(to left, #800020, #600010)",
           color: "white",
           flexShrink: 0,
         }}
@@ -141,7 +142,6 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: 2,
               bgcolor: "rgba(255, 255, 255, 0.1)",
               border: "1px solid rgba(255, 255, 255, 0.2)",
               borderRadius: 2,
@@ -156,28 +156,27 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
           >
             <Box
               sx={{
-                width: 32,
-                height: 32,
-                borderRadius: "50%",
-                bgcolor: "rgba(255, 255, 255, 0.2)",
+                position: "relative",
+                width: "100%",
+                height: 60,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <Typography sx={{ fontWeight: 900, fontSize: 18 }}>ف</Typography>
+              <Image
+                src="/images/logo.png"
+                alt="Lotus Tel Logo"
+                width={180}
+                height={60}
+                style={{
+                  objectFit: "contain",
+                  maxWidth: "100%",
+                  height: "auto",
+                }}
+                priority
+              />
             </Box>
-            <Typography
-              sx={{
-                fontSize: 20,
-                fontWeight: "bold",
-                background: "linear-gradient(to left, white, rgba(255, 255, 255, 0.8))",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-              }}
-            >
-              فری‌نت
-            </Typography>
           </Box>
         </Link>
         <Typography variant="h6" sx={{ textAlign: "center", fontWeight: "bold" }}>
@@ -217,11 +216,11 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
                   onClick={handleLinkClick}
                   sx={{
                     borderRadius: 2,
-                    bgcolor: isActive ? "rgba(220, 38, 38, 0.1)" : "transparent",
-                    color: isActive ? "#dc2626" : "text.primary",
-                    borderLeft: isActive ? "4px solid #dc2626" : "none",
+                    bgcolor: isActive ? "rgba(128, 0, 32, 0.1)" : "transparent",
+                    color: isActive ? "#800020" : "text.primary",
+                    borderLeft: isActive ? "4px solid #800020" : "none",
                     "&:hover": {
-                      bgcolor: isActive ? "rgba(220, 38, 38, 0.15)" : "rgba(220, 38, 38, 0.05)",
+                      bgcolor: isActive ? "rgba(128, 0, 32, 0.15)" : "rgba(128, 0, 32, 0.05)",
                       transform: "translateX(4px)",
                     },
                     transition: "all 0.2s",
@@ -230,7 +229,7 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
                   <ListItemIcon
                     sx={{
                       minWidth: 40,
-                      color: isActive ? "#dc2626" : "inherit",
+                      color: isActive ? "#800020" : "inherit",
                     }}
                   >
                     <Icon size={20} />
@@ -251,7 +250,7 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
                 sx={{
                   px: 2,
                   py: 1,
-                  color: "#dc2626",
+                  color: "#800020",
                   fontWeight: "bold",
                   fontSize: "0.75rem",
                   display: "block",
@@ -293,7 +292,7 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
                         <ListItemIcon
                           sx={{
                             minWidth: 40,
-                            color: isActive ? "#dc2626" : "inherit",
+                            color: isActive ? "#800020" : "inherit",
                           }}
                         >
                           <Icon size={20} />
@@ -327,7 +326,7 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
                       <ListItemIcon
                         sx={{
                           minWidth: 40,
-                          color: isActive ? "#dc2626" : "inherit",
+                          color: isActive ? "#800020" : "inherit",
                         }}
                       >
                         <Icon size={20} />
@@ -354,9 +353,9 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
             onClick={handleSwitchBackToAdmin}
             sx={{
               mb: 1,
-              bgcolor: "#dc2626",
+              bgcolor: "#800020",
               "&:hover": {
-                bgcolor: "#b91c1c",
+                bgcolor: "#600010",
               },
             }}
           >
@@ -369,11 +368,11 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
           startIcon={<LogOut size={20} />}
           onClick={handleLogout}
           sx={{
-            color: "#dc2626",
-            borderColor: "#dc2626",
+            color: "#800020",
+            borderColor: "#800020",
             "&:hover": {
-              borderColor: "#b91c1c",
-              bgcolor: "rgba(220, 38, 38, 0.05)",
+              borderColor: "#600010",
+              bgcolor: "rgba(128, 0, 32, 0.05)",
             },
           }}
         >
