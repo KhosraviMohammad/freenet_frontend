@@ -1,6 +1,6 @@
 'use client';
 
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, Controller, type SubmitHandler, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Dialog,
@@ -37,7 +37,7 @@ export default function CreatePointDialog() {
     reset,
     formState: { errors },
   } = useForm<CreatePointFormData>({
-    resolver: zodResolver(createPointFormSchema),
+    resolver: zodResolver(createPointFormSchema) as Resolver<CreatePointFormData>,
     defaultValues: {
       title: '',
       value: 0,
@@ -51,13 +51,13 @@ export default function CreatePointDialog() {
     reset();
   };
 
-  const onSubmit = async (data: CreatePointFormData) => {
+  const onSubmit: SubmitHandler<CreatePointFormData> = async (data) => {
     try {
       await createPoint({
         title: data.title,
         value: data.value,
         pointTypeId: data.pointTypeId,
-        isActive: data.isActive ?? true,
+        isActive: data.isActive,
       }).unwrap();
       
       toast.success('امتیاز با موفقیت ایجاد شد');
