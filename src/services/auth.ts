@@ -1,6 +1,8 @@
 import { apiClient } from './api';
 import { LoginRequest, LoginResponse, TokenStorage } from '@/interfaces';
 import { getPermissionsFromToken, getRoleFromToken, getUserIdFromToken } from '@/utils/jwt';
+import { store } from '@/store';
+import { setAuthTokens, setAuthUserData, clearAuth } from '@/store/actions/authActions';
 
 class AuthService {
   async login(credentials: LoginRequest): Promise<LoginResponse> {
@@ -10,6 +12,7 @@ class AuthService {
   storeTokens(tokens: TokenStorage, rememberMe: boolean = true): void {
     if (typeof window === 'undefined') return;
 
+    // Store in localStorage/sessionStorage for backward compatibility
     const storage = rememberMe ? localStorage : sessionStorage;
     storage.setItem('access_token', tokens.access_token);
     storage.setItem('refresh_token', tokens.refresh_token);
@@ -29,6 +32,14 @@ class AuthService {
       storage.setItem('user_id', userId);
     }
 
+    // Store in Redux store
+    store.dispatch(setAuthTokens(tokens));
+    store.dispatch(setAuthUserData({
+      permissions: permissions || [],
+      role: role || null,
+      userId: userId || null,
+    }));
+
     // Dispatch custom event to notify components
     window.dispatchEvent(new Event('permissionsUpdated'));
   }
@@ -36,6 +47,16 @@ class AuthService {
   getStoredTokens(): TokenStorage | null {
     if (typeof window === 'undefined') return null;
 
+    // Try to get from Redux store first
+    const state = store.getState();
+    if (state.auth?.access_token && state.auth?.refresh_token) {
+      return {
+        access_token: state.auth.access_token,
+        refresh_token: state.auth.refresh_token,
+      };
+    }
+
+    // Fallback to localStorage/sessionStorage for backward compatibility
     const accessToken = localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
     const refreshToken = localStorage.getItem('refresh_token') || sessionStorage.getItem('refresh_token');
 
@@ -49,12 +70,27 @@ class AuthService {
 
   isAuthenticated(): boolean {
     if (typeof window === 'undefined') return false;
+    
+    // Try to get from Redux store first
+    const state = store.getState();
+    if (state.auth?.isAuthenticated) {
+      return true;
+    }
+
+    // Fallback to localStorage/sessionStorage for backward compatibility
     return localStorage.getItem('isAuthenticated') === 'true' || sessionStorage.getItem('isAuthenticated') === 'true';
   }
 
   getPermissions(): string[] {
     if (typeof window === 'undefined') return [];
 
+    // Try to get from Redux store first
+    const state = store.getState();
+    if (state.auth?.user_permissions && state.auth.user_permissions.length > 0) {
+      return state.auth.user_permissions;
+    }
+
+    // Fallback to localStorage/sessionStorage for backward compatibility
     const permissions = localStorage.getItem('user_permissions') || sessionStorage.getItem('user_permissions');
     if (!permissions) return [];
 
@@ -67,11 +103,27 @@ class AuthService {
 
   getUserRole(): string | null {
     if (typeof window === 'undefined') return null;
+
+    // Try to get from Redux store first
+    const state = store.getState();
+    if (state.auth?.user_role) {
+      return state.auth.user_role;
+    }
+
+    // Fallback to localStorage/sessionStorage for backward compatibility
     return localStorage.getItem('user_role') || sessionStorage.getItem('user_role');
   }
 
   getUserId(): string | null {
     if (typeof window === 'undefined') return null;
+
+    // Try to get from Redux store first
+    const state = store.getState();
+    if (state.auth?.user_id) {
+      return state.auth.user_id;
+    }
+
+    // Fallback to localStorage/sessionStorage for backward compatibility
     return localStorage.getItem('user_id') || sessionStorage.getItem('user_id');
   }
 
@@ -93,6 +145,10 @@ class AuthService {
   logout(): void {
     if (typeof window === 'undefined') return;
 
+    // Clear Redux store
+    store.dispatch(clearAuth());
+
+    // Clear localStorage/sessionStorage for backward compatibility
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
     localStorage.removeItem('isAuthenticated');

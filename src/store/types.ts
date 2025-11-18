@@ -82,3 +82,27 @@ export const CONFIRMATION_DIALOG_INITIAL_STATE: ConfirmationDialogState = {
 export const OPEN_CONFIRMATION_DIALOG = 'OPEN_CONFIRMATION_DIALOG';
 export const CLOSE_CONFIRMATION_DIALOG = 'CLOSE_CONFIRMATION_DIALOG';
 
+// Auth types
+export interface AuthState {
+  access_token: string | null;
+  refresh_token: string | null;
+  isAuthenticated: boolean;
+  user_permissions: string[];
+  user_role: string | null;
+  user_id: string | null;
+}
+
+export const AUTH_INITIAL_STATE: AuthState = {
+  access_token: null,
+  refresh_token: null,
+  isAuthenticated: false,
+  user_permissions: [],
+  user_role: null,
+  user_id: null,
+};
+
+// Auth action types
+export const SET_AUTH_TOKENS = 'SET_AUTH_TOKENS';
+export const SET_AUTH_USER_DATA = 'SET_AUTH_USER_DATA';
+export const CLEAR_AUTH = 'CLEAR_AUTH';
+

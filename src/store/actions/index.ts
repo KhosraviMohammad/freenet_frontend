@@ -28,3 +28,6 @@ export {
 // Confirmation dialog actions
 export { openConfirmationDialog, closeConfirmationDialog } from './confirmationDialogActions';
 
+// Auth actions
+export { setAuthTokens, setAuthUserData, clearAuth } from './authActions';
+

@@ -3,42 +3,34 @@ import { parseValidationMessages, createError, AppError } from '@/utils/errors/a
 import { SYSTEM_ERRORS } from '@/utils/errors/registry'
 import { authService } from '@/services/auth'
 import type { FetchArgs, FetchBaseQueryError } from '@reduxjs/toolkit/query'
+import type { RootState } from '@/store'
 
 // Base URL configuration (same as api.ts)
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://freenetstaging.lotustel.ir';
 
-// Check if running locally (must be both development mode AND localhost)
-const isRunningLocally = (): boolean => {
-  if (process.env.NODE_ENV !== 'development') {
-    return false;
-  }
-  
-  if (typeof window !== 'undefined') {
-    const hostname = window.location.hostname;
-    return hostname === 'localhost' || hostname === '127.0.0.1';
-  }
-  
-  return true;
-};
 
-const API_BASE_URL = isRunningLocally()
-  ? '/api/proxy'  // Use Next.js proxy only when running locally
-  : BASE_URL;      // Use direct URL in production/staging
 
 
 const baseQuery = fetchBaseQuery({
-    baseUrl: API_BASE_URL,
-    credentials: 'include',
-    prepareHeaders: (headers) => {
+    baseUrl: BASE_URL,
+    // credentials: 'include',
+    prepareHeaders: (headers, { getState }) => {
         headers.set('Content-Type', 'application/json; charset=utf-8')
         headers.set('Accept', 'application/json; charset=utf-8')
 
-        // Get token from localStorage/sessionStorage
-        if (typeof window !== 'undefined') {
-            const token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
-            if (token) {
-                headers.set('Authorization', `Bearer ${token}`)
-            }
+        // Try to get token from Redux store first
+        const state = getState() as RootState;
+        let token: string | null = null;
+        
+        if (state.auth?.access_token) {
+            token = state.auth.access_token;
+        } else if (typeof window !== 'undefined') {
+            // Fallback to localStorage/sessionStorage for backward compatibility
+            token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
+        }
+
+        if (token) {
+            headers.set('Authorization', `Bearer ${token}`)
         }
 
         return headers
