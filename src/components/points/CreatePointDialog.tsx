@@ -11,7 +11,7 @@ import {
   TextField,
   FormControlLabel,
   Switch,
-  MenuItem,
+  Autocomplete,
   Box,
   CircularProgress,
   Typography,
@@ -19,6 +19,7 @@ import {
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
 import { closeCreatePointDialog } from '@/store/actions';
 import { useCreatePointMutation } from '@/store/api/points';
+import { useGetPointTypesQuery } from '@/store/api/pointTypes';
 import { toast } from 'sonner';
 import { createPointFormSchema, type CreatePointFormData } from '@/schemas/createPoint';
 
@@ -27,6 +28,8 @@ export default function CreatePointDialog() {
   const { createDialogOpen } = useAppSelector((state) => state.points);
   
   const [createPoint, { isLoading: isCreating }] = useCreatePointMutation();
+  const { data: pointTypesResponse } = useGetPointTypesQuery({ limit: 1000 });
+  const pointTypes = pointTypesResponse?.data || [];
   
   const {
     control,
@@ -135,19 +138,32 @@ export default function CreatePointDialog() {
               name="pointTypeId"
               control={control}
               render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="نوع امتیاز"
-                  variant="outlined"
-                  fullWidth
-                  size="small"
-                  error={!!errors.pointTypeId}
-                  helperText={errors.pointTypeId?.message}
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      borderRadius: 1,
-                    },
+                <Autocomplete
+                  options={pointTypes}
+                  getOptionLabel={(option) => option.title || ''}
+                  isOptionEqualToValue={(option, value) => option.id === value.id}
+                  value={pointTypes.find(pt => pt.id === field.value) || null}
+                  onChange={(_, newValue) => {
+                    field.onChange(newValue?.id || '');
                   }}
+                  fullWidth
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="نوع امتیاز"
+                      variant="outlined"
+                      size="small"
+                      error={!!errors.pointTypeId}
+                      helperText={errors.pointTypeId?.message}
+                      sx={{
+                        '& .MuiOutlinedInput-root': {
+                          borderRadius: 1,
+                        },
+                      }}
+                    />
+                  )}
+                  noOptionsText="نوع امتیازی یافت نشد"
+                  loadingText="در حال بارگذاری..."
                 />
               )}
             />

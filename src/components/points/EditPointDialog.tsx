@@ -12,7 +12,7 @@ import {
   TextField,
   FormControlLabel,
   Switch,
-  MenuItem,
+  Autocomplete,
   Box,
   CircularProgress,
   Typography,
@@ -20,6 +20,7 @@ import {
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { closeEditPointDialog } from "@/store/actions";
 import { useGetPointQuery, useUpdatePointMutation } from "@/store/api/points";
+import { useGetPointTypesQuery } from "@/store/api/pointTypes";
 import { toast } from "sonner";
 import { pointFormSchema, type PointFormData } from "@/schemas/point";
 
@@ -34,6 +35,8 @@ export default function EditPointDialog() {
   });
 
   const [updatePoint, { isLoading: isUpdating }] = useUpdatePointMutation();
+  const { data: pointTypesResponse } = useGetPointTypesQuery({ limit: 1000 });
+  const pointTypes = pointTypesResponse?.data || [];
 
   const {
     control,
@@ -165,26 +168,33 @@ export default function EditPointDialog() {
                 name="pointTypeId"
                 control={control}
                 render={({ field }) => (
-                  <TextField
-                    {...field}
-                    label="نوع امتیاز"
-                    variant="outlined"
-                    fullWidth
-                    size="small"
-                    select
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: 1,
-                      },
+                  <Autocomplete
+                    options={pointTypes}
+                    getOptionLabel={(option) => option.title || ''}
+                    isOptionEqualToValue={(option, value) => option.id === value.id}
+                    value={pointTypes.find(pt => pt.id === field.value) || null}
+                    onChange={(_, newValue) => {
+                      field.onChange(newValue?.id || '');
                     }}
-                  >
-                    <MenuItem value="">بدون نوع</MenuItem>
-                    {point?.pointType && (
-                      <MenuItem value={point.pointType.id}>
-                        {point.pointType.title}
-                      </MenuItem>
+                    fullWidth
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        label="نوع امتیاز"
+                        variant="outlined"
+                        size="small"
+                        error={!!errors.pointTypeId}
+                        helperText={errors.pointTypeId?.message}
+                        sx={{
+                          "& .MuiOutlinedInput-root": {
+                            borderRadius: 1,
+                          },
+                        }}
+                      />
                     )}
-                  </TextField>
+                    noOptionsText="نوع امتیازی یافت نشد"
+                    loadingText="در حال بارگذاری..."
+                  />
                 )}
               />
 
