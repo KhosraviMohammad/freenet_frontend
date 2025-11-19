@@ -35,9 +35,9 @@ export function getReadableError(err: unknown): string | null {
   if (!appErr) return null;
   switch (appErr.key) {
     case 'INTERNAL_SERVER_ERROR':
-      return 'Server error. Please try again later.';
+      return 'خطای سرور. لطفا دوباره تلاش کنید.';
     default:
-      return appErr.message || 'Unexpected error.';
+      return appErr.message || 'خطای غیرمنتظره. لطفا دوباره تلاش کنید.';
   }
 }
 
@@ -73,3 +73,19 @@ export function isErrorGroup(err: unknown, groupErrors: Record<string, ErrorDefi
   }
   return false;
 }
+
+
+
+export function convertBusinessError(error: unknown, errorGroup: Record<string, ErrorDefinition>): ErrorDefinition | null {
+  const appError = extractAppError(error);
+  if (!appError) return null;
+  
+  if (appError.key === SYSTEM_ERRORS.BUSINESS_ERROR.key) {
+    const extra = appError.extra as { backend?: { key?: string } } | undefined;
+    const backendKey = extra?.backend?.key;
+    if (backendKey && backendKey in errorGroup) {
+      return errorGroup[backendKey as keyof typeof errorGroup];
+    }
+  }
+  return null;
+};

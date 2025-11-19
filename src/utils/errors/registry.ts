@@ -6,35 +6,27 @@ export interface ErrorDefinition {
 export const SYSTEM_ERRORS: Record<string, ErrorDefinition> = {
   VALIDATION_ERROR: {
     key: 'VALIDATION_ERROR',
-    message: 'Some fields were not entered correctly',
+    message: 'بعضی از فیلدها به درستی وارد نشده اند',
   },
   UNAUTHORIZED: {
     key: 'UNAUTHORIZED',
-    message: 'You need to login',
+    message: 'باید وارد سایت شوید',
   },
   INTERNAL_SERVER_ERROR: {
     key: 'INTERNAL_SERVER_ERROR',
-    message: 'Internal server error',
+    message: 'خطای سرور. لطفا دوباره تلاش کنید.',
   },
   FETCH_ERROR: {
     key: 'FETCH_ERROR',
-    message: 'Network error, check your internet connection',
+    message: 'خطای شبکه. لطفا اتصال شبکه خود را بررسی کنید.',
   },
   UNKNOWN: {
     key: 'UNKNOWN',
-    message: 'An unexpected error occurred',
+    message: 'خطای غیرمنتظره. لطفا دوباره تلاش کنید.',
   },
 
   BUSINESS_ERROR: {
     key: 'BUSINESS_ERROR',
-    message: 'one the business rules was violated',
-  },
-};
-
-
-export const POLICY_ERRORS: Record<string, ErrorDefinition> = {
-  POLICY_NOT_FOUND: {
-    key: 'POLICY_NOT_FOUND',
-    message: 'Policy not found',
+    message: 'یکی از قوانین بیسینس پیروی نشده است',
   },
 };

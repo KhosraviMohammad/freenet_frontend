@@ -17,7 +17,7 @@ import rewardsReducer from './reducers/rewards';
 
 // Import RTK Query APIs (add your APIs here when needed)
 // import { authApi } from './api/auth';
-import { pointsApi } from './api/points';
+import { pointsApi } from './api/points/points';
 import { pointTypesApi } from './api/pointTypes';
 import { rewardsApi } from './api/rewards';
 

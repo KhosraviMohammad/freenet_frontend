@@ -21,10 +21,13 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { closeEditPointDialog } from "@/store/actions";
-import { useGetPointQuery, useUpdatePointMutation } from "@/store/api/points";
+import { useGetPointQuery, useUpdatePointMutation } from "@/store/api/points/points";
 import { useGetPointTypesQuery } from "@/store/api/pointTypes";
 import { toast } from "sonner";
 import { pointFormSchema, type PointFormData } from "@/schemas/point";
+import { SYSTEM_ERRORS } from "@/utils/errors/registry";
+import { convertBusinessError, getReadableError } from "@/utils/errors/appErrors";
+import { POINT_ERRORS } from "@/store/api/points/errors";
 
 export default function EditPointDialog() {
   const dispatch = useAppDispatch();
@@ -32,13 +35,37 @@ export default function EditPointDialog() {
     (state) => state.points
   );
 
-  const { data: point, isLoading } = useGetPointQuery(selectedPoint || "", {
+  const pointStateQuery = useGetPointQuery(selectedPoint || "", {
     skip: !selectedPoint,
   });
 
-  const [updatePoint, { isLoading: isUpdating }] = useUpdatePointMutation();
-  const { data: pointTypesResponse } = useGetPointTypesQuery({ limit: 1000 });
-  const pointTypes = pointTypesResponse?.data || [];
+  const [updatePoint, pointStateUpdateMutation] = useUpdatePointMutation();
+  const isUpdating = pointStateUpdateMutation.isLoading;
+  const pointTypesStateQuery = useGetPointTypesQuery({ limit: 1000 });
+  const pointTypes = pointTypesStateQuery.data?.data ?? [];
+
+  useEffect(() => {
+    if (pointStateQuery.error) {
+      const errorData = convertBusinessError(pointStateQuery.error, POINT_ERRORS);
+      const errorMessage = getReadableError(errorData || pointStateQuery.error);
+      toast.error(errorMessage || SYSTEM_ERRORS.UNKNOWN.message);
+    }
+  }, [pointStateQuery.isError]);
+
+  useEffect(() => {
+    if (pointStateUpdateMutation.error) {
+      const errorData = convertBusinessError(pointStateUpdateMutation.error, POINT_ERRORS);
+      const errorMessage = getReadableError(errorData || pointStateUpdateMutation.error);
+      toast.error(errorMessage || SYSTEM_ERRORS.UNKNOWN.message);
+    }
+  }, [pointStateUpdateMutation.isError]);
+
+  useEffect(() => {
+    if (pointTypesStateQuery.error) {
+      const errorMessage = getReadableError(pointTypesStateQuery.error);
+      toast.error(errorMessage || SYSTEM_ERRORS.UNKNOWN.message);
+    }
+  }, [pointTypesStateQuery.isError]);
 
   const {
     control,
@@ -56,15 +83,15 @@ export default function EditPointDialog() {
   });
 
   useEffect(() => {
-    if (point) {
+    if (pointStateQuery.data) {
       reset({
-        title: point.title || "",
-        value: point.value || 0,
-        pointTypeId: point.pointTypeId || "",
-        isActive: point.isActive ?? true,
+        title: pointStateQuery.data.title || "",
+        value: pointStateQuery.data.value || 0,
+        pointTypeId: pointStateQuery.data.pointTypeId || "",
+        isActive: pointStateQuery.data.isActive ?? true,
       });
     }
-  }, [point, reset]);
+  }, [pointStateQuery.data, reset]);
 
   const handleClose = () => {
     dispatch(closeEditPointDialog());
@@ -80,7 +107,7 @@ export default function EditPointDialog() {
         data: {
           title: data.title,
           value: data.value,
-          pointTypeId: data.pointTypeId || undefined,
+          pointTypeId: data.pointTypeId,
           isActive: data.isActive,
         },
       }).unwrap();
@@ -88,8 +115,9 @@ export default function EditPointDialog() {
       toast.success("امتیاز با موفقیت بروزرسانی شد");
       handleClose();
     } catch (error) {
-      console.error("Error updating point:", error);
-      toast.error("خطا در بروزرسانی امتیاز");
+      const errorData = convertBusinessError(error, POINT_ERRORS);
+      const errorMessage = getReadableError(errorData || error);
+      toast.error(errorMessage || SYSTEM_ERRORS.UNKNOWN.message);
     }
   };
 
@@ -148,7 +176,7 @@ export default function EditPointDialog() {
             minHeight: 0,
           }}
         >
-          {isLoading ? (
+          {pointStateQuery.isLoading ? (
             <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
               <CircularProgress size={32} />
             </Box>
@@ -284,7 +312,7 @@ export default function EditPointDialog() {
           <Button
             type="submit"
             variant="contained"
-            disabled={isLoading || isUpdating}
+            disabled={isUpdating}
             sx={{
               bgcolor: "#800020",
               "&:hover": {
@@ -292,7 +320,7 @@ export default function EditPointDialog() {
               },
             }}
           >
-            {isUpdating ? (
+            {pointStateQuery.isLoading || isUpdating ? (
               <CircularProgress size={20} color="inherit" />
             ) : (
               "ذخیره"

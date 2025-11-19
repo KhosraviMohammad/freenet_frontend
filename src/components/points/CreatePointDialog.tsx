@@ -20,19 +20,32 @@ import {
 import CloseIcon from '@mui/icons-material/Close';
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
 import { closeCreatePointDialog } from '@/store/actions';
-import { useCreatePointMutation } from '@/store/api/points';
+import { useCreatePointMutation } from '@/store/api/points/points';
 import { useGetPointTypesQuery } from '@/store/api/pointTypes';
 import { toast } from 'sonner';
 import { createPointFormSchema, type CreatePointFormData } from '@/schemas/createPoint';
+import { convertBusinessError, getReadableError } from '@/utils/errors/appErrors';
+import { SYSTEM_ERRORS } from '@/utils/errors/registry';
+import { POINT_ERRORS } from '@/store/api/points/errors';
+import { useEffect } from 'react';
+
+
 
 export default function CreatePointDialog() {
   const dispatch = useAppDispatch();
   const { createDialogOpen } = useAppSelector((state) => state.points);
   
   const [createPoint, { isLoading: isCreating }] = useCreatePointMutation();
-  const { data: pointTypesResponse } = useGetPointTypesQuery({ limit: 1000 });
-  const pointTypes = pointTypesResponse?.data || [];
+  const pointTypesStateQuery = useGetPointTypesQuery({ limit: 20 });
+  const pointTypes = pointTypesStateQuery.data?.data ?? [];
   
+  useEffect(() => {
+    if (pointTypesStateQuery.error) {
+      const errorMessage = getReadableError(pointTypesStateQuery.error);
+      toast.error(errorMessage || SYSTEM_ERRORS.UNKNOWN.message);
+    }
+  }, [pointTypesStateQuery.error]);
+
   const {
     control,
     handleSubmit,
@@ -65,8 +78,9 @@ export default function CreatePointDialog() {
       toast.success('امتیاز با موفقیت ایجاد شد');
       handleClose();
     } catch (error) {
-      console.error('Error creating point:', error);
-      toast.error('خطا در ایجاد امتیاز');
+      const errorData = convertBusinessError(error, POINT_ERRORS);
+      const errorMessage = getReadableError(errorData || error);
+      toast.error(errorMessage || SYSTEM_ERRORS.UNKNOWN.message);
     }
   };
 

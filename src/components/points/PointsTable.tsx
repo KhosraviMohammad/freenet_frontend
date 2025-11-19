@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { GetPointsRequest, Point } from "@/interfaces/point";
-import { useGetPointsQuery, useDeletePointMutation } from "@/store/api/points";
+import { useGetPointsQuery, useDeletePointMutation } from "@/store/api/points/points";
 import { useAppDispatch } from "@/store/hooks";
 import {
   openEditPointDialog,
@@ -33,6 +33,8 @@ import EditPointDialog from "./EditPointDialog";
 import CreatePointDialog from "./CreatePointDialog";
 import ConfirmationDialog from "@/components/global/ConfirmationDialog";
 import { Search } from "@mui/icons-material";
+import { SYSTEM_ERRORS } from "@/utils/errors/registry";
+import { getReadableError } from "@/utils/errors/appErrors";
 
 export default function PointsTable() {
   const dispatch = useAppDispatch();
@@ -56,8 +58,8 @@ export default function PointsTable() {
 
   useEffect(() => {
     if (error) {
-      console.log("Error loading points:", error);
-      toast.error("خطا در بارگذاری امتیازات");
+      const errorMessage = getReadableError(error);
+      toast.error(errorMessage || SYSTEM_ERRORS.UNKNOWN.message);
     }
   }, [error]);
 
