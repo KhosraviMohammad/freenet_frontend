@@ -12,7 +12,9 @@ import {
   Box,
   CircularProgress,
   Typography,
+  IconButton,
 } from '@mui/material';
+import CloseIcon from '@mui/icons-material/Close';
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
 import { closeEditRewardDialog } from '@/store/actions';
 import { useGetRewardQuery, useUpdateRewardMutation } from '@/store/api/rewards';
@@ -117,17 +119,51 @@ export default function EditRewardDialog() {
         sx: {
           borderRadius: 2,
           maxHeight: '90vh',
+          display: 'flex',
+          flexDirection: 'column',
         },
       }}
     >
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <DialogTitle sx={{ pb: 2, borderBottom: 1, borderColor: 'divider' }}>
+      <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+        <DialogTitle 
+          sx={{ 
+            pb: 2, 
+            borderBottom: 1, 
+            borderColor: 'divider',
+            position: 'sticky',
+            top: 0,
+            bgcolor: 'background.paper',
+            zIndex: 1,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
           <Typography component="span" variant="h6" fontWeight="bold">
             ویرایش جایزه
           </Typography>
+          <IconButton
+            onClick={handleClose}
+            size="small"
+            sx={{
+              color: 'text.secondary',
+              '&:hover': {
+                bgcolor: 'action.hover',
+              },
+            }}
+          >
+            <CloseIcon />
+          </IconButton>
         </DialogTitle>
         
-        <DialogContent sx={{ pt: 3, overflowY: 'auto' }}>
+        <DialogContent 
+          sx={{ 
+            pt: 3, 
+            overflowY: 'auto',
+            flex: 1,
+            minHeight: 0,
+          }}
+        >
           {isLoading ? (
             <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
               <CircularProgress size={32} />
@@ -140,7 +176,18 @@ export default function EditRewardDialog() {
           )}
         </DialogContent>
         
-        <DialogActions sx={{ px: 3, py: 2, borderTop: 1, borderColor: 'divider' }}>
+        <DialogActions 
+          sx={{ 
+            px: 3, 
+            py: 2, 
+            borderTop: 1, 
+            borderColor: 'divider',
+            position: 'sticky',
+            bottom: 0,
+            bgcolor: 'background.paper',
+            zIndex: 1,
+          }}
+        >
           <Button
             onClick={handleClose}
             variant="outlined"

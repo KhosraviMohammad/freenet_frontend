@@ -16,7 +16,9 @@ import {
   Box,
   CircularProgress,
   Typography,
+  IconButton,
 } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { closeEditPointDialog } from "@/store/actions";
 import { useGetPointQuery, useUpdatePointMutation } from "@/store/api/points";
@@ -100,24 +102,59 @@ export default function EditPointDialog() {
       PaperProps={{
         sx: {
           borderRadius: 2,
+          maxHeight: '90vh',
+          display: 'flex',
+          flexDirection: 'column',
         },
       }}
     >
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <DialogTitle sx={{ pb: 2, borderBottom: 1, borderColor: "divider" }}>
+      <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+        <DialogTitle 
+          sx={{ 
+            pb: 2, 
+            borderBottom: 1, 
+            borderColor: "divider",
+            position: 'sticky',
+            top: 0,
+            bgcolor: 'background.paper',
+            zIndex: 10,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
           <Typography component="span" variant="h6" fontWeight="bold">
             ویرایش امتیاز
           </Typography>
+          <IconButton
+            onClick={handleClose}
+            size="small"
+            sx={{
+              color: 'text.secondary',
+              '&:hover': {
+                bgcolor: 'action.hover',
+              },
+            }}
+          >
+            <CloseIcon />
+          </IconButton>
         </DialogTitle>
 
-        <DialogContent>
+        <DialogContent 
+          sx={{ 
+            pt: 3, 
+            overflowY: 'auto',
+            flex: 1,
+            minHeight: 0,
+          }}
+        >
           {isLoading ? (
             <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
               <CircularProgress size={32} />
             </Box>
           ) : (
             <Box
-              sx={{ display: "flex", flexDirection: "column", gap: 3, pt: 3 }}
+              sx={{ display: "flex", flexDirection: "column", gap: 3 }}
             >
               <Controller
                 name="title"
@@ -219,7 +256,16 @@ export default function EditPointDialog() {
         </DialogContent>
 
         <DialogActions
-          sx={{ px: 3, py: 2, borderTop: 1, borderColor: "divider" }}
+          sx={{ 
+            px: 3, 
+            py: 2, 
+            borderTop: 1, 
+            borderColor: "divider",
+            position: 'sticky',
+            bottom: 0,
+            bgcolor: 'background.paper',
+            zIndex: 1,
+          }}
         >
           <Button
             onClick={handleClose}
