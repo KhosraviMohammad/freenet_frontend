@@ -31,3 +31,11 @@ export { openConfirmationDialog, closeConfirmationDialog } from './confirmationD
 // Auth actions
 export { setAuthTokens, setAuthUserData, clearAuth } from './authActions';
 
+// Rewards actions
+export {
+  openCreateRewardDialog,
+  closeCreateRewardDialog,
+  openEditRewardDialog,
+  closeEditRewardDialog,
+} from './rewardsActions';
+

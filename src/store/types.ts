@@ -106,3 +106,22 @@ export const SET_AUTH_TOKENS = 'SET_AUTH_TOKENS';
 export const SET_AUTH_USER_DATA = 'SET_AUTH_USER_DATA';
 export const CLEAR_AUTH = 'CLEAR_AUTH';
 
+// Rewards types
+export interface RewardsState {
+  editDialogOpen: boolean;
+  createDialogOpen: boolean;
+  selectedReward: string | null;
+}
+
+export const REWARDS_INITIAL_STATE: RewardsState = {
+  editDialogOpen: false,
+  createDialogOpen: false,
+  selectedReward: null,
+};
+
+// Rewards action types
+export const OPEN_EDIT_REWARD_DIALOG = 'OPEN_EDIT_REWARD_DIALOG';
+export const CLOSE_EDIT_REWARD_DIALOG = 'CLOSE_EDIT_REWARD_DIALOG';
+export const OPEN_CREATE_REWARD_DIALOG = 'OPEN_CREATE_REWARD_DIALOG';
+export const CLOSE_CREATE_REWARD_DIALOG = 'CLOSE_CREATE_REWARD_DIALOG';
+

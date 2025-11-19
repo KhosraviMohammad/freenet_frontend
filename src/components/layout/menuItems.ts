@@ -145,7 +145,7 @@ export const serviceItems: MenuItem[] = [
     showIfHasAnyPermission: true,
   },
   {
-    title: "پاداش",
+    title: "جوایز",
     icon: Gift,
     path: "/admin/reward",
     showIfHasAnyPermission: true,
