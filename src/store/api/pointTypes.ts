@@ -12,9 +12,11 @@ export interface UpdatePointTypeRequest {
   isActive?: boolean;
 }
 
+
+
 export const pointTypesApi = createApi({
   reducerPath: 'pointTypesApi',
-  baseQuery: baseQueryWithReauth,
+  baseQuery: baseQueryWithReauth(process.env.NEXT_PUBLIC_POINT_SERVICE_BASE_URL),
   tagTypes: ['PointTypes'],
   endpoints: (builder) => ({
     getPointTypes: builder.query<GetPointTypesResponse, GetPointTypesRequest | void>({
@@ -30,7 +32,7 @@ export const pointTypesApi = createApi({
         }
         
         const queryString = queryParams.toString();
-        const url = queryString ? `/api/point/point-types?${queryString}` : `/api/point/point-types`;
+        const url = queryString ? `point-types?${queryString}` : `point-types`;
         
         return { url };
       },
@@ -38,19 +40,19 @@ export const pointTypesApi = createApi({
     }),
     createPointType: builder.mutation<PointType, CreatePointTypeRequest>({
       query: (data) => ({
-        url: '/api/point/point-types',
+        url: 'point-types',
         method: 'POST',
         body: data,
       }),
       invalidatesTags: ['PointTypes'],
     }),
     getPointType: builder.query<PointType, string>({
-      query: (id) => `/api/point/point-types/${id}`,
+      query: (id) => `point-types/${id}`,
       providesTags: (result, error, id) => [{ type: 'PointTypes', id }],
     }),
     updatePointType: builder.mutation<PointType, { id: string; data: UpdatePointTypeRequest }>({
       query: ({ id, data }) => ({
-        url: `/api/point/point-types/${id}`,
+        url: `point-types/${id}`,
         method: 'PATCH',
         body: data,
       }),
@@ -58,7 +60,7 @@ export const pointTypesApi = createApi({
     }),
     deletePointType: builder.mutation<void, string>({
       query: (id) => ({
-        url: `/api/point/point-types/${id}`,
+        url: `point-types/${id}`,
         method: 'DELETE',
       }),
       invalidatesTags: ['PointTypes'],

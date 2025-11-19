@@ -1,4 +1,4 @@
-import { Typography, Chip, IconButton, Box } from '@mui/material';
+import { Typography, IconButton, Box } from '@mui/material';
 import { Edit, Trash2 } from 'lucide-react';
 import { PointType } from '@/interfaces/point';
 
@@ -7,19 +7,6 @@ export interface PointTypesTableColumn {
   label: string;
   render: (pointType: PointType, onEdit?: (pointType: PointType) => void, onDelete?: (pointType: PointType) => void) => React.ReactNode;
 }
-
-const getStatusBadge = (isActive: boolean) => {
-  return (
-    <Chip
-      label={isActive ? 'فعال' : 'غیرفعال'}
-      color={isActive ? 'success' : 'default'}
-      size="small"
-      sx={{
-        fontWeight: 'medium',
-      }}
-    />
-  );
-};
 
 export const pointTypesTableColumns: PointTypesTableColumn[] = [
   {
@@ -30,11 +17,6 @@ export const pointTypesTableColumns: PointTypesTableColumn[] = [
         {pointType.title}
       </Typography>
     ),
-  },
-  {
-    key: 'isActive',
-    label: 'وضعیت',
-    render: (pointType: PointType) => getStatusBadge(pointType.isActive),
   },
   {
     key: 'actions',

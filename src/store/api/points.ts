@@ -4,21 +4,21 @@ import { baseQueryWithReauth } from './baseApi';
 
 export interface CreatePointRequest {
   title: string;
-  value?: number;
+  value: number;
   pointTypeId: string;
-  isActive?: boolean;
+  isActive: boolean;
 }
 
 export interface UpdatePointRequest {
-  title?: string;
-  value?: number;
-  pointTypeId?: string;
-  isActive?: boolean;
+  title: string;
+  value: number;
+  pointTypeId: string;
+  isActive: boolean;
 }
 
 export const pointsApi = createApi({
   reducerPath: 'pointsApi',
-  baseQuery: baseQueryWithReauth,
+  baseQuery: baseQueryWithReauth(process.env.NEXT_PUBLIC_POINT_SERVICE_BASE_URL),
   tagTypes: ['Points'],
   endpoints: (builder) => ({
     getPoints: builder.query<GetPointsResponse, GetPointsRequest | void>({
@@ -34,7 +34,7 @@ export const pointsApi = createApi({
         }
         
         const queryString = queryParams.toString();
-        const url = queryString ? `/api/point/points?${queryString}` : `/api/point/points`;
+        const url = queryString ? `points?${queryString}` : `points`;
         
         return { url };
       },
@@ -42,19 +42,19 @@ export const pointsApi = createApi({
     }),
     createPoint: builder.mutation<Point, CreatePointRequest>({
       query: (data) => ({
-        url: '/api/point/points',
+        url: 'points',
         method: 'POST',
         body: data,
       }),
       invalidatesTags: ['Points'],
     }),
     getPoint: builder.query<Point, string>({
-      query: (id) => `/api/point/points/${id}`,
+      query: (id) => `points/${id}`,
       providesTags: (result, error, id) => [{ type: 'Points', id }],
     }),
     updatePoint: builder.mutation<Point, { id: string; data: UpdatePointRequest }>({
       query: ({ id, data }) => ({
-        url: `/api/point/points/${id}`,
+        url: `points/${id}`,
         method: 'PATCH',
         body: data,
       }),
@@ -62,7 +62,7 @@ export const pointsApi = createApi({
     }),
     deletePoint: builder.mutation<void, string>({
       query: (id) => ({
-        url: `/api/point/points/${id}`,
+        url: `points/${id}`,
         method: 'DELETE',
       }),
       invalidatesTags: ['Points'],
