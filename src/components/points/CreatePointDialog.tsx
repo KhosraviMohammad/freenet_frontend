@@ -11,7 +11,6 @@ import {
   TextField,
   FormControlLabel,
   Switch,
-  Autocomplete,
   Box,
   CircularProgress,
   Typography,
@@ -28,6 +27,8 @@ import { convertBusinessError, getReadableError } from '@/utils/errors/appErrors
 import { SYSTEM_ERRORS } from '@/utils/errors/registry';
 import { POINT_ERRORS } from '@/store/api/points/errors';
 import { useEffect } from 'react';
+import SearchableAutocomplete from '@/components/global/SearchableAutocomplete';
+import { PointType } from '@/interfaces/point';
 
 
 
@@ -36,15 +37,6 @@ export default function CreatePointDialog() {
   const { createDialogOpen } = useAppSelector((state) => state.points);
   
   const [createPoint, { isLoading: isCreating }] = useCreatePointMutation();
-  const pointTypesStateQuery = useGetPointTypesQuery({ limit: 20 });
-  const pointTypes = pointTypesStateQuery.data?.data ?? [];
-  
-  useEffect(() => {
-    if (pointTypesStateQuery.error) {
-      const errorMessage = getReadableError(pointTypesStateQuery.error);
-      toast.error(errorMessage || SYSTEM_ERRORS.UNKNOWN.message);
-    }
-  }, [pointTypesStateQuery.error]);
 
   const {
     control,
@@ -189,32 +181,21 @@ export default function CreatePointDialog() {
               name="pointTypeId"
               control={control}
               render={({ field }) => (
-                <Autocomplete
-                  options={pointTypes}
+                <SearchableAutocomplete<PointType>
+                  useQuery={useGetPointTypesQuery}
                   getOptionLabel={(option) => option.title || ''}
                   isOptionEqualToValue={(option, value) => option.id === value.id}
-                  value={pointTypes.find(pt => pt.id === field.value) || null}
-                  onChange={(_, newValue) => {
-                    field.onChange(newValue?.id || '');
+                  valueId={field.value ? field.value : null}
+                  onChange={(newValue) => {
+                    field.onChange(newValue ? newValue.id : '');
                   }}
-                  fullWidth
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      label="نوع امتیاز"
-                      variant="outlined"
-                      size="small"
-                      error={!!errors.pointTypeId}
-                      helperText={errors.pointTypeId?.message}
-                      sx={{
-                        '& .MuiOutlinedInput-root': {
-                          borderRadius: 1,
-                        },
-                      }}
-                    />
-                  )}
+                  label="نوع امتیاز"
+                  error={!!errors.pointTypeId}
+                  helperText={errors.pointTypeId?.message}
+                  searchPlaceholder="جستجوی نوع امتیاز..."
                   noOptionsText="نوع امتیازی یافت نشد"
                   loadingText="در حال بارگذاری..."
+                  limit={100}
                 />
               )}
             />

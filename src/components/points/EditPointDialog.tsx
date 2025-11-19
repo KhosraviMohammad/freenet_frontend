@@ -12,7 +12,6 @@ import {
   TextField,
   FormControlLabel,
   Switch,
-  Autocomplete,
   Box,
   CircularProgress,
   Typography,
@@ -28,6 +27,8 @@ import { pointFormSchema, type PointFormData } from "@/schemas/point";
 import { SYSTEM_ERRORS } from "@/utils/errors/registry";
 import { convertBusinessError, getReadableError } from "@/utils/errors/appErrors";
 import { POINT_ERRORS } from "@/store/api/points/errors";
+import SearchableAutocomplete from "@/components/global/SearchableAutocomplete";
+import { PointType } from "@/interfaces/point";
 
 export default function EditPointDialog() {
   const dispatch = useAppDispatch();
@@ -41,8 +42,6 @@ export default function EditPointDialog() {
 
   const [updatePoint, pointStateUpdateMutation] = useUpdatePointMutation();
   const isUpdating = pointStateUpdateMutation.isLoading;
-  const pointTypesStateQuery = useGetPointTypesQuery({ limit: 1000 });
-  const pointTypes = pointTypesStateQuery.data?.data ?? [];
 
   useEffect(() => {
     if (pointStateQuery.error) {
@@ -59,13 +58,6 @@ export default function EditPointDialog() {
       toast.error(errorMessage || SYSTEM_ERRORS.UNKNOWN.message);
     }
   }, [pointStateUpdateMutation.isError]);
-
-  useEffect(() => {
-    if (pointTypesStateQuery.error) {
-      const errorMessage = getReadableError(pointTypesStateQuery.error);
-      toast.error(errorMessage || SYSTEM_ERRORS.UNKNOWN.message);
-    }
-  }, [pointTypesStateQuery.isError]);
 
   const {
     control,
@@ -233,32 +225,21 @@ export default function EditPointDialog() {
                 name="pointTypeId"
                 control={control}
                 render={({ field }) => (
-                  <Autocomplete
-                    options={pointTypes}
+                  <SearchableAutocomplete<PointType>
+                    useQuery={useGetPointTypesQuery}
                     getOptionLabel={(option) => option.title || ''}
                     isOptionEqualToValue={(option, value) => option.id === value.id}
-                    value={pointTypes.find(pt => pt.id === field.value) || null}
-                    onChange={(_, newValue) => {
-                      field.onChange(newValue?.id || '');
+                    valueId={field.value ? field.value : null}
+                    onChange={(newValue) => {
+                      field.onChange(newValue ? newValue.id : '');
                     }}
-                    fullWidth
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        label="نوع امتیاز"
-                        variant="outlined"
-                        size="small"
-                        error={!!errors.pointTypeId}
-                        helperText={errors.pointTypeId?.message}
-                        sx={{
-                          "& .MuiOutlinedInput-root": {
-                            borderRadius: 1,
-                          },
-                        }}
-                      />
-                    )}
+                    label="نوع امتیاز"
+                    error={!!errors.pointTypeId}
+                    helperText={errors.pointTypeId?.message}
+                    searchPlaceholder="جستجوی نوع امتیاز..."
                     noOptionsText="نوع امتیازی یافت نشد"
                     loadingText="در حال بارگذاری..."
+                    limit={100}
                   />
                 )}
               />
