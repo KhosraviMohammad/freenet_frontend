@@ -95,6 +95,10 @@ function makeStore() {
                 'meta.baseQueryMeta.request', // Ignore Request object in RTK Query meta
                 'meta.baseQueryMeta.response', // Ignore Response object in RTK Query meta
               ],
+              ignoredPaths: [
+                'confirmationDialog.onConfirm', // Ignore callback functions in confirmation dialog state
+                'confirmationDialog.onCancel', // Ignore callback functions in confirmation dialog state
+              ],
             },
           }).concat(...rtkQueryMiddleware),
       });
@@ -115,7 +119,21 @@ function makeStore() {
     reducer: rootReducer,
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware({
-        serializableCheck: false,
+        serializableCheck: {
+          ignoredActions: [
+            'OPEN_CONFIRMATION_DIALOG', // Allow non-serializable callbacks in confirmation dialog
+          ],
+          ignoredActionPaths: [
+            'payload.onConfirm', 
+            'payload.onCancel',
+            'meta.baseQueryMeta.request', // Ignore Request object in RTK Query meta
+            'meta.baseQueryMeta.response', // Ignore Response object in RTK Query meta
+          ],
+          ignoredPaths: [
+            'confirmationDialog.onConfirm', // Ignore callback functions in confirmation dialog state
+            'confirmationDialog.onCancel', // Ignore callback functions in confirmation dialog state
+          ],
+        },
       }).concat(...rtkQueryMiddleware),
   });
 
