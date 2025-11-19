@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+// Enums
 export enum RewardStatus {
   PENDING = 'PENDING',
   ACTIVE = 'ACTIVE',
@@ -21,7 +22,7 @@ export enum RewardConfigMetadataField {
 }
 
 // Schema for Reward Config Field
-const rewardConfigFieldSchema = z.object({
+export const rewardConfigFieldSchema = z.object({
   type: z.nativeEnum(RewardConfigMetadataField),
   name: z.string().min(1, 'نام فیلد الزامی است'),
   value: z.string().nullable().optional(),
@@ -31,29 +32,35 @@ const rewardConfigFieldSchema = z.object({
 });
 
 // Schema for Reward Config Metadata
-const rewardConfigMetadataSchema = z.object({
+export const rewardConfigMetadataSchema = z.object({
   fields: z.array(rewardConfigFieldSchema).min(0),
 });
 
 // Schema for Reward Config
-const rewardConfigSchema = z.object({
+export const rewardConfigSchema = z.object({
   header: z.record(z.string(), z.string()).optional(),
   url: z.string().url('آدرس URL معتبر نیست'),
   method: z.nativeEnum(RewardConfigHttpMethod),
   metadata: rewardConfigMetadataSchema.optional(),
 });
 
-// Schema for Reward Form
-export const rewardFormSchema = z.object({
+// Base info schema (name, description, pointAmount, pointTypeId, status)
+export const rewardBaseSchema = z.object({
   name: z.string().min(3, 'نام باید حداقل 3 کاراکتر باشد').max(255, 'نام نمی‌تواند بیشتر از 255 کاراکتر باشد'),
   description: z.string().max(1024, 'توضیحات نمی‌تواند بیشتر از 1024 کاراکتر باشد').optional(),
-  pointAmount: z.number().int('مقدار امتیاز باید عدد صحیح باشد').positive('مقدار امتیاز باید مثبت باشد'),
+  pointAmount: z.number().int('مقدار امتیاز باید عدد صحیح باشد').min(1, 'مقدار امتیاز باید بیشتر از 0 باشد'),
   pointTypeId: z.string().min(1, 'نوع امتیاز الزامی است'),
   status: z.nativeEnum(RewardStatus).default(RewardStatus.PENDING),
+});
+
+// Combined nested schema: { base..., config: {...} }
+export const rewardFormSchema = rewardBaseSchema.extend({
   config: rewardConfigSchema,
 });
 
+// Types
 export type RewardFormData = z.infer<typeof rewardFormSchema>;
+export type RewardBaseFormData = z.infer<typeof rewardBaseSchema>;
 export type RewardConfigFormData = z.infer<typeof rewardConfigSchema>;
 export type RewardConfigMetadataFormData = z.infer<typeof rewardConfigMetadataSchema>;
 export type RewardConfigFieldFormData = z.infer<typeof rewardConfigFieldSchema>;

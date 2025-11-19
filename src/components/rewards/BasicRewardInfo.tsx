@@ -97,7 +97,6 @@ export default function BasicRewardInfo({
                   type="number"
                   fullWidth
                   size="small"
-                  inputProps={{ min: 1 }}
                   error={!!errors.pointAmount}
                   helperText={errors.pointAmount?.message}
                   onChange={(e) =>
