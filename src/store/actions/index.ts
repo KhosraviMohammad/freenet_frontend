@@ -39,3 +39,11 @@ export {
   closeEditRewardDialog,
 } from './rewardsActions';
 
+// Missions actions
+export {
+  openEditMissionDialog,
+  closeEditMissionDialog,
+  openCreateMissionDialog,
+  closeCreateMissionDialog,
+} from './missionsActions';
+

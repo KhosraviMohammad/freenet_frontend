@@ -125,3 +125,22 @@ export const CLOSE_EDIT_REWARD_DIALOG = 'CLOSE_EDIT_REWARD_DIALOG';
 export const OPEN_CREATE_REWARD_DIALOG = 'OPEN_CREATE_REWARD_DIALOG';
 export const CLOSE_CREATE_REWARD_DIALOG = 'CLOSE_CREATE_REWARD_DIALOG';
 
+// Missions types
+export interface MissionsState {
+  editDialogOpen: boolean;
+  createDialogOpen: boolean;
+  selectedMission: string | null;
+}
+
+export const MISSIONS_INITIAL_STATE: MissionsState = {
+  editDialogOpen: false,
+  createDialogOpen: false,
+  selectedMission: null,
+};
+
+// Missions action types
+export const OPEN_EDIT_MISSION_DIALOG = 'OPEN_EDIT_MISSION_DIALOG';
+export const CLOSE_EDIT_MISSION_DIALOG = 'CLOSE_EDIT_MISSION_DIALOG';
+export const OPEN_CREATE_MISSION_DIALOG = 'OPEN_CREATE_MISSION_DIALOG';
+export const CLOSE_CREATE_MISSION_DIALOG = 'CLOSE_CREATE_MISSION_DIALOG';
+
