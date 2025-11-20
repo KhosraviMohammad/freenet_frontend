@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Autocomplete, TextField, CircularProgress } from '@mui/material';
+import { useEffect, useState } from 'react';
+import { Autocomplete, TextField, CircularProgress, Box, Chip } from '@mui/material';
 import { useDebounce } from '@/hooks/useDebounce';
 
 interface SearchableAutocompleteProps<T> {
@@ -47,6 +47,10 @@ interface SearchableAutocompleteProps<T> {
   loadingText?: string;
   // Disabled state
   disabled?: boolean;
+  // Previously saved value that should always appear at the top with a marker
+  initialValue?: T | null;
+  // Marker label text for the initial value
+  initialValueMarkerLabel?: string;
 }
 
 /**
@@ -83,6 +87,8 @@ export default function SearchableAutocomplete<T extends { id: string }>({
   noOptionsText = 'گزینه‌ای یافت نشد',
   loadingText = 'در حال بارگذاری...',
   disabled = false,
+  initialValue = null,
+  initialValueMarkerLabel = 'مقدار اولیه',
 }: SearchableAutocompleteProps<T>) {
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebounce(searchTerm, debounceDelay);
@@ -97,25 +103,42 @@ export default function SearchableAutocomplete<T extends { id: string }>({
     search: debouncedSearch || undefined,
     limit: needsInitialLoad ? Math.max(limit, 100) : limit, // Load more if we need to find valueId
   };
-
   // Use the provided query hook
   const { data, isLoading, error: queryError } = useQuery(queryParamsWithSearch);
   const options = data?.data ?? [];
+  
+  const autocompleteOptions = (() => {
+    if (!initialValue) return options;
+
+    const filteredOptions = options.filter(
+      (opt) => !isOptionEqualToValue(opt, initialValue)
+    );
+
+    return [initialValue as T, ...filteredOptions];
+  })();
 
   // Determine current value: use valueId if provided, otherwise use value prop
   // Always ensure we return null instead of undefined to keep Autocomplete controlled
   const currentValue = (() => {
     if (valueId !== undefined && valueId !== null) {
-      return options.find(opt => opt.id === valueId) || null;
+      return autocompleteOptions.find(opt => opt.id === valueId) || null;
     }
     if (valueProp !== undefined && valueProp !== null) {
-      if (options.length > 0) {
-        return options.find(opt => isOptionEqualToValue(opt, valueProp)) || valueProp;
+      if (autocompleteOptions.length > 0) {
+        return autocompleteOptions.find(opt => isOptionEqualToValue(opt, valueProp)) || valueProp;
       }
       return valueProp;
     }
     return null; // Always return null, never undefined
   })();
+
+  useEffect(() => {
+    if (currentValue) {
+      setSearchTerm(getOptionLabel(currentValue));
+    } else {
+      setSearchTerm('');
+    }
+  }, [currentValue, getOptionLabel]);
 
   // Handle input change for search
   const handleInputChange = (_: unknown, newInputValue: string) => {
@@ -124,10 +147,11 @@ export default function SearchableAutocomplete<T extends { id: string }>({
 
   return (
     <Autocomplete
-      options={options}
+      options={autocompleteOptions}
       getOptionLabel={getOptionLabel}
       isOptionEqualToValue={isOptionEqualToValue}
       value={currentValue}
+      inputValue={searchTerm}
       onChange={(_, newValue) => {
         // Always ensure we pass null instead of undefined
         const valueToPass = newValue || null;
@@ -145,6 +169,32 @@ export default function SearchableAutocomplete<T extends { id: string }>({
       size={size}
       noOptionsText={noOptionsText}
       loadingText={loadingText}
+      renderOption={(props, option) => {
+        const { key, ...restProps } = props;
+        return (
+          <li key={key} {...restProps}>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                width: '100%',
+                gap: 1,
+              }}
+            >
+              <span>{getOptionLabel(option)}</span>
+              {initialValue && isOptionEqualToValue(option, initialValue) && (
+                <Chip
+                  label={initialValueMarkerLabel}
+                  size="small"
+                  color="primary"
+                  variant="outlined"
+                />
+              )}
+            </Box>
+          </li>
+        );
+      }}
       renderInput={(params) => (
         <TextField
           {...params}

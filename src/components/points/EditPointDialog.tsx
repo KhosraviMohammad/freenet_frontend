@@ -230,6 +230,8 @@ export default function EditPointDialog() {
                     getOptionLabel={(option) => option.title || ''}
                     isOptionEqualToValue={(option, value) => option.id === value.id}
                     valueId={field.value ? field.value : null}
+                    initialValue={pointStateQuery.data?.pointType || null}
+                    initialValueMarkerLabel="مقدار ثبت‌شده"
                     onChange={(newValue) => {
                       field.onChange(newValue ? newValue.id : '');
                     }}
