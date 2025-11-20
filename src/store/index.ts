@@ -22,6 +22,9 @@ import { pointsApi } from './api/points/points';
 import { pointTypesApi } from './api/pointTypes';
 import { rewardsApi } from './api/rewards';
 import { missionsApi } from './api/missions';
+import { userManagementApi } from './api/userManagement';
+import { formBuilderApi } from './api/formBuilder';
+import { mediaApi } from './api/media';
 
 // Combine reducers
 const rootReducer = combineReducers({
@@ -49,6 +52,9 @@ const rootReducer = combineReducers({
   [pointTypesApi.reducerPath]: pointTypesApi.reducer,
   [rewardsApi.reducerPath]: rewardsApi.reducer,
   [missionsApi.reducerPath]: missionsApi.reducer,
+  [userManagementApi.reducerPath]: userManagementApi.reducer,
+  [formBuilderApi.reducerPath]: formBuilderApi.reducer,
+  [mediaApi.reducerPath]: mediaApi.reducer,
 });
 
 // Check if we're in browser environment
@@ -63,7 +69,15 @@ let persistor: any;
 function makeStore() {
   // RTK Query middleware array (add your APIs here)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const rtkQueryMiddleware: any[] = [pointsApi.middleware, pointTypesApi.middleware, rewardsApi.middleware, missionsApi.middleware];
+  const rtkQueryMiddleware: any[] = [
+    pointsApi.middleware,
+    pointTypesApi.middleware,
+    rewardsApi.middleware,
+    missionsApi.middleware,
+    userManagementApi.middleware,
+    formBuilderApi.middleware,
+    mediaApi.middleware,
+  ];
   // Example: rtkQueryMiddleware.push(authApi.middleware);
 
   if (isBrowser && !shouldDisablePersistence) {

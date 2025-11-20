@@ -18,7 +18,7 @@ import {
 import { Upload, CheckCircle2 } from 'lucide-react';
 import { fileService } from '@/services/files';
 import { toast } from 'sonner';
-import { useGetMyFilesQuery } from '@/store/api/missions';
+import { useGetMyFilesQuery } from '@/store/api/media';
 
 import type { CreateMissionFormData } from '../schemas/missionFormSchema';
 
@@ -27,6 +27,7 @@ interface MissionMediaStepProps {
   errors: FieldErrors<CreateMissionFormData>;
   watch: UseFormWatch<CreateMissionFormData>;
   setValue: UseFormSetValue<CreateMissionFormData>;
+  triggerValidation?: () => Promise<boolean>;
 }
 
 export default function MissionMediaStep({

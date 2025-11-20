@@ -25,9 +25,9 @@ import { Form } from '@/interfaces/form';
 import { 
   useGetMissionConfigsQuery,
   useGetMissionTypeConfigQuery,
-  useGetFormsQuery,
-  useGetGroupsQuery,
 } from '@/store/api/missions';
+import { useGetFormsQuery } from '@/store/api/formBuilder';
+import { useGetGroupsQuery } from '@/store/api/userManagement';
 import { toast } from 'sonner';
 
 import type { CreateMissionFormData } from '../schemas/missionFormSchema';
@@ -37,6 +37,7 @@ interface MissionConfigStepProps {
   errors: FieldErrors<CreateMissionFormData>;
   watch: UseFormWatch<CreateMissionFormData>;
   setValue: UseFormSetValue<CreateMissionFormData>;
+  triggerValidation?: () => Promise<boolean>;
 }
 
 export default function MissionConfigStep({

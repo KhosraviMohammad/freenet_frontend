@@ -28,7 +28,15 @@ import { toast } from 'sonner';
 import { getReadableError } from '@/utils/errors/appErrors';
 import { SYSTEM_ERRORS } from '@/utils/errors/registry';
 import { CreateMissionRequest } from '@/interfaces/mission';
-import { createMissionFormSchema, type CreateMissionFormData } from './schemas/missionFormSchema';
+import { 
+  createMissionFormSchema, 
+  basicInfoStepSchema,
+  configStepSchema,
+  mediaStepSchema,
+  getMissionFormDefaultValues,
+  type CreateMissionFormData 
+} from './schemas/missionFormSchema';
+import { z } from 'zod';
 import MissionBasicInfoStep from './steps/MissionBasicInfoStep';
 import MissionConfigStep from './steps/MissionConfigStep';
 import MissionMediaStep from './steps/MissionMediaStep';
@@ -53,28 +61,7 @@ export default function CreateMissionDialog() {
     setValue,
   } = useForm<CreateMissionFormData>({
     resolver: zodResolver(createMissionFormSchema),
-    defaultValues: {
-      title: '',
-      description: '',
-      targetDescription: '',
-      typeId: '',
-      missionTargetTypeId: '',
-      pointId: '',
-      suplayerId: '',
-      view: 1,
-      isDefault: true,
-      isRepetition: false,
-      isScheduling: false,
-      startTime: '',
-      endTime: '',
-      isConditionable: false,
-      missionContextConditionId: '',
-      missionOperationId: '',
-      missionConditionValue: 0,
-      isMarketingSelection: false,
-      userGroupIds: [],
-      media: undefined,
-    },
+    defaultValues: getMissionFormDefaultValues(),
   });
 
 
@@ -93,14 +80,85 @@ export default function CreateMissionDialog() {
     setActiveStep(0);
   };
 
-  const handleNext = async () => {
-    if (activeStep === 0) {
-      const isValid = await trigger(['title', 'typeId', 'description', 'targetDescription', 'view']);
-      if (!isValid) {
-        return;
+  const validateStep = async (step: number, formData: CreateMissionFormData): Promise<boolean> => {
+    try {
+      if (step === 0) {
+        // Validate basic info step with its schema
+        const basicData = {
+          title: formData.title,
+          description: formData.description,
+          targetDescription: formData.targetDescription,
+          typeId: formData.typeId,
+          missionTargetTypeId: formData.missionTargetTypeId,
+          pointId: formData.pointId,
+          suplayerId: formData.suplayerId,
+          view: formData.view,
+        };
+        await basicInfoStepSchema.parseAsync(basicData);
+        // Also trigger react-hook-form validation to show errors
+        return await trigger(['title', 'typeId', 'description', 'targetDescription', 'view']);
+      } else if (step === 1) {
+        // Validate config step with its schema
+        const configData = {
+          isDefault: formData.isDefault,
+          isRepetition: formData.isRepetition,
+          isScheduling: formData.isScheduling,
+          startTime: formData.startTime,
+          endTime: formData.endTime,
+          isConditionable: formData.isConditionable,
+          missionContextConditionId: formData.missionContextConditionId,
+          missionOperationId: formData.missionOperationId,
+          missionConditionValue: formData.missionConditionValue,
+          isMarketingSelection: formData.isMarketingSelection,
+          userGroupIds: formData.userGroupIds,
+        };
+        await configStepSchema.parseAsync(configData);
+        // Also trigger react-hook-form validation to show errors
+        return await trigger([
+          'isDefault',
+          'isRepetition',
+          'isScheduling',
+          'startTime',
+          'endTime',
+          'isConditionable',
+          'missionContextConditionId',
+          'missionOperationId',
+          'missionConditionValue',
+          'isMarketingSelection',
+          'userGroupIds',
+        ]);
+      } else if (step === 2) {
+        // Validate media step with its schema
+        const mediaData = {
+          media: formData.media,
+        };
+        await mediaStepSchema.parseAsync(mediaData);
+        // Also trigger react-hook-form validation to show errors
+        return await trigger(['media']);
       }
+      return true;
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        // Set errors in react-hook-form
+        error.issues.forEach((issue: z.ZodIssue) => {
+          const path = issue.path.join('.') as keyof CreateMissionFormData;
+          setValue(path, formData[path], { shouldValidate: true });
+        });
+        // Trigger validation to show errors
+        await trigger();
+      }
+      return false;
     }
-    // Validation for step 1 is handled inside MissionConfigStep
+  };
+
+  const handleNext = async () => {
+    const formData = watch();
+    const isValid = await validateStep(activeStep, formData);
+    
+    if (!isValid) {
+      return;
+    }
+    
     setActiveStep((prev) => prev + 1);
   };
 
@@ -167,6 +225,9 @@ export default function CreateMissionDialog() {
           control={control}
           errors={errors}
           watch={watch}
+          triggerValidation={async () => {
+            return await trigger(['title', 'typeId', 'description', 'targetDescription', 'view']);
+          }}
         />
       );
     }
@@ -178,6 +239,21 @@ export default function CreateMissionDialog() {
           errors={errors}
           watch={watch}
           setValue={setValue}
+          triggerValidation={async () => {
+            return await trigger([
+              'isDefault',
+              'isRepetition',
+              'isScheduling',
+              'startTime',
+              'endTime',
+              'isConditionable',
+              'missionContextConditionId',
+              'missionOperationId',
+              'missionConditionValue',
+              'isMarketingSelection',
+              'userGroupIds',
+            ]);
+          }}
         />
       );
     }
@@ -189,6 +265,9 @@ export default function CreateMissionDialog() {
           errors={errors}
           watch={watch}
           setValue={setValue}
+          triggerValidation={async () => {
+            return await trigger(['media']);
+          }}
         />
       );
     }

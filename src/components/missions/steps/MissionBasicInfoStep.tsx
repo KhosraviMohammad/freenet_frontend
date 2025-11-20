@@ -13,7 +13,8 @@ import SearchableAutocomplete from '@/components/global/SearchableAutocomplete';
 import { MissionType } from '@/interfaces/mission';
 import { Point } from '@/interfaces/point';
 import { AdminUser } from '@/interfaces/user';
-import { useGetMissionConfigsQuery, useGetAdminUsersQuery } from '@/store/api/missions';
+import { useGetMissionConfigsQuery } from '@/store/api/missions';
+import { useGetAdminUsersQuery } from '@/store/api/userManagement';
 import { useGetPointsQuery } from '@/store/api/points/points';
 import { usePermissions } from '@/hooks/usePermissions';
 
@@ -23,6 +24,7 @@ interface MissionBasicInfoStepProps {
   control: Control<CreateMissionFormData>;
   errors: FieldErrors<CreateMissionFormData>;
   watch: UseFormWatch<CreateMissionFormData>;
+  triggerValidation?: () => Promise<boolean>;
 }
 
 export default function MissionBasicInfoStep({
