@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import MissionsTable from "@/components/missions/MissionsTable";
-import MissionsPageHero from "@/components/missions/MissionsPageHero";
 import { useAppDispatch } from "@/store/hooks";
 import { setHeaderTitle, clearHeader } from "@/store/actions";
 
@@ -20,7 +19,6 @@ export default function MissionPage() {
 
   return (
     <div>
-      <MissionsPageHero />
       <MissionsTable />
     </div>
   );

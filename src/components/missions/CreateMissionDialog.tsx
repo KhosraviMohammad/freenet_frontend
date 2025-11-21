@@ -224,7 +224,6 @@ export default function CreateMissionDialog() {
         <MissionBasicInfoStep
           control={control}
           errors={errors}
-          watch={watch}
           triggerValidation={async () => {
             return await trigger(['title', 'typeId', 'description', 'targetDescription', 'view']);
           }}
