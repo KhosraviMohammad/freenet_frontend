@@ -1,9 +1,8 @@
 "use client";
 
-import { Controller, Control, FieldErrors } from "react-hook-form";
+import { Controller, Control, FieldErrors, useWatch } from "react-hook-form";
 import {
   TextField,
-  Autocomplete,
   Box,
   Typography,
   FormControl,
@@ -11,20 +10,26 @@ import {
   Select,
   MenuItem,
 } from "@mui/material";
-import { useGetPointTypesQuery } from "@/store/api/pointTypes";
+import SearchableAutocomplete from "@/components/global/SearchableAutocomplete";
+import { useGetPointTypesQuery, useGetPointTypeQuery } from "@/store/api/pointTypes";
 import { RewardFormData, RewardStatus } from "@/schemas/reward";
+import { PointType } from "@/interfaces/point";
 
 interface BasicRewardInfoProps {
   control: Control<RewardFormData>;
   errors: FieldErrors<RewardFormData>;
+  initialPointTypeId?: string | null;
 }
 
 export default function BasicRewardInfo({
   control,
   errors,
+  initialPointTypeId = null,
 }: BasicRewardInfoProps) {
-  const { data: pointTypesResponse } = useGetPointTypesQuery({ limit: 1000 });
-  const pointTypes = pointTypesResponse?.data || [];
+
+  const statePointTypeQuery = useGetPointTypeQuery(initialPointTypeId || "", {
+    skip: !initialPointTypeId,
+  });
 
   return (
     <Box>
@@ -57,26 +62,17 @@ export default function BasicRewardInfo({
               name="pointTypeId"
               control={control}
               render={({ field }) => (
-                <Autocomplete
-                  options={pointTypes}
+                <SearchableAutocomplete<PointType>
+                  useQuery={useGetPointTypesQuery}
                   getOptionLabel={(option) => option.title || ""}
-                  isOptionEqualToValue={(option, value) => option.id === value.id}
-                  value={pointTypes.find((pt) => pt.id === field.value) || null}
-                  onChange={(_, newValue) => {
-                    field.onChange(newValue?.id || "");
-                  }}
-                  fullWidth
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      label="نوع امتیاز"
-                      variant="outlined"
-                      size="small"
-                      error={!!errors.pointTypeId}
-                      helperText={errors.pointTypeId?.message}
-                    />
-                  )}
-                  noOptionsText="نوع امتیازی یافت نشد"
+                  valueId={field.value || null}
+                  onChange={(value) => field.onChange(value?.id || "")}
+                  loadingOverride={statePointTypeQuery.isLoading}
+                  label="نوع امتیاز"
+                  error={!!errors.pointTypeId || !!statePointTypeQuery.error}
+                  helperText={errors.pointTypeId?.message || statePointTypeQuery.error ? "خطا در بارگذاری مقدار ثبت شده" : undefined}
+                  searchPlaceholder="جستجوی نوع امتیاز"
+                  initialValue={statePointTypeQuery.data || null}
                 />
               )}
             />

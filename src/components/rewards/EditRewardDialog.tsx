@@ -133,7 +133,7 @@ export default function EditRewardDialog() {
             position: 'sticky',
             top: 0,
             bgcolor: 'background.paper',
-            zIndex: 1,
+            zIndex: 10,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -170,7 +170,11 @@ export default function EditRewardDialog() {
             </Box>
           ) : (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-              <BasicRewardInfo control={control} errors={errors} />
+              <BasicRewardInfo
+                control={control}
+                errors={errors}
+                initialPointTypeId={reward?.pointTypeId || null}
+              />
               <RewardConfigSection control={control} errors={errors} />
             </Box>
           )}

@@ -47,10 +47,18 @@ interface SearchableAutocompleteProps<T> {
   loadingText?: string;
   // Disabled state
   disabled?: boolean;
+  // Override loading state from parent (when provided)
+  loadingOverride?: boolean;
+  // Override disabled state from parent (when provided)
+  disabledOverride?: boolean;
   // Previously saved value that should always appear at the top with a marker
   initialValue?: T | null;
   // Marker label text for the initial value
   initialValueMarkerLabel?: string;
+  // Custom key name for search parameter. Set to null to omit search parameter.
+  searchParamKey?: string | null;
+  // Custom key name for limit parameter. Set to null to omit limit parameter.
+  limitParamKey?: string | null;
 }
 
 /**
@@ -87,8 +95,12 @@ export default function SearchableAutocomplete<T extends { id: string }>({
   noOptionsText = 'گزینه‌ای یافت نشد',
   loadingText = 'در حال بارگذاری...',
   disabled = false,
+  loadingOverride,
+  disabledOverride,
   initialValue = null,
-  initialValueMarkerLabel = 'مقدار اولیه',
+  initialValueMarkerLabel = 'مقدار ثبت شده',
+  searchParamKey = 'search',
+  limitParamKey = 'limit',
 }: SearchableAutocompleteProps<T>) {
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebounce(searchTerm, debounceDelay);
@@ -98,11 +110,17 @@ export default function SearchableAutocomplete<T extends { id: string }>({
   const needsInitialLoad = valueId && !debouncedSearch;
 
   // Build query parameters
-  const queryParamsWithSearch = {
+  const queryParamsWithSearch: Record<string, any> = {
     ...queryParams,
-    search: debouncedSearch || undefined,
-    limit: needsInitialLoad ? Math.max(limit, 100) : limit, // Load more if we need to find valueId
   };
+
+  if (searchParamKey) {
+    queryParamsWithSearch[searchParamKey] = debouncedSearch || undefined;
+  }
+
+  if (limitParamKey) {
+    queryParamsWithSearch[limitParamKey] = needsInitialLoad ? Math.max(limit, 100) : limit; // Load more if we need to find valueId
+  }
   // Use the provided query hook
   const { data, isLoading, error: queryError } = useQuery(queryParamsWithSearch);
   const options = data?.data ?? [];
@@ -145,6 +163,9 @@ export default function SearchableAutocomplete<T extends { id: string }>({
     setSearchTerm(newInputValue);
   };
 
+  const effectiveLoading = loadingOverride ?? isLoading;
+  const effectiveDisabled = disabledOverride ?? disabled ?? effectiveLoading;
+
   return (
     <Autocomplete
       options={autocompleteOptions}
@@ -163,8 +184,8 @@ export default function SearchableAutocomplete<T extends { id: string }>({
         }
       }}
       onInputChange={handleInputChange}
-      loading={isLoading}
-      disabled={disabled}
+      loading={effectiveLoading}
+      disabled={effectiveDisabled}
       fullWidth={fullWidth}
       size={size}
       noOptionsText={noOptionsText}
@@ -207,7 +228,7 @@ export default function SearchableAutocomplete<T extends { id: string }>({
             ...params.InputProps,
             endAdornment: (
               <>
-                {isLoading ? <CircularProgress color="inherit" size={20} /> : null}
+                {effectiveLoading ? <CircularProgress color="inherit" size={20} /> : null}
                 {params.InputProps.endAdornment}
               </>
             ),
