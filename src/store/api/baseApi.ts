@@ -10,21 +10,21 @@ const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://freenetstaging
 
 // Check if running locally (must be both development mode AND localhost)
 const isRunningLocally = (): boolean => {
-  if (process.env.NODE_ENV !== 'development') {
-    return false;
-  }
-  
-  if (typeof window !== 'undefined') {
-    const hostname = window.location.hostname;
-    return hostname === 'localhost' || hostname === '127.0.0.1';
-  }
-  
-  return true;
+    if (process.env.NODE_ENV !== 'development') {
+        return false;
+    }
+
+    if (typeof window !== 'undefined') {
+        const hostname = window.location.hostname;
+        return hostname === 'localhost' || hostname === '127.0.0.1';
+    }
+
+    return true;
 };
 
 const API_BASE_URL = isRunningLocally()
-  ? '/api/proxy'  // Use Next.js proxy only when running locally
-  : BASE_URL;      // Use direct URL in production/staging
+    ? '/api/proxy'  // Use Next.js proxy only when running locally
+    : BASE_URL;      // Use direct URL in production/staging
 
 
 // Helper function to create baseQuery with custom baseUrl
@@ -39,7 +39,7 @@ const createBaseQuery = (baseUrl?: string) => {
             // Try to get token from Redux store first
             const state = getState() as RootState;
             let token: string | null = null;
-            
+
             if (state.auth?.access_token) {
                 token = state.auth.access_token;
             } else if (typeof window !== 'undefined') {
@@ -68,7 +68,7 @@ interface BackendErrorData {
 // Can accept optional baseUrl parameter - if not provided, uses default API_BASE_URL
 export const baseQueryWithReauth = (baseUrl?: string) => {
     const query = baseUrl ? createBaseQuery(baseUrl) : baseQuery;
-    
+
     return async (
         args: string | FetchArgs,
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -96,51 +96,44 @@ export const baseQueryWithReauth = (baseUrl?: string) => {
                 let fieldErrors: Record<string, unknown> = {}
                 if (typeof status === 'string') {
                     if (status === SYSTEM_ERRORS.FETCH_ERROR.key) {
-                        throw createError(SYSTEM_ERRORS.FETCH_ERROR.key, SYSTEM_ERRORS.FETCH_ERROR.message)
+                        throw createError({ key: SYSTEM_ERRORS.FETCH_ERROR.key, message: SYSTEM_ERRORS.FETCH_ERROR.message })
                     } else {
                         // eslint-disable-next-line @typescript-eslint/no-explicit-any
                         const errorMessage = (error as any).error || 'Unknown error';
-                        throw createError(SYSTEM_ERRORS.UNKNOWN.key, `app error: report to developer: ${status}, ${errorMessage}`)
+                        throw createError({ key: SYSTEM_ERRORS.UNKNOWN.key, message: `app error: report to developer: ${status}, ${errorMessage}` })
                     }
                 } else if (status === 400) {
                     if (Array.isArray(data.message)) {
                         fieldErrors = parseValidationMessages(data.message as string[])
-                        throw createError(
-                            SYSTEM_ERRORS.VALIDATION_ERROR.key,
-                            SYSTEM_ERRORS.VALIDATION_ERROR.message,
-                            {
-                                backend: {
-                                    fieldErrors: fieldErrors
-                                }
-                            })
-                    } else if (data.key) {
-                        throw createError(
-                            SYSTEM_ERRORS.BUSINESS_ERROR.key,
-                            (data.message as string) || SYSTEM_ERRORS.BUSINESS_ERROR.message,
-                            {
-                                backend: {
-                                    key: data.key,
-                                    message: data.message,
-                                    extra: data.extra
-                                }
+                        throw createError({
+                            key: SYSTEM_ERRORS.VALIDATION_ERROR.key,
+                            message: SYSTEM_ERRORS.VALIDATION_ERROR.message,
+                            data: {
+                                fieldErrors: fieldErrors
                             }
-                        )
+                        })
+                    } else if (data.key) {
+                        throw createError({
+                            key: SYSTEM_ERRORS.BUSINESS_ERROR.key,
+                            message: (data.message as string) || SYSTEM_ERRORS.BUSINESS_ERROR.message,
+                            data: data
+                        })
                     } else {
-                        throw createError(SYSTEM_ERRORS.UNKNOWN.key, ((data.message as string) || 'An unexpected error occurred') + ' code=3')
+                        throw createError({ key: SYSTEM_ERRORS.UNKNOWN.key, message: ((data.message as string) || 'An unexpected error occurred') + ' code=3' })
                     }
                 } else if (status === 401) {
-                    throw createError(SYSTEM_ERRORS.UNAUTHORIZED.key, SYSTEM_ERRORS.UNAUTHORIZED.message)
+                    throw createError({key: SYSTEM_ERRORS.UNAUTHORIZED.key, message: SYSTEM_ERRORS.UNAUTHORIZED.message})
                 } else if (status >= 500) {
-                    throw createError(SYSTEM_ERRORS.INTERNAL_SERVER_ERROR.key, SYSTEM_ERRORS.INTERNAL_SERVER_ERROR.message)
+                    throw createError({key: SYSTEM_ERRORS.INTERNAL_SERVER_ERROR.key, message: SYSTEM_ERRORS.INTERNAL_SERVER_ERROR.message})
                 } else {
-                    throw createError(SYSTEM_ERRORS.UNKNOWN.key, ((data.message as string) || 'An unexpected error occurred') + ' code=4')
+                    throw createError({key: SYSTEM_ERRORS.UNKNOWN.key, message: ((data.message as string) || 'An unexpected error occurred') + ' code=4'})
                 }
             }
         } catch (error) {
             // Avoid throwing here to preserve full error shape for UI; defer to finally
             appError = (error as AppError).name === 'AppError'
                 ? (error as AppError)
-                : createError(SYSTEM_ERRORS.UNKNOWN.key, 'An unexpected error occurred code=1')
+                : createError({key: SYSTEM_ERRORS.UNKNOWN.key, message: 'An unexpected error occurred code=1'})
         } finally {
             if (appError) {
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any

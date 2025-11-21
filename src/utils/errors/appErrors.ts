@@ -6,12 +6,13 @@ export interface AppError {
   key: string;
   message: string;
   extra?: unknown;
+  data?: unknown;
 }
 
 
 
-export function createError(key: string, message: string, extra?: unknown): AppError {
-  return {name: 'AppError', key, message, extra};
+export function createError({key, message, extra, data}: {key: string, message: string, extra?: unknown, data?: unknown}): AppError {
+  return {name: 'AppError', key, message, extra, data};
 }
 
 // Normalize various RTK Query error shapes into a consistent AppError-like object
@@ -81,8 +82,8 @@ export function convertBusinessError(error: unknown, errorGroup: Record<string, 
   if (!appError) return null;
   
   if (appError.key === SYSTEM_ERRORS.BUSINESS_ERROR.key) {
-    const extra = appError.extra as { backend?: { key?: string } } | undefined;
-    const backendKey = extra?.backend?.key;
+    const extra = appError?.data as { key?: string } | undefined;
+    const backendKey = extra?.key;
     if (backendKey && backendKey in errorGroup) {
       return errorGroup[backendKey as keyof typeof errorGroup];
     }
