@@ -8,6 +8,7 @@ import {
   UpdateMissionStatusRequest,
   MissionConfigsResponse,
   MissionConfigResponse,
+  GetMissionConfigResponse,
 } from '@/interfaces/mission';
 import { baseQueryWithReauth } from './baseApi';
 
@@ -82,6 +83,10 @@ export const missionsApi = createApi({
       query: (typeId) => `missions/config/${typeId}`,
       providesTags: (result, error, typeId) => [{ type: 'MissionConfigs', id: typeId }],
     }),
+    getMissionConfigById: builder.query<GetMissionConfigResponse, string>({
+      query: (id) => `missions/${id}/config`,
+      providesTags: (result, error, id) => [{ type: 'Missions', id }, { type: 'MissionConfigs', id }],
+    }),
   }),
 });
 
@@ -94,5 +99,6 @@ export const {
   useUpdateMissionStatusMutation,
   useGetMissionConfigsQuery,
   useGetMissionTypeConfigQuery,
+  useGetMissionConfigByIdQuery,
 } = missionsApi;
 

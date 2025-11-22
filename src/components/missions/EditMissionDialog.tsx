@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import { useState, useEffect } from 'react';
+import { useForm, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Dialog,
@@ -9,91 +9,235 @@ import {
   DialogContent,
   DialogActions,
   Button,
-  TextField,
   Box,
   CircularProgress,
   Typography,
   IconButton,
+  Stepper,
+  Step,
+  StepLabel,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
 import { closeEditMissionDialog } from '@/store/actions';
-import { useGetMissionQuery, useUpdateMissionMutation, useGetMissionConfigsQuery } from '@/store/api/missions';
+import { useGetMissionQuery, useUpdateMissionMutation, useGetMissionConfigsQuery, useGetMissionConfigByIdQuery } from '@/store/api/missions';
 import { toast } from 'sonner';
-import { z } from 'zod';
+import { getReadableError } from '@/utils/errors/appErrors';
 import { SYSTEM_ERRORS } from '@/utils/errors/registry';
-import { convertBusinessError, getReadableError } from '@/utils/errors/appErrors';
-import SearchableAutocomplete from '@/components/global/SearchableAutocomplete';
-import { MissionType } from '@/interfaces/mission';
+import { UpdateMissionRequest } from '@/interfaces/mission';
+import {
+  createMissionFormSchema,
+  basicInfoStepSchema,
+  configStepSchema,
+  mediaStepSchema,
+  getMissionFormDefaultValues,
+  type CreateMissionFormData,
+} from './schemas/missionFormSchema';
+import { z } from 'zod';
+import MissionBasicInfoStep from './steps/MissionBasicInfoStep';
+import MissionConfigStep from './steps/MissionConfigStep';
+import MissionMediaStep from './steps/MissionMediaStep';
 
-// Schema for edit mission form
-const editMissionFormSchema = z.object({
-  title: z.string().min(3, 'عنوان باید حداقل 3 کاراکتر باشد').max(255, 'عنوان نمی‌تواند بیشتر از 255 کاراکتر باشد'),
-  description: z.string().max(1024, 'توضیحات نمی‌تواند بیشتر از 1024 کاراکتر باشد').optional(),
-  targetDescription: z.string().max(1024, 'توضیحات هدف نمی‌تواند بیشتر از 1024 کاراکتر باشد').optional(),
-  typeId: z.string().min(1, 'نوع ماموریت الزامی است'),
-  view: z.number().min(1, 'تعداد بازدید باید بیشتر از 0 باشد').optional(),
-});
-
-type EditMissionFormData = z.infer<typeof editMissionFormSchema>;
+const steps = ['اطلاعات پایه', 'تنظیمات', 'رسانه'];
 
 export default function EditMissionDialog() {
   const dispatch = useAppDispatch();
   const { editDialogOpen, selectedMission } = useAppSelector((state) => state.missions);
+  const [activeStep, setActiveStep] = useState(0);
 
   const { data: mission, isLoading: isLoadingMission } = useGetMissionQuery(selectedMission || '', {
     skip: !selectedMission,
   });
-
+  const missionConfigDetailSteateQuery = useGetMissionConfigByIdQuery(mission?.id || '', {
+    skip: !mission?.id,
+  });
   const [updateMission, { isLoading: isUpdating }] = useUpdateMissionMutation();
-  const { data: missionConfigs, isLoading: loadingConfigs } = useGetMissionConfigsQuery();
+  const { data: missionConfigs } = useGetMissionConfigsQuery();
 
   const {
     control,
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<EditMissionFormData>({
-    resolver: zodResolver(editMissionFormSchema),
-    defaultValues: {
-      title: '',
-      description: '',
-      targetDescription: '',
-      typeId: '',
-      view: 1,
-    },
+    watch,
+    trigger,
+    setValue,
+  } = useForm<CreateMissionFormData>({
+    resolver: zodResolver(createMissionFormSchema),
+    defaultValues: getMissionFormDefaultValues(),
   });
 
+  const selectedTypeId = watch('typeId');
+
+  // Reset conditional fields when typeId changes
   useEffect(() => {
-    if (mission) {
+    if (selectedTypeId) {
+      setValue('isConditionable', false);
+      setValue('missionContextConditionId', '');
+      setValue('missionOperationId', '');
+      setValue('missionConditionValue', 0);
+    }
+  }, [selectedTypeId, setValue]);
+
+  // Load mission data into form
+  useEffect(() => {
+    console.log("mission", mission);
+    console.log("missionConfigDetailSteateQuery.data", missionConfigDetailSteateQuery.data);
+    if (mission && missionConfigDetailSteateQuery.data) {
       reset({
         title: mission.title || '',
         description: mission.description || '',
         targetDescription: mission.targetDescription || '',
-        typeId: mission.typeId || '',
-        view: mission.view || 1,
+        typeId: mission?.type?.id || '',
+        missionTargetTypeId: mission.missionTargetType?.id || '',
+        pointId: mission.pointId || '',
+        suplayerId: mission.suplayerId || '',
+        view: missionConfigDetailSteateQuery.data?.view || 1,
+        isDefault: missionConfigDetailSteateQuery.data?.isDefault || false,
+        isRepetition: missionConfigDetailSteateQuery.data?.isRepetition || false,
+        isScheduling: missionConfigDetailSteateQuery.data?.isScheduling || false,
+        startTime: missionConfigDetailSteateQuery.data?.startTime || '',
+        endTime: missionConfigDetailSteateQuery.data?.endTime || '',
+        isConditionable: missionConfigDetailSteateQuery.data?.isConditionable || false,
+        missionContextConditionId: missionConfigDetailSteateQuery.data?.missionContextConditionId || '',
+        missionOperationId: missionConfigDetailSteateQuery.data?.missionOperationId || '',
+        missionConditionValue: missionConfigDetailSteateQuery.data?.missionConditionValue || 0,
+        isMarketingSelection: missionConfigDetailSteateQuery.data?.isMarketingSelection || false,
+        userGroupIds: missionConfigDetailSteateQuery.data?.userGroupIds || [],
+        media: mission.media
+          ? {
+              name: mission.media.name,
+              source: mission.media.source,
+              metaType: mission.media.metaType,
+            }
+          : undefined,
       });
     }
-  }, [mission, reset]);
+    
+  }, [mission, reset, setValue, missionConfigDetailSteateQuery.data]);
+
+  // Reset form when dialog closes
+  useEffect(() => {
+    if (!editDialogOpen) {
+      reset();
+      setActiveStep(0);
+    }
+  }, [editDialogOpen, reset]);
 
   const handleClose = () => {
     dispatch(closeEditMissionDialog());
     reset();
+    setActiveStep(0);
   };
 
-  const onSubmit = async (data: EditMissionFormData) => {
+  const validateStep = async (step: number, formData: CreateMissionFormData): Promise<boolean> => {
+    try {
+      if (step === 0) {
+        const basicData = {
+          title: formData.title,
+          description: formData.description,
+          targetDescription: formData.targetDescription,
+          typeId: formData.typeId,
+          missionTargetTypeId: formData.missionTargetTypeId,
+          pointId: formData.pointId,
+          suplayerId: formData.suplayerId,
+          view: formData.view,
+        };
+        await basicInfoStepSchema.parseAsync(basicData);
+        return await trigger(['title', 'typeId', 'description', 'targetDescription', 'view']);
+      } else if (step === 1) {
+        const configData = {
+          isDefault: formData.isDefault,
+          isRepetition: formData.isRepetition,
+          isScheduling: formData.isScheduling,
+          startTime: formData.startTime,
+          endTime: formData.endTime,
+          isConditionable: formData.isConditionable,
+          missionContextConditionId: formData.missionContextConditionId,
+          missionOperationId: formData.missionOperationId,
+          missionConditionValue: formData.missionConditionValue,
+          isMarketingSelection: formData.isMarketingSelection,
+          userGroupIds: formData.userGroupIds,
+        };
+        await configStepSchema.parseAsync(configData);
+        return await trigger([
+          'isDefault',
+          'isRepetition',
+          'isScheduling',
+          'startTime',
+          'endTime',
+          'isConditionable',
+          'missionContextConditionId',
+          'missionOperationId',
+          'missionConditionValue',
+          'isMarketingSelection',
+          'userGroupIds',
+        ]);
+      } else if (step === 2) {
+        const mediaData = {
+          media: formData.media,
+        };
+        await mediaStepSchema.parseAsync(mediaData);
+        return await trigger(['media']);
+      }
+      return true;
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        error.issues.forEach((issue: z.ZodIssue) => {
+          const path = issue.path.join('.') as keyof CreateMissionFormData;
+          setValue(path, formData[path], { shouldValidate: true });
+        });
+        await trigger();
+      }
+      return false;
+    }
+  };
+
+  const handleNext = async () => {
+    const formData = watch();
+    const isValid = await validateStep(activeStep, formData);
+
+    if (!isValid) {
+      return;
+    }
+
+    setActiveStep((prev) => prev + 1);
+  };
+
+  const handleBack = () => {
+    setActiveStep((prev) => prev - 1);
+  };
+
+  const onSubmit: SubmitHandler<CreateMissionFormData> = async (data) => {
     if (!selectedMission) return;
 
     try {
+      const missionData: UpdateMissionRequest = {
+        title: data.title,
+        description: data.description,
+        targetDescription: data.targetDescription,
+        typeId: data.typeId,
+        missionTargetTypeId: data.missionTargetTypeId || undefined,
+        pointId: data.pointId || undefined,
+        suplayerId: data.suplayerId || undefined,
+        view: data.view,
+        isDefault: data.isDefault ?? true,
+        isRepetition: data.isRepetition,
+        isScheduling: data.isScheduling,
+        ...(data.startTime && data.startTime.trim() !== '' ? { startTime: data.startTime } : {}),
+        ...(data.endTime && data.endTime.trim() !== '' ? { endTime: data.endTime } : {}),
+        isConditionable: data.isConditionable,
+        missionContextConditionId: data.missionContextConditionId,
+        missionOperationId: data.missionOperationId,
+        missionConditionValue: data.missionConditionValue,
+        isMarketingSelection: data.isMarketingSelection,
+        userGroupIds: data.userGroupIds,
+        media: data.media,
+      };
+
       await updateMission({
         id: selectedMission,
-        data: {
-          title: data.title,
-          description: data.description,
-          targetDescription: data.targetDescription,
-          typeId: data.typeId,
-          view: data.view,
-        },
+        data: missionData,
       }).unwrap();
 
       toast.success('ماموریت با موفقیت بروزرسانی شد');
@@ -103,6 +247,69 @@ export default function EditMissionDialog() {
       toast.error(errorMessage || SYSTEM_ERRORS.UNKNOWN.message);
     }
   };
+
+  const getAvailableSteps = () => {
+    return steps;
+  };
+
+  const renderStepContent = () => {
+    const availableSteps = getAvailableSteps();
+    const currentStepIndex = availableSteps.findIndex((_, index) => index === activeStep);
+    const currentStepName = availableSteps[currentStepIndex];
+
+    if (currentStepName === 'اطلاعات پایه') {
+      return (
+        <MissionBasicInfoStep
+          control={control}
+          errors={errors}
+          pointId={mission?.pointId}
+          suplayerId={mission?.suplayerId}
+        />
+      );
+    }
+
+    if (currentStepName === 'تنظیمات') {
+      return (
+        <MissionConfigStep
+          control={control}
+          errors={errors}
+          triggerValidation={async () => {
+            return await trigger([
+              'isDefault',
+              'isRepetition',
+              'isScheduling',
+              'startTime',
+              'endTime',
+              'isConditionable',
+              'missionContextConditionId',
+              'missionOperationId',
+              'missionConditionValue',
+              'isMarketingSelection',
+              'userGroupIds',
+            ]);
+          }}
+        />
+      );
+    }
+
+    if (currentStepName === 'رسانه') {
+      return (
+        <MissionMediaStep
+          control={control}
+          errors={errors}
+          watch={watch}
+          setValue={setValue}
+          triggerValidation={async () => {
+            return await trigger(['media']);
+          }}
+        />
+      );
+    }
+
+    return null;
+  };
+
+  const availableSteps = getAvailableSteps();
 
   return (
     <Dialog
@@ -120,10 +327,10 @@ export default function EditMissionDialog() {
       }}
     >
       <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-        <DialogTitle 
-          sx={{ 
-            pb: 2, 
-            borderBottom: 1, 
+        <DialogTitle
+          sx={{
+            pb: 2,
+            borderBottom: 1,
             borderColor: 'divider',
             position: 'sticky',
             top: 0,
@@ -150,191 +357,120 @@ export default function EditMissionDialog() {
             <CloseIcon />
           </IconButton>
         </DialogTitle>
-        
-        <DialogContent 
-          sx={{ 
-            pt: 3, 
-            overflowY: 'auto',
-            flex: 1,
-            minHeight: 0,
-          }}
-        >
-          {isLoadingMission ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
-              <CircularProgress size={32} />
+
+        {isLoadingMission ? (
+          <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
+            <CircularProgress size={32} />
+          </Box>
+        ) : (
+          <>
+            <Box sx={{ px: 3, pt: 2 }}>
+              <Stepper activeStep={activeStep} alternativeLabel>
+                {availableSteps.map((label) => (
+                  <Step key={label}>
+                    <StepLabel>{label}</StepLabel>
+                  </Step>
+                ))}
+              </Stepper>
             </Box>
-          ) : (
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-              <Controller
-                name="title"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    label="عنوان *"
-                    variant="outlined"
-                    fullWidth
-                    size="small"
-                    error={!!errors.title}
-                    helperText={errors.title?.message}
-                    sx={{
-                      '& .MuiOutlinedInput-root': {
-                        borderRadius: 1,
-                      },
-                    }}
-                  />
-                )}
-              />
-              
-              <Controller
-                name="description"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    label="توضیحات"
-                    variant="outlined"
-                    fullWidth
-                    multiline
-                    rows={3}
-                    size="small"
-                    error={!!errors.description}
-                    helperText={errors.description?.message}
-                    sx={{
-                      '& .MuiOutlinedInput-root': {
-                        borderRadius: 1,
-                      },
-                    }}
-                  />
-                )}
-              />
 
-              <Controller
-                name="targetDescription"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    label="توضیحات هدف"
+            <DialogContent
+              sx={{
+                pt: 3,
+                overflowY: 'auto',
+                flex: 1,
+                minHeight: 0,
+              }}
+            >
+              {renderStepContent()}
+            </DialogContent>
+
+            <DialogActions
+              sx={{
+                px: 3,
+                py: 2,
+                borderTop: 1,
+                borderColor: 'divider',
+                position: 'sticky',
+                bottom: 0,
+                bgcolor: 'background.paper',
+                zIndex: 1,
+                display: 'flex',
+                justifyContent: 'space-between',
+              }}
+            >
+              <Box sx={{ display: 'flex', gap: 1 }}>
+                {activeStep > 0 && (
+                  <Button
+                    onClick={handleBack}
                     variant="outlined"
-                    fullWidth
-                    multiline
-                    rows={3}
-                    size="small"
-                    error={!!errors.targetDescription}
-                    helperText={errors.targetDescription?.message}
                     sx={{
-                      '& .MuiOutlinedInput-root': {
-                        borderRadius: 1,
+                      color: '#800020',
+                      borderColor: '#800020',
+                      '&:hover': {
+                        borderColor: '#600010',
+                        bgcolor: 'rgba(128, 0, 32, 0.05)',
                       },
                     }}
-                  />
+                  >
+                    قبلی
+                  </Button>
                 )}
-              />
-
-              <Controller
-                name="typeId"
-                control={control}
-                render={({ field }) => {
-                  // Create a wrapper function for useQuery
-                  const useMissionTypesQuery = () => ({
-                    data: { data: missionConfigs?.missionTypes || [] },
-                    isLoading: loadingConfigs,
-                    error: undefined,
-                  });
-                  
-                  return (
-                    <SearchableAutocomplete<MissionType>
-                      useQuery={useMissionTypesQuery}
-                      getOptionLabel={(option) => option.name || ''}
-                      isOptionEqualToValue={(option, value) => option.id === value.id}
-                      valueId={field.value ? field.value : null}
-                      onChange={(newValue) => {
-                        field.onChange(newValue ? newValue.id : '');
-                      }}
-                      label="نوع ماموریت *"
-                      error={!!errors.typeId}
-                      helperText={errors.typeId?.message}
-                      searchPlaceholder="جستجوی نوع ماموریت..."
-                      noOptionsText="نوع ماموریتی یافت نشد"
-                      loadingText="در حال بارگذاری..."
-                      limit={100}
-                    />
-                  );
+                {activeStep < availableSteps.length - 1 ? (
+                  <Button
+                    key="next"
+                    type="button"
+                    onClick={handleNext}
+                    variant="outlined"
+                    sx={{
+                      color: '#800020',
+                      borderColor: '#800020',
+                      '&:hover': {
+                        borderColor: '#600010',
+                        bgcolor: 'rgba(128, 0, 32, 0.05)',
+                      },
+                    }}
+                  >
+                    بعدی
+                  </Button>
+                ) : (
+                  <Button
+                    key="submit"
+                    type="submit"
+                    variant="contained"
+                    disabled={isUpdating || isLoadingMission}
+                    sx={{
+                      bgcolor: '#800020',
+                      '&:hover': {
+                        bgcolor: '#600010',
+                      },
+                    }}
+                  >
+                    {isUpdating || isLoadingMission ? (
+                      <CircularProgress size={20} color="inherit" />
+                    ) : (
+                      'ذخیره'
+                    )}
+                  </Button>
+                )}
+              </Box>
+              <Button
+                onClick={handleClose}
+                variant="outlined"
+                sx={{
+                  color: '#800020',
+                  borderColor: '#800020',
+                  '&:hover': {
+                    borderColor: '#600010',
+                    bgcolor: 'rgba(128, 0, 32, 0.05)',
+                  },
                 }}
-              />
-
-              <Controller
-                name="view"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    label="تعداد بازدید"
-                    variant="outlined"
-                    type="number"
-                    fullWidth
-                    size="small"
-                    inputProps={{ min: 1 }}
-                    error={!!errors.view}
-                    helperText={errors.view?.message}
-                    onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : 1)}
-                    sx={{
-                      '& .MuiOutlinedInput-root': {
-                        borderRadius: 1,
-                      },
-                    }}
-                  />
-                )}
-              />
-            </Box>
-          )}
-        </DialogContent>
-        
-        <DialogActions 
-          sx={{ 
-            px: 3, 
-            py: 2, 
-            borderTop: 1, 
-            borderColor: 'divider',
-            position: 'sticky',
-            bottom: 0,
-            bgcolor: 'background.paper',
-            zIndex: 1,
-          }}
-        >
-          <Button
-            onClick={handleClose}
-            variant="outlined"
-            sx={{
-              color: '#800020',
-              borderColor: '#800020',
-              '&:hover': {
-                borderColor: '#600010',
-                bgcolor: 'rgba(128, 0, 32, 0.05)',
-              },
-            }}
-          >
-            انصراف
-          </Button>
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={isUpdating || isLoadingMission}
-            sx={{
-              bgcolor: '#800020',
-              '&:hover': {
-                bgcolor: '#600010',
-              },
-            }}
-          >
-            {isLoadingMission || isUpdating ? (
-              <CircularProgress size={20} color="inherit" />
-            ) : (
-              'ذخیره'
-            )}
-          </Button>
-        </DialogActions>
+              >
+                انصراف
+              </Button>
+            </DialogActions>
+          </>
+        )}
       </form>
     </Dialog>
   );

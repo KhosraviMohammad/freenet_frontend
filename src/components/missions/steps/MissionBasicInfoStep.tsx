@@ -31,12 +31,14 @@ interface MissionBasicInfoStepProps {
   errors: FieldErrors<CreateMissionFormData>;
   pointId?: string | null;
   suplayerId?: string | null;
+  typeId?: string | null;
 }
 
 export default function MissionBasicInfoStep({
   control,
   errors,
   pointId,
+  typeId,
   suplayerId,
 }: MissionBasicInfoStepProps) {
   const { role } = usePermissions();
@@ -86,7 +88,7 @@ export default function MissionBasicInfoStep({
               <Select
                 {...field}
                 label="نوع ماموریت *"
-                value={field.value || ""}
+                value={field.value}
                 disabled={loadingConfigs}
               >
                 {missionConfigs?.missionTypes.map((type) => (
