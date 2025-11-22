@@ -16,6 +16,7 @@ import {
   MenuItem,
   FormControl,
   InputLabel,
+  FormHelperText,
   Paper,
   Typography,
   CircularProgress,
@@ -47,6 +48,7 @@ export default function MissionConfigStep({
   const missionContextConditionId = useWatch({ control, name: "missionContextConditionId" });
   const userGroupIds = useWatch({ control, name: "userGroupIds" }) || [];
 
+  console.log(errors);
   // Redux API queries
   const { data: missionConfigs } = useGetMissionConfigsQuery();
   const { data: selectedTypeConfig } = useGetMissionTypeConfigQuery(
@@ -155,7 +157,7 @@ export default function MissionConfigStep({
                   <TextField
                     label="زمان شروع"
                     type="time"
-                    value={field.value}
+                    value={field.value || null}
                     onChange={(e) => field.onChange(e.target.value)}
                     fullWidth
                     size="small"
@@ -184,7 +186,7 @@ export default function MissionConfigStep({
                   <TextField
                     label="زمان پایان"
                     type="time"
-                    value={field.value || ""}
+                    value={field.value || null}
                     onChange={(e) => field.onChange(e.target.value)}
                     fullWidth
                     size="small"
@@ -234,7 +236,7 @@ export default function MissionConfigStep({
               name="missionContextConditionId"
               control={control}
               render={({ field }) => (
-                <FormControl fullWidth size="small">
+                <FormControl fullWidth size="small" error={!!errors.missionContextConditionId}>
                   <InputLabel>شرط زمینه</InputLabel>
                   <Select
                     {...field}
@@ -249,6 +251,9 @@ export default function MissionConfigStep({
                       )
                     )}
                   </Select>
+                  {errors.missionContextConditionId && (
+                    <FormHelperText>{errors.missionContextConditionId.message}</FormHelperText>
+                  )}
                 </FormControl>
               )}
             />
@@ -264,7 +269,7 @@ export default function MissionConfigStep({
                     );
 
                   return (
-                    <FormControl fullWidth size="small">
+                    <FormControl fullWidth size="small" error={!!errors.missionOperationId}>
                       <InputLabel>عملیات *</InputLabel>
                       <Select
                         {...field}
@@ -277,6 +282,9 @@ export default function MissionConfigStep({
                           </MenuItem>
                         ))}
                       </Select>
+                      {errors.missionOperationId && (
+                        <FormHelperText>{errors.missionOperationId.message}</FormHelperText>
+                      )}
                     </FormControl>
                   );
                 }}
@@ -338,62 +346,69 @@ export default function MissionConfigStep({
                 name="userGroupIds"
                 control={control}
                 render={({ field }) => (
-                  <Paper
-                    sx={{
-                      p: 2,
-                      maxHeight: 300,
-                      overflowY: "auto",
-                      border: 1,
-                      borderColor: "divider",
-                    }}
-                  >
-                    {groups.map((group) => {
-                      const groupIdStr = group.id.toString();
-                      const isSelected = (field.value || []).includes(groupIdStr);
+                  <>
+                    <Paper
+                      sx={{
+                        p: 2,
+                        maxHeight: 300,
+                        overflowY: "auto",
+                        border: 1,
+                        borderColor: errors.userGroupIds ? "error.main" : "divider",
+                      }}
+                    >
+                      {groups.map((group) => {
+                        const groupIdStr = group.id.toString();
+                        const isSelected = (field.value || []).includes(groupIdStr);
 
-                      return (
-                        <FormControlLabel
-                          key={group.id}
-                          control={
-                            <Checkbox
-                              checked={isSelected}
-                              onChange={(e) => {
-                                const checked = e.target.checked;
-                                const currentIds = field.value || [];
-                                if (checked) {
-                                  field.onChange([...currentIds, groupIdStr]);
-                                } else {
-                                  field.onChange(
-                                    currentIds.filter((id) => id !== groupIdStr)
-                                  );
-                                }
-                              }}
-                            />
-                          }
-                          label={
-                            <Box>
-                              <Typography variant="body2">
-                                {group.name}
-                              </Typography>
-                              {group.description && (
-                                <Typography
-                                  variant="caption"
-                                  color="text.secondary"
-                                >
-                                  {group.description}
+                        return (
+                          <FormControlLabel
+                            key={group.id}
+                            control={
+                              <Checkbox
+                                checked={isSelected}
+                                onChange={(e) => {
+                                  const checked = e.target.checked;
+                                  const currentIds = field.value || [];
+                                  if (checked) {
+                                    field.onChange([...currentIds, groupIdStr]);
+                                  } else {
+                                    field.onChange(
+                                      currentIds.filter((id) => id !== groupIdStr)
+                                    );
+                                  }
+                                }}
+                              />
+                            }
+                            label={
+                              <Box>
+                                <Typography variant="body2">
+                                  {group.name}
                                 </Typography>
-                              )}
-                            </Box>
-                          }
-                          sx={{ display: "flex", mb: 1 }}
-                        />
-                      );
-                    })}
-                  </Paper>
+                                {group.description && (
+                                  <Typography
+                                    variant="caption"
+                                    color="text.secondary"
+                                  >
+                                    {group.description}
+                                  </Typography>
+                                )}
+                              </Box>
+                            }
+                            sx={{ display: "flex", mb: 1 }}
+                          />
+                        );
+                      })}
+                    </Paper>
+                    {errors.userGroupIds && (
+                      <FormHelperText error sx={{ mt: 0.5 }}>
+                        {errors.userGroupIds.message}
+                      </FormHelperText>
+                    )}
+                  </>
                 )}
               />
             )}
-            {userGroupIds.length > 0 && (
+            {userGroupIds.length > 0 && !errors.userGroupIds && (
               <Typography
                 variant="caption"
                 color="text.secondary"

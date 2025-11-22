@@ -2,10 +2,10 @@ import { z } from 'zod';
 
 // Base schema with all fields (for form type)
 export const baseMissionFormSchema = z.object({
-  title: z.string(),
+  title: z.string().min(3, 'عنوان باید حداقل 3 کاراکتر باشد').max(255, 'عنوان نمی‌تواند بیشتر از 255 کاراکتر باشد'),
   description: z.string().max(1024, 'توضیحات نمی‌تواند بیشتر از 1024 کاراکتر باشد').optional(),
   targetDescription: z.string().max(1024, 'توضیحات هدف نمی‌تواند بیشتر از 1024 کاراکتر باشد').optional(),
-  typeId: z.string(),
+  typeId: z.string().min(1, 'نوع ماموریت الزامی است'),
   missionTargetTypeId: z.string().optional(),
   pointId: z.string().optional(),
   suplayerId: z.string().optional(),
@@ -37,12 +37,12 @@ export const basicInfoStepSchema = baseMissionFormSchema.pick({
   missionTargetTypeId: true,
   pointId: true,
   suplayerId: true,
-  view: true,
 });
 
 // Schema for Step 1: Config
 export const configStepSchema = baseMissionFormSchema.pick({
   isDefault: true,
+  view: true,
   isRepetition: true,
   isScheduling: true,
   startTime: true,
@@ -92,18 +92,36 @@ export const configStepSchema = baseMissionFormSchema.pick({
   message: 'زمان پایان باید بعد از زمان شروع باشد',
   path: ['endTime'],
 }).refine((data) => {
-  // If conditionable is enabled, required fields should be provided
-  if (data.isConditionable) {
-    return !!data.missionContextConditionId && !!data.missionOperationId && data.missionConditionValue !== undefined;
+  // If conditionable is enabled, missionContextConditionId is required
+  if (data.isConditionable && !data.missionContextConditionId) {
+    return false;
   }
   return true;
 }, {
-  message: 'فیلدهای شرطی الزامی هستند',
+  message: 'شناسه شرط متن ماموریت الزامی است',
   path: ['missionContextConditionId'],
 }).refine((data) => {
+  // If conditionable is enabled, missionOperationId is required
+  if (data.isConditionable && !data.missionOperationId) {
+    return false;
+  }
+  return true;
+}, {
+  message: 'شناسه عملیات شرطی الزامی است',
+  path: ['missionOperationId'],
+}).refine((data) => {
+  // If conditionable is enabled, missionConditionValue is required
+  if (data.isConditionable && data.missionConditionValue === undefined) {
+    return false;
+  }
+  return true;
+}, {
+  message: 'مقدار شرطی الزامی است',
+  path: ['missionConditionValue'],
+}).refine((data) => {
   // If marketing selection is enabled, at least one group should be selected
-  if (data.isMarketingSelection) {
-    return !!data.userGroupIds && data.userGroupIds.length > 0;
+  if (data.isMarketingSelection && (!data.userGroupIds || data.userGroupIds.length === 0)) {
+    return false;
   }
   return true;
 }, {
@@ -156,14 +174,41 @@ export const createMissionFormSchema = baseMissionFormSchema.refine((data) => {
   message: 'زمان پایان باید بعد از زمان شروع باشد',
   path: ['endTime'],
 }).refine((data) => {
-  // If conditionable is enabled, required fields should be provided
-  if (data.isConditionable) {
-    return !!data.missionContextConditionId && !!data.missionOperationId && data.missionConditionValue !== undefined;
+  // If conditionable is enabled, missionContextConditionId is required
+  if (data.isConditionable && !data.missionContextConditionId) {
+    return false;
   }
   return true;
 }, {
-  message: 'فیلدهای شرطی الزامی هستند',
+  message: 'شناسه شرط متن ماموریت الزامی است',
   path: ['missionContextConditionId'],
+}).refine((data) => {
+  // If conditionable is enabled, missionOperationId is required
+  if (data.isConditionable && !data.missionOperationId) {
+    return false;
+  }
+  return true;
+}, {
+  message: 'شناسه عملیات شرطی الزامی است',
+  path: ['missionOperationId'],
+}).refine((data) => {
+  // If conditionable is enabled, missionConditionValue is required
+  if (data.isConditionable && data.missionConditionValue === undefined) {
+    return false;
+  }
+  return true;
+}, {
+  message: 'مقدار شرطی الزامی است',
+  path: ['missionConditionValue'],
+}).refine((data) => {
+  // If marketing selection is enabled, at least one group should be selected
+  if (data.isMarketingSelection && (!data.userGroupIds || data.userGroupIds.length === 0)) {
+    return false;
+  }
+  return true;
+}, {
+  message: 'حداقل یک گروه کاربری باید انتخاب شود',
+  path: ['userGroupIds'],
 });
 
 export type CreateMissionFormData = z.infer<typeof createMissionFormSchema>;

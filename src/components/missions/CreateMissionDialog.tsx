@@ -64,6 +64,18 @@ export default function CreateMissionDialog() {
     defaultValues: getMissionFormDefaultValues(),
   });
 
+  const selectedTypeId = watch("typeId");
+
+  // Reset conditional fields when typeId changes
+  useEffect(() => {
+    if (selectedTypeId) {
+      setValue("isConditionable", false);
+      setValue("missionContextConditionId", "");
+      setValue("missionOperationId", "");
+      setValue("missionConditionValue", 0);
+    }
+  }, [selectedTypeId, setValue]);
+
   // Reset form when dialog closes
   useEffect(() => {
     if (!createDialogOpen) {
@@ -187,8 +199,8 @@ export default function CreateMissionDialog() {
         isDefault: data.isDefault ?? true,
         isRepetition: data.isRepetition,
         isScheduling: data.isScheduling,
-        startTime: data.startTime,
-        endTime: data.endTime,
+        ...(data.startTime && data.startTime.trim() !== '' ? { startTime: data.startTime } : {}),
+        ...(data.endTime && data.endTime.trim() !== '' ? { endTime: data.endTime } : {}),
         isConditionable: data.isConditionable,
         missionContextConditionId: data.missionContextConditionId,
         missionOperationId: data.missionOperationId,
