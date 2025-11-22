@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useForm, Controller, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -14,8 +14,6 @@ import {
   CircularProgress,
   Typography,
   IconButton,
-  Autocomplete,
-  Chip,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
@@ -35,9 +33,7 @@ import SearchableAutocomplete from "@/components/global/SearchableAutocomplete";
 import { AdminProvider } from "@/interfaces/provider";
 import { useGetAdminProvidersQuery } from "@/store/api/userManagement";
 import { useGetCampaignGroupsQuery } from "@/store/api/campaigns";
-import { useGetMissionsQuery } from "@/store/api/missions";
-import { Mission } from "@/interfaces/mission";
-import { useDebounce } from "@/hooks/useDebounce";
+import MissionAutocomplete from "./MissionAutocomplete";
 
 export default function EditCampaignDialog() {
   const dispatch = useAppDispatch();
@@ -315,69 +311,12 @@ export default function EditCampaignDialog() {
                 <Controller
                   name="missionIds"
                   control={control}
-                  render={({ field }) => {
-                    const [missionSearch, setMissionSearch] = useState("");
-                    const debouncedMissionSearch = useDebounce(missionSearch, 500);
-                    const { data: missionsData, isLoading: loadingMissions } = useGetMissionsQuery({
-                      title: debouncedMissionSearch || undefined,
-                      limit: 100,
-                    });
-                    const missions = missionsData?.data || [];
-                    
-                    // Get selected missions based on IDs
-                    const selectedMissions = missions.filter((m) => 
-                      field.value?.includes(m.id)
-                    );
-
-                    return (
-                      <Autocomplete
-                        multiple
-                        options={missions}
-                        getOptionLabel={(option) => option.title || ""}
-                        isOptionEqualToValue={(option, value) => option.id === value.id}
-                        value={selectedMissions}
-                        onChange={(_, newValue) => {
-                          field.onChange(newValue.map((m) => m.id));
-                        }}
-                        onInputChange={(_, newInputValue) => {
-                          setMissionSearch(newInputValue);
-                        }}
-                        loading={loadingMissions}
-                        renderInput={(params) => (
-                          <TextField
-                            {...params}
-                            label="ماموریت‌ها (اختیاری)"
-                            variant="outlined"
-                            size="small"
-                            placeholder="جستجو و انتخاب ماموریت..."
-                            sx={{
-                              "& .MuiOutlinedInput-root": {
-                                borderRadius: 1,
-                              },
-                            }}
-                          />
-                        )}
-                        renderTags={(value, getTagProps) =>
-                          value.map((option, index) => (
-                            <Chip
-                              {...getTagProps({ index })}
-                              key={option.id}
-                              label={option.title}
-                              size="small"
-                            />
-                          ))
-                        }
-                        renderOption={(props, option) => (
-                          <li {...props} key={option.id}>
-                            {option.title || ""}
-                          </li>
-                        )}
-                        fullWidth
-                        noOptionsText="ماموریتی یافت نشد"
-                        loadingText="در حال بارگذاری..."
-                      />
-                    );
-                  }}
+                  render={({ field }) => (
+                    <MissionAutocomplete
+                      value={field.value || []}
+                      onChange={field.onChange}
+                    />
+                  )}
                 />
               </Box>
             </DialogContent>
