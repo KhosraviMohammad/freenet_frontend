@@ -364,6 +364,8 @@ export default function CreateMissionDialog() {
             )}
             {activeStep < availableSteps.length - 1 ? (
               <Button
+                key="next"
+                type="button"
                 onClick={handleNext}
                 variant="outlined"
                 sx={{
@@ -379,6 +381,7 @@ export default function CreateMissionDialog() {
               </Button>
             ) : (
               <Button
+                key="submit"
                 type="submit"
                 variant="contained"
                 disabled={isCreating}
