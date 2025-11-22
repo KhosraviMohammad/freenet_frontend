@@ -16,6 +16,7 @@ import {
   UserCircle,
   Key,
   Building,
+  Megaphone,
 } from "lucide-react";
 import { PERMISSIONS } from "@/constants/permissions";
 import { PermissionName } from "@/interfaces/permission";
@@ -107,6 +108,12 @@ export const serviceItems: MenuItem[] = [
     icon: Flag,
     path: "/admin/mission",
     permission: PERMISSIONS.MISSION_MANAGEMENT.GET_MISSIONS,
+  },
+  {
+    title: "کمپین",
+    icon: Megaphone,
+    path: "/admin/campaigns",
+    showIfHasAnyPermission: true,
   },
   {
     title: "اعلان",

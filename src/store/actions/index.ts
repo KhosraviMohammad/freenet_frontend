@@ -47,3 +47,11 @@ export {
   closeCreateMissionDialog,
 } from './missionsActions';
 
+// Campaigns actions
+export {
+  openEditCampaignDialog,
+  closeEditCampaignDialog,
+  openCreateCampaignDialog,
+  closeCreateCampaignDialog,
+} from './campaignsActions';
+

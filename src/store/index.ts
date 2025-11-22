@@ -15,6 +15,7 @@ import confirmationDialogReducer from './reducers/confirmationDialog';
 import authReducer from './reducers/auth';
 import rewardsReducer from './reducers/rewards';
 import missionsReducer from './reducers/missions';
+import campaignsReducer from './reducers/campaigns';
 
 // Import RTK Query APIs (add your APIs here when needed)
 // import { authApi } from './api/auth';
@@ -22,6 +23,7 @@ import { pointsApi } from './api/points/points';
 import { pointTypesApi } from './api/pointTypes';
 import { rewardsApi } from './api/rewards';
 import { missionsApi } from './api/missions';
+import { campaignsApi } from './api/campaigns';
 import { userManagementApi } from './api/userManagement';
 import { formBuilderApi } from './api/formBuilder';
 import { mediaApi } from './api/media';
@@ -44,6 +46,8 @@ const rootReducer = combineReducers({
   rewards: rewardsReducer,
   // Missions reducer
   missions: missionsReducer,
+  // Campaigns reducer
+  campaigns: campaignsReducer,
   // Add your reducers here when you create them
   // Example:
   // user: userReducer,
@@ -52,6 +56,7 @@ const rootReducer = combineReducers({
   [pointTypesApi.reducerPath]: pointTypesApi.reducer,
   [rewardsApi.reducerPath]: rewardsApi.reducer,
   [missionsApi.reducerPath]: missionsApi.reducer,
+  [campaignsApi.reducerPath]: campaignsApi.reducer,
   [userManagementApi.reducerPath]: userManagementApi.reducer,
   [formBuilderApi.reducerPath]: formBuilderApi.reducer,
   [mediaApi.reducerPath]: mediaApi.reducer,
@@ -74,6 +79,7 @@ function makeStore() {
     pointTypesApi.middleware,
     rewardsApi.middleware,
     missionsApi.middleware,
+    campaignsApi.middleware,
     userManagementApi.middleware,
     formBuilderApi.middleware,
     mediaApi.middleware,

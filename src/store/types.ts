@@ -144,3 +144,22 @@ export const CLOSE_EDIT_MISSION_DIALOG = 'CLOSE_EDIT_MISSION_DIALOG';
 export const OPEN_CREATE_MISSION_DIALOG = 'OPEN_CREATE_MISSION_DIALOG';
 export const CLOSE_CREATE_MISSION_DIALOG = 'CLOSE_CREATE_MISSION_DIALOG';
 
+// Campaigns types
+export interface CampaignsState {
+  editDialogOpen: boolean;
+  createDialogOpen: boolean;
+  selectedCampaign: string | null;
+}
+
+export const CAMPAIGNS_INITIAL_STATE: CampaignsState = {
+  editDialogOpen: false,
+  createDialogOpen: false,
+  selectedCampaign: null,
+};
+
+// Campaigns action types
+export const OPEN_EDIT_CAMPAIGN_DIALOG = 'OPEN_EDIT_CAMPAIGN_DIALOG';
+export const CLOSE_EDIT_CAMPAIGN_DIALOG = 'CLOSE_EDIT_CAMPAIGN_DIALOG';
+export const OPEN_CREATE_CAMPAIGN_DIALOG = 'OPEN_CREATE_CAMPAIGN_DIALOG';
+export const CLOSE_CREATE_CAMPAIGN_DIALOG = 'CLOSE_CREATE_CAMPAIGN_DIALOG';
+

@@ -1,0 +1,91 @@
+import { createApi } from '@reduxjs/toolkit/query/react';
+import { 
+  GetCampaignsRequest, 
+  GetCampaignsResponse, 
+  Campaign, 
+  CreateCampaignRequest, 
+  UpdateCampaignRequest,
+  UpdateCampaignStatusRequest,
+} from '@/interfaces/campaign';
+import { baseQueryWithReauth } from './baseApi';
+
+export const campaignsApi = createApi({
+  reducerPath: 'campaignsApi',
+  baseQuery: baseQueryWithReauth(process.env.NEXT_PUBLIC_MISSION_SERVICE_BASE_URL),
+  tagTypes: ['Campaigns'],
+  endpoints: (builder) => ({
+    getCampaigns: builder.query<GetCampaignsResponse, GetCampaignsRequest | void>({
+      query: (params) => {
+        const queryParams = new URLSearchParams();
+        
+        if (params) {
+          for (const [key, value] of Object.entries(params)) {
+            if (value !== undefined && value !== null) {
+              if (Array.isArray(value)) {
+                value.forEach(v => queryParams.append(key, String(v)));
+              } else {
+                queryParams.append(key, String(value));
+              }
+            }
+          }
+        }
+        
+        const queryString = queryParams.toString();
+        const url = queryString ? `campaigns/campaign?${queryString}` : `campaigns/campaign`;
+        
+        return { url };
+      },
+      providesTags: ['Campaigns'],
+    }),
+    getCampaign: builder.query<Campaign, string>({
+      query: (id) => `campaigns/campaign/${id}`,
+      providesTags: (result, error, id) => [{ type: 'Campaigns', id }],
+    }),
+    createCampaign: builder.mutation<Campaign, CreateCampaignRequest>({
+      query: (data) => ({
+        url: 'campaigns/campaign',
+        method: 'POST',
+        body: data,
+      }),
+      invalidatesTags: ['Campaigns'],
+    }),
+    updateCampaign: builder.mutation<Campaign, { id: string; data: UpdateCampaignRequest }>({
+      query: ({ id, data }) => ({
+        url: `campaigns/campaign/${id}`,
+        method: 'PATCH',
+        body: data,
+      }),
+      invalidatesTags: ['Campaigns'],
+    }),
+    deleteCampaign: builder.mutation<void, string>({
+      query: (id) => ({
+        url: `campaigns/campaign/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Campaigns'],
+    }),
+    updateCampaignStatus: builder.mutation<Campaign, { id: string; data: UpdateCampaignStatusRequest }>({
+      query: ({ id, data }) => ({
+        url: `campaigns/campaign/${id}/status`,
+        method: 'PATCH',
+        body: data,
+      }),
+      invalidatesTags: ['Campaigns'],
+    }),
+    getCampaignGroups: builder.query<{ id: string; title: string; description: string }[], void>({
+      query: () => 'campaigns/groups',
+      providesTags: ['Campaigns'],
+    }),
+  }),
+});
+
+export const {
+  useGetCampaignsQuery,
+  useGetCampaignQuery,
+  useCreateCampaignMutation,
+  useUpdateCampaignMutation,
+  useDeleteCampaignMutation,
+  useUpdateCampaignStatusMutation,
+  useGetCampaignGroupsQuery,
+} = campaignsApi;
+
