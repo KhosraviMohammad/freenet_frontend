@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useForm, type SubmitHandler } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { useState, useEffect } from "react";
+import { useForm, type SubmitHandler } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Dialog,
   DialogTitle,
@@ -16,38 +16,38 @@ import {
   Stepper,
   Step,
   StepLabel,
-} from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
-import { useAppSelector, useAppDispatch } from '@/store/hooks';
-import { closeCreateMissionDialog } from '@/store/actions';
-import { 
+} from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
+import { useAppSelector, useAppDispatch } from "@/store/hooks";
+import { closeCreateMissionDialog } from "@/store/actions";
+import {
   useCreateMissionMutation,
   useGetMissionConfigsQuery,
-} from '@/store/api/missions';
-import { toast } from 'sonner';
-import { getReadableError } from '@/utils/errors/appErrors';
-import { SYSTEM_ERRORS } from '@/utils/errors/registry';
-import { CreateMissionRequest } from '@/interfaces/mission';
-import { 
-  createMissionFormSchema, 
+} from "@/store/api/missions";
+import { toast } from "sonner";
+import { getReadableError } from "@/utils/errors/appErrors";
+import { SYSTEM_ERRORS } from "@/utils/errors/registry";
+import { CreateMissionRequest } from "@/interfaces/mission";
+import {
+  createMissionFormSchema,
   basicInfoStepSchema,
   configStepSchema,
   mediaStepSchema,
   getMissionFormDefaultValues,
-  type CreateMissionFormData 
-} from './schemas/missionFormSchema';
-import { z } from 'zod';
-import MissionBasicInfoStep from './steps/MissionBasicInfoStep';
-import MissionConfigStep from './steps/MissionConfigStep';
-import MissionMediaStep from './steps/MissionMediaStep';
+  type CreateMissionFormData,
+} from "./schemas/missionFormSchema";
+import { z } from "zod";
+import MissionBasicInfoStep from "./steps/MissionBasicInfoStep";
+import MissionConfigStep from "./steps/MissionConfigStep";
+import MissionMediaStep from "./steps/MissionMediaStep";
 
-const steps = ['اطلاعات پایه', 'تنظیمات', 'رسانه'];
+const steps = ["اطلاعات پایه", "تنظیمات", "رسانه"];
 
 export default function CreateMissionDialog() {
   const dispatch = useAppDispatch();
   const { createDialogOpen } = useAppSelector((state) => state.missions);
   const [activeStep, setActiveStep] = useState(0);
-  
+
   const [createMission, { isLoading: isCreating }] = useCreateMissionMutation();
   const { data: missionConfigs } = useGetMissionConfigsQuery();
 
@@ -64,8 +64,6 @@ export default function CreateMissionDialog() {
     defaultValues: getMissionFormDefaultValues(),
   });
 
-
-
   // Reset form when dialog closes
   useEffect(() => {
     if (!createDialogOpen) {
@@ -80,7 +78,10 @@ export default function CreateMissionDialog() {
     setActiveStep(0);
   };
 
-  const validateStep = async (step: number, formData: CreateMissionFormData): Promise<boolean> => {
+  const validateStep = async (
+    step: number,
+    formData: CreateMissionFormData
+  ): Promise<boolean> => {
     try {
       if (step === 0) {
         // Validate basic info step with its schema
@@ -96,7 +97,13 @@ export default function CreateMissionDialog() {
         };
         await basicInfoStepSchema.parseAsync(basicData);
         // Also trigger react-hook-form validation to show errors
-        return await trigger(['title', 'typeId', 'description', 'targetDescription', 'view']);
+        return await trigger([
+          "title",
+          "typeId",
+          "description",
+          "targetDescription",
+          "view",
+        ]);
       } else if (step === 1) {
         // Validate config step with its schema
         const configData = {
@@ -115,17 +122,17 @@ export default function CreateMissionDialog() {
         await configStepSchema.parseAsync(configData);
         // Also trigger react-hook-form validation to show errors
         return await trigger([
-          'isDefault',
-          'isRepetition',
-          'isScheduling',
-          'startTime',
-          'endTime',
-          'isConditionable',
-          'missionContextConditionId',
-          'missionOperationId',
-          'missionConditionValue',
-          'isMarketingSelection',
-          'userGroupIds',
+          "isDefault",
+          "isRepetition",
+          "isScheduling",
+          "startTime",
+          "endTime",
+          "isConditionable",
+          "missionContextConditionId",
+          "missionOperationId",
+          "missionConditionValue",
+          "isMarketingSelection",
+          "userGroupIds",
         ]);
       } else if (step === 2) {
         // Validate media step with its schema
@@ -134,14 +141,14 @@ export default function CreateMissionDialog() {
         };
         await mediaStepSchema.parseAsync(mediaData);
         // Also trigger react-hook-form validation to show errors
-        return await trigger(['media']);
+        return await trigger(["media"]);
       }
       return true;
     } catch (error) {
       if (error instanceof z.ZodError) {
         // Set errors in react-hook-form
         error.issues.forEach((issue: z.ZodIssue) => {
-          const path = issue.path.join('.') as keyof CreateMissionFormData;
+          const path = issue.path.join(".") as keyof CreateMissionFormData;
           setValue(path, formData[path], { shouldValidate: true });
         });
         // Trigger validation to show errors
@@ -154,11 +161,11 @@ export default function CreateMissionDialog() {
   const handleNext = async () => {
     const formData = watch();
     const isValid = await validateStep(activeStep, formData);
-    
+
     if (!isValid) {
       return;
     }
-    
+
     setActiveStep((prev) => prev + 1);
   };
 
@@ -192,8 +199,8 @@ export default function CreateMissionDialog() {
       };
 
       await createMission(missionData).unwrap();
-      
-      toast.success('ماموریت با موفقیت ایجاد شد');
+
+      toast.success("ماموریت با موفقیت ایجاد شد");
       handleClose();
     } catch (error) {
       const errorMessage = getReadableError(error);
@@ -208,43 +215,40 @@ export default function CreateMissionDialog() {
 
   const renderStepContent = () => {
     const availableSteps = getAvailableSteps();
-    const currentStepIndex = availableSteps.findIndex((_, index) => index === activeStep);
+    const currentStepIndex = availableSteps.findIndex(
+      (_, index) => index === activeStep
+    );
     const currentStepName = availableSteps[currentStepIndex];
 
-    if (currentStepName === 'اطلاعات پایه') {
-      return (
-        <MissionBasicInfoStep
-          control={control}
-          errors={errors}
-        />
-      );
+    if (currentStepName === "اطلاعات پایه") {
+      return <MissionBasicInfoStep control={control} errors={errors} />;
     }
 
-    if (currentStepName === 'تنظیمات') {
+    if (currentStepName === "تنظیمات") {
       return (
         <MissionConfigStep
           control={control}
           errors={errors}
           triggerValidation={async () => {
             return await trigger([
-              'isDefault',
-              'isRepetition',
-              'isScheduling',
-              'startTime',
-              'endTime',
-              'isConditionable',
-              'missionContextConditionId',
-              'missionOperationId',
-              'missionConditionValue',
-              'isMarketingSelection',
-              'userGroupIds',
+              "isDefault",
+              "isRepetition",
+              "isScheduling",
+              "startTime",
+              "endTime",
+              "isConditionable",
+              "missionContextConditionId",
+              "missionOperationId",
+              "missionConditionValue",
+              "isMarketingSelection",
+              "userGroupIds",
             ]);
           }}
         />
       );
     }
 
-    if (currentStepName === 'رسانه') {
+    if (currentStepName === "رسانه") {
       return (
         <MissionMediaStep
           control={control}
@@ -252,7 +256,7 @@ export default function CreateMissionDialog() {
           watch={watch}
           setValue={setValue}
           triggerValidation={async () => {
-            return await trigger(['media']);
+            return await trigger(["media"]);
           }}
         />
       );
@@ -272,25 +276,28 @@ export default function CreateMissionDialog() {
       PaperProps={{
         sx: {
           borderRadius: 2,
-          maxHeight: '90vh',
-          display: 'flex',
-          flexDirection: 'column',
+          maxHeight: "90vh",
+          display: "flex",
+          flexDirection: "column",
         },
       }}
     >
-      <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-        <DialogTitle 
-          sx={{ 
-            pb: 2, 
-            borderBottom: 1, 
-            borderColor: 'divider',
-            position: 'sticky',
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        style={{ display: "flex", flexDirection: "column", height: "100%" }}
+      >
+        <DialogTitle
+          sx={{
+            pb: 2,
+            borderBottom: 1,
+            borderColor: "divider",
+            position: "sticky",
             top: 0,
-            bgcolor: 'background.paper',
+            bgcolor: "background.paper",
             zIndex: 10,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
           }}
         >
           <Typography component="span" variant="h6" fontWeight="bold">
@@ -300,16 +307,16 @@ export default function CreateMissionDialog() {
             onClick={handleClose}
             size="small"
             sx={{
-              color: 'text.secondary',
-              '&:hover': {
-                bgcolor: 'action.hover',
+              color: "text.secondary",
+              "&:hover": {
+                bgcolor: "action.hover",
               },
             }}
           >
             <CloseIcon />
           </IconButton>
         </DialogTitle>
-        
+
         <Box sx={{ px: 3, pt: 2 }}>
           <Stepper activeStep={activeStep} alternativeLabel>
             {availableSteps.map((label) => (
@@ -319,43 +326,43 @@ export default function CreateMissionDialog() {
             ))}
           </Stepper>
         </Box>
-        
-        <DialogContent 
-          sx={{ 
-            pt: 3, 
-            overflowY: 'auto',
+
+        <DialogContent
+          sx={{
+            pt: 3,
+            overflowY: "auto",
             flex: 1,
             minHeight: 0,
           }}
         >
           {renderStepContent()}
         </DialogContent>
-        
-        <DialogActions 
-          sx={{ 
-            px: 3, 
-            py: 2, 
-            borderTop: 1, 
-            borderColor: 'divider',
-            position: 'sticky',
+
+        <DialogActions
+          sx={{
+            px: 3,
+            py: 2,
+            borderTop: 1,
+            borderColor: "divider",
+            position: "sticky",
             bottom: 0,
-            bgcolor: 'background.paper',
+            bgcolor: "background.paper",
             zIndex: 1,
-            display: 'flex',
-            justifyContent: 'space-between',
+            display: "flex",
+            justifyContent: "space-between",
           }}
         >
-          <Box sx={{ display: 'flex', gap: 1 }}>
+          <Box sx={{ display: "flex", gap: 1 }}>
             {activeStep > 0 && (
               <Button
                 onClick={handleBack}
                 variant="outlined"
                 sx={{
-                  color: '#800020',
-                  borderColor: '#800020',
-                  '&:hover': {
-                    borderColor: '#600010',
-                    bgcolor: 'rgba(128, 0, 32, 0.05)',
+                  color: "#800020",
+                  borderColor: "#800020",
+                  "&:hover": {
+                    borderColor: "#600010",
+                    bgcolor: "rgba(128, 0, 32, 0.05)",
                   },
                 }}
               >
@@ -369,11 +376,11 @@ export default function CreateMissionDialog() {
                 onClick={handleNext}
                 variant="outlined"
                 sx={{
-                  color: '#800020',
-                  borderColor: '#800020',
-                  '&:hover': {
-                    borderColor: '#600010',
-                    bgcolor: 'rgba(128, 0, 32, 0.05)',
+                  color: "#800020",
+                  borderColor: "#800020",
+                  "&:hover": {
+                    borderColor: "#600010",
+                    bgcolor: "rgba(128, 0, 32, 0.05)",
                   },
                 }}
               >
@@ -386,13 +393,17 @@ export default function CreateMissionDialog() {
                 variant="contained"
                 disabled={isCreating}
                 sx={{
-                  bgcolor: '#800020',
-                  '&:hover': {
-                    bgcolor: '#600010',
+                  bgcolor: "#800020",
+                  "&:hover": {
+                    bgcolor: "#600010",
                   },
                 }}
               >
-                {isCreating ? <CircularProgress size={20} color="inherit" /> : 'ایجاد'}
+                {isCreating ? (
+                  <CircularProgress size={20} color="inherit" />
+                ) : (
+                  "ایجاد"
+                )}
               </Button>
             )}
           </Box>
@@ -400,11 +411,11 @@ export default function CreateMissionDialog() {
             onClick={handleClose}
             variant="outlined"
             sx={{
-              color: '#800020',
-              borderColor: '#800020',
-              '&:hover': {
-                borderColor: '#600010',
-                bgcolor: 'rgba(128, 0, 32, 0.05)',
+              color: "#800020",
+              borderColor: "#800020",
+              "&:hover": {
+                borderColor: "#600010",
+                bgcolor: "rgba(128, 0, 32, 0.05)",
               },
             }}
           >
