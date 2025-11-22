@@ -11,6 +11,8 @@ services:
     environment:
       - NODE_ENV=production
     restart: unless-stopped
+    env_file:
+      - .env.production
     # Uncomment to mount local files for development
     # volumes:
     #   - .:/app
