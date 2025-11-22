@@ -202,15 +202,7 @@ export default function CreateMissionDialog() {
   };
 
   const getAvailableSteps = () => {
-    const selectedTypeId = watch('typeId');
-    if (!selectedTypeId || !missionConfigs) {
-      return steps;
-    }
-    const selectedType = missionConfigs.missionTypes.find(t => t.id === selectedTypeId);
-    const isForm = selectedType?.name.toLowerCase() === 'فرم' || selectedType?.name.toLowerCase() === 'form';
-    if (isForm) {
-      return steps.filter((_, index) => index !== 2); // Remove media step for form type
-    }
+    // Always return all steps regardless of mission type
     return steps;
   };
 
@@ -224,9 +216,6 @@ export default function CreateMissionDialog() {
         <MissionBasicInfoStep
           control={control}
           errors={errors}
-          triggerValidation={async () => {
-            return await trigger(['title', 'typeId', 'description', 'targetDescription', 'view']);
-          }}
         />
       );
     }
@@ -236,8 +225,6 @@ export default function CreateMissionDialog() {
         <MissionConfigStep
           control={control}
           errors={errors}
-          watch={watch}
-          setValue={setValue}
           triggerValidation={async () => {
             return await trigger([
               'isDefault',

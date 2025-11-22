@@ -2,10 +2,10 @@ import { z } from 'zod';
 
 // Base schema with all fields (for form type)
 export const baseMissionFormSchema = z.object({
-  title: z.string().min(3, 'عنوان باید حداقل 3 کاراکتر باشد').max(255, 'عنوان نمی‌تواند بیشتر از 255 کاراکتر باشد'),
+  title: z.string(),
   description: z.string().max(1024, 'توضیحات نمی‌تواند بیشتر از 1024 کاراکتر باشد').optional(),
   targetDescription: z.string().max(1024, 'توضیحات هدف نمی‌تواند بیشتر از 1024 کاراکتر باشد').optional(),
-  typeId: z.string().min(1, 'نوع ماموریت الزامی است'),
+  typeId: z.string(),
   missionTargetTypeId: z.string().optional(),
   pointId: z.string().optional(),
   suplayerId: z.string().optional(),
@@ -54,16 +54,37 @@ export const configStepSchema = baseMissionFormSchema.pick({
   isMarketingSelection: true,
   userGroupIds: true,
 }).refine((data) => {
-  // If scheduling is enabled, both startTime and endTime should be provided
-  if (data.isScheduling) {
-    if (!data.startTime || !data.endTime) {
+  // If scheduling is enabled, startTime is required
+  if (data.isScheduling && !data.startTime) {
+    return false;
+  }
+  return true;
+}, {
+  message: 'زمان شروع الزامی است',
+  path: ['startTime'],
+}).refine((data) => {
+  // If scheduling is enabled, endTime is required
+  if (data.isScheduling && !data.endTime) {
+    return false;
+  }
+  return true;
+}, {
+  message: 'زمان پایان الزامی است',
+  path: ['endTime'],
+}).refine((data) => {
+  // If scheduling is enabled, validate that endTime is after startTime
+  if (data.isScheduling && data.startTime && data.endTime) {
+    // Parse time format HH:mm to minutes for comparison
+    try {
+      const [startHours, startMinutes] = data.startTime.split(':').map(Number);
+      const [endHours, endMinutes] = data.endTime.split(':').map(Number);
+      
+      const startTimeValue = startHours * 60 + startMinutes;
+      const endTimeValue = endHours * 60 + endMinutes;
+      
+      return endTimeValue > startTimeValue;
+    } catch {
       return false;
-    }
-    // Validate that endTime is after startTime
-    if (data.startTime && data.endTime) {
-      const start = new Date(data.startTime);
-      const end = new Date(data.endTime);
-      return end > start;
     }
   }
   return true;
@@ -97,16 +118,37 @@ export const mediaStepSchema = baseMissionFormSchema.pick({
 
 // Full schema for final submission (includes all validations)
 export const createMissionFormSchema = baseMissionFormSchema.refine((data) => {
-  // If scheduling is enabled, both startTime and endTime should be provided
-  if (data.isScheduling) {
-    if (!data.startTime || !data.endTime) {
+  // If scheduling is enabled, startTime is required
+  if (data.isScheduling && !data.startTime) {
+    return false;
+  }
+  return true;
+}, {
+  message: 'زمان شروع الزامی است',
+  path: ['startTime'],
+}).refine((data) => {
+  // If scheduling is enabled, endTime is required
+  if (data.isScheduling && !data.endTime) {
+    return false;
+  }
+  return true;
+}, {
+  message: 'زمان پایان الزامی است',
+  path: ['endTime'],
+}).refine((data) => {
+  // If scheduling is enabled, validate that endTime is after startTime
+  if (data.isScheduling && data.startTime && data.endTime) {
+    // Parse time format HH:mm to minutes for comparison
+    try {
+      const [startHours, startMinutes] = data.startTime.split(':').map(Number);
+      const [endHours, endMinutes] = data.endTime.split(':').map(Number);
+      
+      const startTimeValue = startHours * 60 + startMinutes;
+      const endTimeValue = endHours * 60 + endMinutes;
+      
+      return endTimeValue > startTimeValue;
+    } catch {
       return false;
-    }
-    // Validate that endTime is after startTime
-    if (data.startTime && data.endTime) {
-      const start = new Date(data.startTime);
-      const end = new Date(data.endTime);
-      return end > start;
     }
   }
   return true;
