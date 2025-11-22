@@ -388,6 +388,7 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
       <Drawer
         variant="permanent"
         sx={{
+          zIndex: 30,
           display: { xs: "none", md: "block" },
           "& .MuiDrawer-paper": {
             boxSizing: "border-box",
