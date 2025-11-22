@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm, Controller, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -28,7 +28,7 @@ import {
   getCampaignFormDefaultValues,
   type CampaignFormData,
 } from "./schemas/campaignFormSchema";
-import { PersianDateTimePicker } from "@/components/ui/persian-datetime-picker";
+import PersianDatePicker from "@/components/global/PersianDatePicker";
 import SearchableAutocomplete from "@/components/global/SearchableAutocomplete";
 import { AdminProvider } from "@/interfaces/provider";
 import { useGetAdminProvidersQuery } from "@/store/api/userManagement";
@@ -41,8 +41,9 @@ import { useDebounce } from "@/hooks/useDebounce";
 export default function CreateCampaignDialog() {
   const dispatch = useAppDispatch();
   const { createDialogOpen } = useAppSelector((state) => state.campaigns);
-
-  const [createCampaign, { isLoading: isCreating }] = useCreateCampaignMutation();
+  const dialogContentRef = useRef<HTMLDivElement>(null);
+  const [createCampaign, { isLoading: isCreating }] =
+    useCreateCampaignMutation();
 
   const {
     control,
@@ -79,7 +80,10 @@ export default function CreateCampaignDialog() {
         endAtDate: data.endAtDate,
         groupId: data.groupId || undefined,
         suplayerId: data.suplayerId || undefined,
-        missionIds: data.missionIds && data.missionIds.length > 0 ? data.missionIds : undefined,
+        missionIds:
+          data.missionIds && data.missionIds.length > 0
+            ? data.missionIds
+            : undefined,
       };
 
       await createCampaign(campaignData).unwrap();
@@ -143,11 +147,13 @@ export default function CreateCampaignDialog() {
         </DialogTitle>
 
         <DialogContent
+          ref={dialogContentRef}
           sx={{
             pt: 3,
-            overflowY: "auto",
+            overflowY: "inherit",
             flex: 1,
             minHeight: 0,
+            position: "relative",
           }}
         >
           <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
@@ -195,26 +201,26 @@ export default function CreateCampaignDialog() {
               )}
             />
 
-            <Box sx={{ display: "flex", gap: 2, flexDirection: { xs: "column", md: "row" } }}>
+            <Box
+              sx={{
+                display: "flex",
+                gap: 2,
+                flexDirection: { xs: "column", md: "row" },
+              }}
+            >
               <Box sx={{ flex: 1 }}>
                 <Controller
                   name="startAtDate"
                   control={control}
                   render={({ field }) => (
-                    <Box>
-                      <PersianDateTimePicker
-                        label="تاریخ شروع *"
-                        value={field.value}
-                        onChange={(value) => field.onChange(value)}
-                        required
-                        showTime={true}
-                      />
-                      {errors.startAtDate && (
-                        <Typography variant="caption" color="error" sx={{ mt: 0.5, display: "block" }}>
-                          {errors.startAtDate.message}
-                        </Typography>
-                      )}
-                    </Box>
+                    <PersianDatePicker
+                      label="تاریخ شروع *"
+                      value={field.value}
+                      onChange={(value) => field.onChange(value)}
+                      required
+                      error={!!errors.startAtDate}
+                      helperText={errors.startAtDate?.message}
+                    />
                   )}
                 />
               </Box>
@@ -224,20 +230,14 @@ export default function CreateCampaignDialog() {
                   name="endAtDate"
                   control={control}
                   render={({ field }) => (
-                    <Box>
-                      <PersianDateTimePicker
-                        label="تاریخ پایان *"
-                        value={field.value}
-                        onChange={(value) => field.onChange(value)}
-                        required
-                        showTime={true}
-                      />
-                      {errors.endAtDate && (
-                        <Typography variant="caption" color="error" sx={{ mt: 0.5, display: "block" }}>
-                          {errors.endAtDate.message}
-                        </Typography>
-                      )}
-                    </Box>
+                    <PersianDatePicker
+                      label="تاریخ پایان *"
+                      value={field.value}
+                      onChange={(value) => field.onChange(value)}
+                      required
+                      error={!!errors.endAtDate}
+                      helperText={errors.endAtDate?.message}
+                    />
                   )}
                 />
               </Box>
@@ -247,7 +247,10 @@ export default function CreateCampaignDialog() {
               name="groupId"
               control={control}
               render={({ field }) => {
-                const useGroupsQuery = (params?: { search?: string; limit?: number }) => {
+                const useGroupsQuery = (params?: {
+                  search?: string;
+                  limit?: number;
+                }) => {
                   const result = useGetCampaignGroupsQuery();
                   return {
                     data: result.data ? { data: result.data } : undefined,
@@ -259,7 +262,9 @@ export default function CreateCampaignDialog() {
                   <SearchableAutocomplete<{ id: string; title: string }>
                     useQuery={useGroupsQuery}
                     getOptionLabel={(option) => option.title || ""}
-                    isOptionEqualToValue={(option, value) => option.id === value.id}
+                    isOptionEqualToValue={(option, value) =>
+                      option.id === value.id
+                    }
                     valueId={field.value || null}
                     onChange={(value) => field.onChange(value?.id || "")}
                     label="گروه کمپین"
@@ -283,7 +288,9 @@ export default function CreateCampaignDialog() {
                     getOptionLabel={(option) =>
                       `${option.company_name} - ${option.user.name} ${option.user.family}`
                     }
-                    isOptionEqualToValue={(option, value) => option.id === value.id}
+                    isOptionEqualToValue={(option, value) =>
+                      option.id === value.id
+                    }
                     valueId={field.value || null}
                     onChange={(value) => field.onChange(value?.id || "")}
                     label="شناسه ساپلایر"
@@ -303,14 +310,15 @@ export default function CreateCampaignDialog() {
               render={({ field }) => {
                 const [missionSearch, setMissionSearch] = useState("");
                 const debouncedMissionSearch = useDebounce(missionSearch, 500);
-                const { data: missionsData, isLoading: loadingMissions } = useGetMissionsQuery({
-                  title: debouncedMissionSearch || undefined,
-                  limit: 100,
-                });
+                const { data: missionsData, isLoading: loadingMissions } =
+                  useGetMissionsQuery({
+                    title: debouncedMissionSearch || undefined,
+                    limit: 100,
+                  });
                 const missions = missionsData?.data || [];
-                
+
                 // Get selected missions based on IDs
-                const selectedMissions = missions.filter((m) => 
+                const selectedMissions = missions.filter((m) =>
                   field.value?.includes(m.id)
                 );
 
@@ -319,7 +327,9 @@ export default function CreateCampaignDialog() {
                     multiple
                     options={missions}
                     getOptionLabel={(option) => option.title || ""}
-                    isOptionEqualToValue={(option, value) => option.id === value.id}
+                    isOptionEqualToValue={(option, value) =>
+                      option.id === value.id
+                    }
                     value={selectedMissions}
                     onChange={(_, newValue) => {
                       field.onChange(newValue.map((m) => m.id));
@@ -352,6 +362,11 @@ export default function CreateCampaignDialog() {
                         />
                       ))
                     }
+                    renderOption={(props, option) => (
+                      <li {...props} key={option.id}>
+                        {option.title || ""}
+                      </li>
+                    )}
                     fullWidth
                     noOptionsText="ماموریتی یافت نشد"
                     loadingText="در حال بارگذاری..."
@@ -412,4 +427,3 @@ export default function CreateCampaignDialog() {
     </Dialog>
   );
 }
-

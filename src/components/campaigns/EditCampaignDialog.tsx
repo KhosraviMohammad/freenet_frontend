@@ -30,7 +30,7 @@ import {
   getCampaignFormDefaultValues,
   type CampaignFormData,
 } from "./schemas/campaignFormSchema";
-import { PersianDateTimePicker } from "@/components/ui/persian-datetime-picker";
+import PersianDatePicker from "@/components/global/PersianDatePicker";
 import SearchableAutocomplete from "@/components/global/SearchableAutocomplete";
 import { AdminProvider } from "@/interfaces/provider";
 import { useGetAdminProvidersQuery } from "@/store/api/userManagement";
@@ -228,20 +228,14 @@ export default function EditCampaignDialog() {
                       name="startAtDate"
                       control={control}
                       render={({ field }) => (
-                        <Box>
-                          <PersianDateTimePicker
-                            label="تاریخ شروع *"
-                            value={field.value}
-                            onChange={(value) => field.onChange(value)}
-                            required
-                            showTime={true}
-                          />
-                          {errors.startAtDate && (
-                            <Typography variant="caption" color="error" sx={{ mt: 0.5, display: "block" }}>
-                              {errors.startAtDate.message}
-                            </Typography>
-                          )}
-                        </Box>
+                        <PersianDatePicker
+                          label="تاریخ شروع *"
+                          value={field.value}
+                          onChange={(value) => field.onChange(value)}
+                          required
+                          error={!!errors.startAtDate}
+                          helperText={errors.startAtDate?.message}
+                        />
                       )}
                     />
                   </Box>
@@ -251,20 +245,14 @@ export default function EditCampaignDialog() {
                       name="endAtDate"
                       control={control}
                       render={({ field }) => (
-                        <Box>
-                          <PersianDateTimePicker
-                            label="تاریخ پایان *"
-                            value={field.value}
-                            onChange={(value) => field.onChange(value)}
-                            required
-                            showTime={true}
-                          />
-                          {errors.endAtDate && (
-                            <Typography variant="caption" color="error" sx={{ mt: 0.5, display: "block" }}>
-                              {errors.endAtDate.message}
-                            </Typography>
-                          )}
-                        </Box>
+                        <PersianDatePicker
+                          label="تاریخ پایان *"
+                          value={field.value}
+                          onChange={(value) => field.onChange(value)}
+                          required
+                          error={!!errors.endAtDate}
+                          helperText={errors.endAtDate?.message}
+                        />
                       )}
                     />
                   </Box>
@@ -379,6 +367,11 @@ export default function EditCampaignDialog() {
                             />
                           ))
                         }
+                        renderOption={(props, option) => (
+                          <li {...props} key={option.id}>
+                            {option.title || ""}
+                          </li>
+                        )}
                         fullWidth
                         noOptionsText="ماموریتی یافت نشد"
                         loadingText="در حال بارگذاری..."
