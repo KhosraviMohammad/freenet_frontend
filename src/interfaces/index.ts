@@ -17,3 +17,4 @@ export * from './role';
 export * from './report';
 export * from './point';
 export * from './form';
+export * from './reward';

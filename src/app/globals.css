@@ -250,18 +250,4 @@
   scrollbar-color: rgb(254 202 202) rgb(254 242 242);
 }
 
-/* Mobile optimizations */
-@media (max-width: 640px) {
-  /* Reduce animations on mobile for better performance */
-  * {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-  
-  /* Better touch targets */
-  button, a, input, select, textarea {
-    min-height: 44px;
-    min-width: 44px;
-  }
-}
+

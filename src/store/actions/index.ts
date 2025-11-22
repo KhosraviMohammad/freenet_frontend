@@ -1,0 +1,49 @@
+// Export all action creators here
+// Example:
+// export * from './auth';
+// export * from './user';
+
+// Placeholder - add your actions here
+export const placeholderAction = () => ({ type: 'PLACEHOLDER' });
+
+// Header actions
+export { setHeaderTitle, clearHeader } from './headerActions';
+
+// Points actions
+export { 
+  openEditPointDialog, 
+  closeEditPointDialog,
+  openCreatePointDialog,
+  closeCreatePointDialog,
+} from './pointsActions';
+
+// Point types actions
+export { 
+  openEditPointTypeDialog, 
+  closeEditPointTypeDialog,
+  openCreatePointTypeDialog,
+  closeCreatePointTypeDialog,
+} from './pointTypesActions';
+
+// Confirmation dialog actions
+export { openConfirmationDialog, closeConfirmationDialog } from './confirmationDialogActions';
+
+// Auth actions
+export { setAuthTokens, setAuthUserData, clearAuth } from './authActions';
+
+// Rewards actions
+export {
+  openCreateRewardDialog,
+  closeCreateRewardDialog,
+  openEditRewardDialog,
+  closeEditRewardDialog,
+} from './rewardsActions';
+
+// Missions actions
+export {
+  openEditMissionDialog,
+  closeEditMissionDialog,
+  openCreateMissionDialog,
+  closeCreateMissionDialog,
+} from './missionsActions';
+
