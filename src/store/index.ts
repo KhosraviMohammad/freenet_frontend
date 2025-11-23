@@ -16,6 +16,7 @@ import authReducer from './reducers/auth';
 import rewardsReducer from './reducers/rewards';
 import missionsReducer from './reducers/missions';
 import campaignsReducer from './reducers/campaigns';
+import campaignGroupsReducer from './reducers/campaignGroups';
 
 // Import RTK Query APIs (add your APIs here when needed)
 // import { authApi } from './api/auth';
@@ -48,6 +49,8 @@ const rootReducer = combineReducers({
   missions: missionsReducer,
   // Campaigns reducer
   campaigns: campaignsReducer,
+  // Campaign Groups reducer
+  campaignGroups: campaignGroupsReducer,
   // Add your reducers here when you create them
   // Example:
   // user: userReducer,

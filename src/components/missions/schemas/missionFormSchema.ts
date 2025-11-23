@@ -18,7 +18,7 @@ export const baseMissionFormSchema = z.object({
   isConditionable: z.boolean().optional(),
   missionContextConditionId: z.string().optional(),
   missionOperationId: z.string().optional(),
-  missionConditionValue: z.number().optional(),
+  missionConditionValue: z.number().min(1, 'مقدار شرطی باید بیشتر از 0 باشد').optional(),
   isMarketingSelection: z.boolean().optional(),
   userGroupIds: z.array(z.string()).optional(),
   media: z.object({

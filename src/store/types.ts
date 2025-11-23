@@ -163,3 +163,22 @@ export const CLOSE_EDIT_CAMPAIGN_DIALOG = 'CLOSE_EDIT_CAMPAIGN_DIALOG';
 export const OPEN_CREATE_CAMPAIGN_DIALOG = 'OPEN_CREATE_CAMPAIGN_DIALOG';
 export const CLOSE_CREATE_CAMPAIGN_DIALOG = 'CLOSE_CREATE_CAMPAIGN_DIALOG';
 
+// Campaign Groups types
+export interface CampaignGroupsState {
+  editDialogOpen: boolean;
+  createDialogOpen: boolean;
+  selectedCampaignGroup: string | null;
+}
+
+export const CAMPAIGN_GROUPS_INITIAL_STATE: CampaignGroupsState = {
+  editDialogOpen: false,
+  createDialogOpen: false,
+  selectedCampaignGroup: null,
+};
+
+// Campaign Groups action types
+export const OPEN_EDIT_CAMPAIGN_GROUP_DIALOG = 'OPEN_EDIT_CAMPAIGN_GROUP_DIALOG';
+export const CLOSE_EDIT_CAMPAIGN_GROUP_DIALOG = 'CLOSE_EDIT_CAMPAIGN_GROUP_DIALOG';
+export const OPEN_CREATE_CAMPAIGN_GROUP_DIALOG = 'OPEN_CREATE_CAMPAIGN_GROUP_DIALOG';
+export const CLOSE_CREATE_CAMPAIGN_GROUP_DIALOG = 'CLOSE_CREATE_CAMPAIGN_GROUP_DIALOG';
+

@@ -17,6 +17,7 @@ import {
   Key,
   Building,
   Megaphone,
+  Folder,
 } from "lucide-react";
 import { PERMISSIONS } from "@/constants/permissions";
 import { PermissionName } from "@/interfaces/permission";
@@ -61,6 +62,12 @@ export const menuGroups: MenuGroup[] = [
         title: "کمپین",
         icon: Megaphone,
         path: "/admin/campaigns",
+        showIfHasAnyPermission: true,
+      },
+      {
+        title: "گروه‌های کمپین",
+        icon: Folder,
+        path: "/admin/campaign-groups",
         showIfHasAnyPermission: true,
       },
       {

@@ -83,3 +83,15 @@ export interface UpdateCampaignStatusRequest {
   status: CampaignStatus;
 }
 
+// Create Campaign Group Request
+export interface CreateCampaignGroupRequest {
+  title: string;
+  description: string;
+}
+
+// Update Campaign Group Request
+export interface UpdateCampaignGroupRequest {
+  title?: string;
+  description?: string;
+}
+

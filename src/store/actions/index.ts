@@ -55,3 +55,11 @@ export {
   closeCreateCampaignDialog,
 } from './campaignsActions';
 
+// Campaign Groups actions
+export {
+  openEditCampaignGroupDialog,
+  closeEditCampaignGroupDialog,
+  openCreateCampaignGroupDialog,
+  closeCreateCampaignGroupDialog,
+} from './campaignGroupsActions';
+

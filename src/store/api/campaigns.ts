@@ -6,13 +6,16 @@ import {
   CreateCampaignRequest, 
   UpdateCampaignRequest,
   UpdateCampaignStatusRequest,
+  CampaignGroup,
+  CreateCampaignGroupRequest,
+  UpdateCampaignGroupRequest,
 } from '@/interfaces/campaign';
 import { baseQueryWithReauth } from './baseApi';
 
 export const campaignsApi = createApi({
   reducerPath: 'campaignsApi',
   baseQuery: baseQueryWithReauth(process.env.NEXT_PUBLIC_MISSION_SERVICE_BASE_URL),
-  tagTypes: ['Campaigns'],
+  tagTypes: ['Campaigns', 'CampaignGroups'],
   endpoints: (builder) => ({
     getCampaigns: builder.query<GetCampaignsResponse, GetCampaignsRequest | void>({
       query: (params) => {
@@ -72,9 +75,36 @@ export const campaignsApi = createApi({
       }),
       invalidatesTags: ['Campaigns'],
     }),
-    getCampaignGroups: builder.query<{ id: string; title: string; description: string }[], void>({
+    getCampaignGroups: builder.query<CampaignGroup[], void>({
       query: () => 'campaigns/groups',
-      providesTags: ['Campaigns'],
+      providesTags: ['CampaignGroups'],
+    }),
+    getCampaignGroup: builder.query<CampaignGroup, string>({
+      query: (id) => `campaigns/groups/${id}`,
+      providesTags: (result, error, id) => [{ type: 'CampaignGroups', id }],
+    }),
+    createCampaignGroup: builder.mutation<CampaignGroup, CreateCampaignGroupRequest>({
+      query: (data) => ({
+        url: 'campaigns/groups',
+        method: 'POST',
+        body: data,
+      }),
+      invalidatesTags: ['CampaignGroups', 'Campaigns'],
+    }),
+    updateCampaignGroup: builder.mutation<CampaignGroup, { id: string; data: UpdateCampaignGroupRequest }>({
+      query: ({ id, data }) => ({
+        url: `campaigns/groups/${id}`,
+        method: 'PATCH',
+        body: data,
+      }),
+      invalidatesTags: ['CampaignGroups', 'Campaigns'],
+    }),
+    deleteCampaignGroup: builder.mutation<void, string>({
+      query: (id) => ({
+        url: `campaigns/groups/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['CampaignGroups', 'Campaigns'],
     }),
   }),
 });
@@ -87,5 +117,9 @@ export const {
   useDeleteCampaignMutation,
   useUpdateCampaignStatusMutation,
   useGetCampaignGroupsQuery,
+  useGetCampaignGroupQuery,
+  useCreateCampaignGroupMutation,
+  useUpdateCampaignGroupMutation,
+  useDeleteCampaignGroupMutation,
 } = campaignsApi;
 
