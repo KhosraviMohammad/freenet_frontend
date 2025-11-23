@@ -17,12 +17,14 @@ import {
   Button,
   useTheme,
   useMediaQuery,
+  Collapse,
 } from "@mui/material";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import {
   LogOut,
   ArrowLeftRight,
 } from "lucide-react";
-import { menuItems, serviceItems } from "./menuItems";
+import { menuItems, serviceItems, menuGroups } from "./menuItems";
 import { authService } from "@/services/auth";
 import { userService } from "@/services/users";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -42,6 +44,30 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const [isImpersonating, setIsImpersonating] = useState(false);
   const { hasPermission, permissions } = usePermissions();
+  
+  // Initialize open group based on current pathname (only one group can be open at a time)
+  const getInitialOpenGroup = (): string | null => {
+    for (const group of menuGroups) {
+      const hasActiveItem = group.items.some((item) => pathname === item.path);
+      if (hasActiveItem) {
+        return group.title;
+      }
+    }
+    return null;
+  };
+  
+  const [openGroup, setOpenGroup] = useState<string | null>(getInitialOpenGroup());
+  
+  // Update open group when pathname changes
+  useEffect(() => {
+    for (const group of menuGroups) {
+      const hasActiveItem = group.items.some((item) => pathname === item.path);
+      if (hasActiveItem) {
+        setOpenGroup(group.title);
+        break;
+      }
+    }
+  }, [pathname]);
 
   useEffect(() => {
     setIsImpersonating(authService.isImpersonating());
@@ -112,6 +138,11 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
     if (isMobile) {
       onMobileClose();
     }
+  };
+
+  const handleGroupToggle = (groupTitle: string) => {
+    // If clicking the same group, close it. Otherwise, open the new group and close others
+    setOpenGroup((prev) => (prev === groupTitle ? null : groupTitle));
   };
 
   // Add onClick handler to form builder item
@@ -216,11 +247,12 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
                   onClick={handleLinkClick}
                   sx={{
                     borderRadius: 2,
-                    bgcolor: isActive ? "rgba(128, 0, 32, 0.1)" : "transparent",
+                    bgcolor: isActive ? "rgba(128, 0, 32, 0.2)" : "transparent",
                     color: isActive ? "#800020" : "text.primary",
                     borderLeft: isActive ? "4px solid #800020" : "none",
+                    fontWeight: isActive ? "bold" : "normal",
                     "&:hover": {
-                      bgcolor: isActive ? "rgba(128, 0, 32, 0.15)" : "rgba(128, 0, 32, 0.05)",
+                      bgcolor: isActive ? "rgba(128, 0, 32, 0.25)" : "rgba(128, 0, 32, 0.05)",
                       transform: "translateX(4px)",
                     },
                     transition: "all 0.2s",
@@ -236,6 +268,9 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
                   </ListItemIcon>
                   <ListItemText
                     primary={item.title}
+                    primaryTypographyProps={{
+                      fontWeight: isActive ? "bold" : "normal",
+                    }}
                   />
                 </ListItemButton>
               </ListItem>
@@ -259,6 +294,144 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
                 سرویس‌ها
               </Typography>
 
+              {/* Menu Groups */}
+              {menuGroups.map((group) => {
+                // Check if any item in the group should be shown
+                const hasVisibleItem = group.items.some((item) => {
+                  if (item.permission) {
+                    return hasPermission(item.permission);
+                  } else if (item.showIfHasAnyPermission) {
+                    return permissions.length > 0;
+                  }
+                  return true;
+                });
+
+                if (!hasVisibleItem) return null;
+
+                const isGroupOpen = openGroup === group.title;
+                const hasActiveItem = group.items.some(
+                  (item) => pathname === item.path
+                );
+
+                return (
+                  <Box key={group.title}>
+                    <ListItem disablePadding sx={{ mb: 0.5 }}>
+                      <ListItemButton
+                        onClick={() => handleGroupToggle(group.title)}
+                        sx={{
+                          borderRadius: 2,
+                          bgcolor: isGroupOpen
+                            ? "rgba(128, 0, 32, 0.15)"
+                            : hasActiveItem
+                            ? "rgba(128, 0, 32, 0.1)"
+                            : "transparent",
+                          color: isGroupOpen || hasActiveItem ? "#800020" : "text.primary",
+                          borderLeft: isGroupOpen || hasActiveItem
+                            ? "4px solid #800020"
+                            : "none",
+                          fontWeight: isGroupOpen || hasActiveItem ? "bold" : "normal",
+                          "&:hover": {
+                            bgcolor: isGroupOpen
+                              ? "rgba(128, 0, 32, 0.2)"
+                              : hasActiveItem
+                              ? "rgba(128, 0, 32, 0.15)"
+                              : "rgba(128, 0, 32, 0.05)",
+                          },
+                          transition: "all 0.2s",
+                        }}
+                      >
+                        <ListItemIcon
+                          sx={{
+                            minWidth: 40,
+                            color: isGroupOpen || hasActiveItem ? "#800020" : "inherit",
+                          }}
+                        >
+                          {isGroupOpen ? (
+                            <ChevronUp size={20} />
+                          ) : (
+                            <ChevronDown size={20} />
+                          )}
+                        </ListItemIcon>
+                        <ListItemText
+                          primary={group.title}
+                          primaryTypographyProps={{
+                            fontWeight: isGroupOpen || hasActiveItem ? "bold" : "normal",
+                          }}
+                        />
+                      </ListItemButton>
+                    </ListItem>
+                    <Collapse in={isGroupOpen} timeout="auto" unmountOnExit>
+                      <List component="div" disablePadding>
+                        {group.items.map((item) => {
+                          const Icon = item.icon;
+                          const isActive = pathname === item.path;
+                          let shouldShow = false;
+
+                          if (item.permission) {
+                            shouldShow = hasPermission(item.permission);
+                          } else if (item.showIfHasAnyPermission) {
+                            shouldShow = permissions.length > 0;
+                          } else {
+                            shouldShow = true;
+                          }
+
+                          if (!shouldShow) return null;
+
+                          return (
+                            <ListItem
+                              key={item.path}
+                              disablePadding
+                              sx={{ mb: 0.5, pl: 4 }}
+                            >
+                              <ListItemButton
+                                component={Link}
+                                href={item.path}
+                                onClick={handleLinkClick}
+                                sx={{
+                                  borderRadius: 2,
+                                  bgcolor: isActive
+                                    ? "rgba(128, 0, 32, 0.2)"
+                                    : "transparent",
+                                  color: isActive ? "#800020" : "text.primary",
+                                  borderLeft: isActive
+                                    ? "4px solid #800020"
+                                    : "none",
+                                  fontWeight: isActive ? "bold" : "normal",
+                                  "&:hover": {
+                                    bgcolor: isActive
+                                      ? "rgba(128, 0, 32, 0.25)"
+                                      : "rgba(128, 0, 32, 0.05)",
+                                    transform: "translateX(4px)",
+                                  },
+                                  transition: "all 0.2s",
+                                }}
+                              >
+                                <ListItemIcon
+                                  sx={{
+                                    minWidth: 40,
+                                    color: isActive ? "#800020" : "inherit",
+                                  }}
+                                >
+                                  <Icon size={18} />
+                                </ListItemIcon>
+                                <ListItemText
+                                  primary={item.title}
+                                  primaryTypographyProps={{
+                                    fontSize: "0.875rem",
+                                    fontWeight: isActive ? "bold" : "normal",
+                                  }}
+                                />
+                              </ListItemButton>
+                            </ListItem>
+                          );
+                        })}
+                      </List>
+                    </Collapse>
+                  </Box>
+                );
+              })}
+
+              {/* Other Service Items */}
               {serviceItemsWithHandlers.map((item) => {
                 const Icon = item.icon;
                 const isActive = pathname === item.path;

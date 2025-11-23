@@ -32,6 +32,11 @@ export interface MenuItem {
   onClick?: (e: React.MouseEvent) => void;
 }
 
+export interface MenuGroup {
+  title: string;
+  items: MenuItem[];
+}
+
 export const menuItems: MenuItem[] = [
   {
     title: "داشبورد",
@@ -47,36 +52,81 @@ export const menuItems: MenuItem[] = [
   },
 ];
 
+// Menu Groups
+export const menuGroups: MenuGroup[] = [
+  {
+    title: "مدیریت کمپین",
+    items: [
+      {
+        title: "کمپین",
+        icon: Megaphone,
+        path: "/admin/campaigns",
+        showIfHasAnyPermission: true,
+      },
+      {
+        title: "ماموریت",
+        icon: Flag,
+        path: "/admin/mission",
+        permission: PERMISSIONS.MISSION_MANAGEMENT.GET_MISSIONS,
+      },
+      {
+        title: "جوایز",
+        icon: Gift,
+        path: "/admin/reward",
+        showIfHasAnyPermission: true,
+      },
+      {
+        title: "امتیازات",
+        icon: Coins,
+        path: "/admin/points",
+        showIfHasAnyPermission: true,
+      },
+      {
+        title: "نوع امتیاز",
+        icon: Coins,
+        path: "/admin/point-types",
+        showIfHasAnyPermission: true,
+      },
+    ],
+  },
+  {
+    title: "مدیریت کاربران",
+    items: [
+      {
+        title: "کاربران",
+        icon: Users,
+        path: "/admin/users",
+        permission: PERMISSIONS.USER_MANAGEMENT.VIEW_ALL_USERS,
+      },
+      {
+        title: "نقش‌ها",
+        icon: Shield,
+        path: "/admin/roles",
+        permission: PERMISSIONS.ROLE_MANAGEMENT.GET_ROLE_LIST,
+      },
+      {
+        title: "تامین کنندگان",
+        icon: Building,
+        path: "/admin/providers",
+        permission: PERMISSIONS.PROVIDER_MANAGEMENT.VIEW_PROVIDERS,
+      },
+      {
+        title: "گروه‌ها",
+        icon: Users,
+        path: "/admin/groups",
+        permission: PERMISSIONS.GROUP_MANAGEMENT.VIEW_GROUPS,
+      },
+    ],
+  },
+];
+
+// Other service items (not in groups)
 export const serviceItems: MenuItem[] = [
-  {
-    title: "کاربران",
-    icon: Users,
-    path: "/admin/users",
-    permission: PERMISSIONS.USER_MANAGEMENT.VIEW_ALL_USERS,
-  },
-  {
-    title: "نقش‌ها",
-    icon: Shield,
-    path: "/admin/roles",
-    permission: PERMISSIONS.ROLE_MANAGEMENT.GET_ROLE_LIST,
-  },
   {
     title: "دسترسی‌ها",
     icon: Key,
     path: "/admin/permissions",
     permission: PERMISSIONS.PERMISSION_MANAGEMENT.GET_PERMISSION_LIST,
-  },
-  {
-    title: "گروه‌ها",
-    icon: Users,
-    path: "/admin/groups",
-    permission: PERMISSIONS.GROUP_MANAGEMENT.VIEW_GROUPS,
-  },
-  {
-    title: "تامین کنندگان",
-    icon: Building,
-    path: "/admin/providers",
-    permission: PERMISSIONS.PROVIDER_MANAGEMENT.VIEW_PROVIDERS,
   },
   {
     title: "حسابداری",
@@ -104,33 +154,9 @@ export const serviceItems: MenuItem[] = [
     showIfHasAnyPermission: true,
   },
   {
-    title: "ماموریت",
-    icon: Flag,
-    path: "/admin/mission",
-    permission: PERMISSIONS.MISSION_MANAGEMENT.GET_MISSIONS,
-  },
-  {
-    title: "کمپین",
-    icon: Megaphone,
-    path: "/admin/campaigns",
-    showIfHasAnyPermission: true,
-  },
-  {
     title: "اعلان",
     icon: Bell,
     path: "/admin/notification",
-    showIfHasAnyPermission: true,
-  },
-  {
-    title: "امتیازات",
-    icon: Coins,
-    path: "/admin/points",
-    showIfHasAnyPermission: true,
-  },
-  {
-    title: "نوع امتیاز",
-    icon: Coins,
-    path: "/admin/point-types",
     showIfHasAnyPermission: true,
   },
   {
@@ -149,12 +175,6 @@ export const serviceItems: MenuItem[] = [
     title: "گزارش",
     icon: BarChart3,
     path: "/admin/report",
-    showIfHasAnyPermission: true,
-  },
-  {
-    title: "جوایز",
-    icon: Gift,
-    path: "/admin/reward",
     showIfHasAnyPermission: true,
   },
   {
