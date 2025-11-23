@@ -3,6 +3,8 @@ import {
   CLOSE_EDIT_MISSION_DIALOG,
   OPEN_CREATE_MISSION_DIALOG,
   CLOSE_CREATE_MISSION_DIALOG,
+  OPEN_STATUS_CHANGE_MISSION_DIALOG,
+  CLOSE_STATUS_CHANGE_MISSION_DIALOG,
   MISSIONS_INITIAL_STATE,
 } from '@/store/types';
 import { MissionsAction } from '@/store/actions/missionsActions';
@@ -33,6 +35,20 @@ export const missionsReducer = (state = MISSIONS_INITIAL_STATE, action: Missions
       return {
         ...state,
         createDialogOpen: false,
+      };
+
+    case OPEN_STATUS_CHANGE_MISSION_DIALOG:
+      return {
+        ...state,
+        statusChangeDialogOpen: true,
+        selectedMission: 'payload' in action ? action.payload : null,
+      };
+
+    case CLOSE_STATUS_CHANGE_MISSION_DIALOG:
+      return {
+        ...state,
+        statusChangeDialogOpen: false,
+        selectedMission: null,
       };
 
     default:

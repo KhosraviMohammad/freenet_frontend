@@ -1,7 +1,7 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { Group } from '@/interfaces/group';
 import { AdminUser } from '@/interfaces/user';
-import { AdminProvidersResponse, AdminProviderFilters } from '@/interfaces/provider';
+import { AdminProvidersResponse, AdminProviderFilters, AdminProvider } from '@/interfaces/provider';
 import { baseQueryWithReauth } from './baseApi';
 
 export const userManagementApi = createApi({
@@ -45,8 +45,23 @@ export const userManagementApi = createApi({
       },
       providesTags: ['Providers'],
     }),
+    getAdminProvidersDetail: builder.query<AdminProvider, string>({
+      query: (id) => ({
+        url: `admin/providers?id=${id}`,
+        method: 'GET',
+      }),
+      transformResponse: (response: AdminProvidersResponse) => {
+        return response.data[0];
+      },
+      providesTags: (result, error, id) => [{ type: 'Providers', id }],
+    }),
   }),
 });
 
-export const { useGetGroupsQuery, useGetAdminUsersQuery, useGetAdminProvidersQuery } = userManagementApi;
+export const { 
+  useGetGroupsQuery, 
+  useGetAdminUsersQuery, 
+  useGetAdminProvidersQuery,
+  useGetAdminProvidersDetailQuery,
+} = userManagementApi;
 

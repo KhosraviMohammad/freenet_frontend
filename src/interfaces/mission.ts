@@ -1,10 +1,9 @@
 // Mission Status Enum
 export type MissionStatus = 
   | 'PENDING'
+  | 'CHECKING'
+  | 'CHECKING_PAUSED'
   | 'CHECKED'
-  | 'CHECKPAUSED'
-  | 'ACTIVE'
-  | 'UPDATABLE'
   | 'PAUSED'
   | 'COMPLETED'
   | 'CANCELLED';

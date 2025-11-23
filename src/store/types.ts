@@ -129,12 +129,14 @@ export const CLOSE_CREATE_REWARD_DIALOG = 'CLOSE_CREATE_REWARD_DIALOG';
 export interface MissionsState {
   editDialogOpen: boolean;
   createDialogOpen: boolean;
+  statusChangeDialogOpen: boolean;
   selectedMission: string | null;
 }
 
 export const MISSIONS_INITIAL_STATE: MissionsState = {
   editDialogOpen: false,
   createDialogOpen: false,
+  statusChangeDialogOpen: false,
   selectedMission: null,
 };
 
@@ -143,6 +145,8 @@ export const OPEN_EDIT_MISSION_DIALOG = 'OPEN_EDIT_MISSION_DIALOG';
 export const CLOSE_EDIT_MISSION_DIALOG = 'CLOSE_EDIT_MISSION_DIALOG';
 export const OPEN_CREATE_MISSION_DIALOG = 'OPEN_CREATE_MISSION_DIALOG';
 export const CLOSE_CREATE_MISSION_DIALOG = 'CLOSE_CREATE_MISSION_DIALOG';
+export const OPEN_STATUS_CHANGE_MISSION_DIALOG = 'OPEN_STATUS_CHANGE_MISSION_DIALOG';
+export const CLOSE_STATUS_CHANGE_MISSION_DIALOG = 'CLOSE_STATUS_CHANGE_MISSION_DIALOG';
 
 // Campaigns types
 export interface CampaignsState {

@@ -45,6 +45,8 @@ export {
   closeEditMissionDialog,
   openCreateMissionDialog,
   closeCreateMissionDialog,
+  openStatusChangeMissionDialog,
+  closeStatusChangeMissionDialog,
 } from './missionsActions';
 
 // Campaigns actions

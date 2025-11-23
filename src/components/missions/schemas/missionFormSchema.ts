@@ -18,7 +18,7 @@ export const baseMissionFormSchema = z.object({
   isConditionable: z.boolean().optional(),
   missionContextConditionId: z.string().optional(),
   missionOperationId: z.string().optional(),
-  missionConditionValue: z.number().min(1, 'مقدار شرطی باید بیشتر از 0 باشد').optional(),
+  missionConditionValue: z.number().optional(),
   isMarketingSelection: z.boolean().optional(),
   userGroupIds: z.array(z.string()).optional(),
   media: z.object({
@@ -119,6 +119,15 @@ export const configStepSchema = baseMissionFormSchema.pick({
   message: 'مقدار شرطی الزامی است',
   path: ['missionConditionValue'],
 }).refine((data) => {
+  // If conditionable is enabled, missionConditionValue must be greater than 0
+  if (data.isConditionable && data.missionConditionValue !== undefined && data.missionConditionValue <= 0) {
+    return false;
+  }
+  return true;
+}, {
+  message: 'مقدار شرطی باید بزرگتر از 0 باشد',
+  path: ['missionConditionValue'],
+}).refine((data) => {
   // If marketing selection is enabled, at least one group should be selected
   if (data.isMarketingSelection && (!data.userGroupIds || data.userGroupIds.length === 0)) {
     return false;
@@ -199,6 +208,15 @@ export const createMissionFormSchema = baseMissionFormSchema.refine((data) => {
   return true;
 }, {
   message: 'مقدار شرطی الزامی است',
+  path: ['missionConditionValue'],
+}).refine((data) => {
+  // If conditionable is enabled, missionConditionValue must be greater than 0
+  if (data.isConditionable && data.missionConditionValue !== undefined && data.missionConditionValue <= 0) {
+    return false;
+  }
+  return true;
+}, {
+  message: 'مقدار شرطی باید بزرگتر از 0 باشد',
   path: ['missionConditionValue'],
 }).refine((data) => {
   // If marketing selection is enabled, at least one group should be selected

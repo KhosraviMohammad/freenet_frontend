@@ -66,7 +66,7 @@ export default function EditMissionDialog() {
     resolver: zodResolver(createMissionFormSchema),
     defaultValues: getMissionFormDefaultValues(),
   });
-
+  console.log("errors", errors);
   const selectedTypeId = watch('typeId');
 
   // Reset conditional fields when typeId changes

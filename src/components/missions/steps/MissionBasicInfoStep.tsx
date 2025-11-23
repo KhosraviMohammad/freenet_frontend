@@ -15,12 +15,10 @@ import {
   MenuItem,
   FormHelperText,
 } from "@mui/material";
-import SearchableAutocomplete from "@/components/global/SearchableAutocomplete";
-import { Point } from "@/interfaces/point";
-import { AdminProvider, AdminProviderFilters } from "@/interfaces/provider";
+import SupplierAutocomplete from "@/components/global/SupplierAutocomplete";
+import PointAutocomplete from "@/components/global/PointAutocomplete";
 import { useGetMissionConfigsQuery } from "@/store/api/missions";
-import { useGetAdminProvidersQuery } from "@/store/api/userManagement";
-import { useGetPointsQuery, useGetPointQuery } from "@/store/api/points/points";
+import { useGetPointQuery } from "@/store/api/points/points";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useEffect } from "react";
 
@@ -45,14 +43,6 @@ export default function MissionBasicInfoStep({
   const isAdmin = role === "SYSTEM_ADMIN";
   const { data: missionConfigs, isLoading: loadingConfigs } =
     useGetMissionConfigsQuery();
-
-    const providerDetailsStateQuery = useGetAdminProvidersQuery(undefined, {
-    skip: !isAdmin,
-  });
-
-  const pointDetailsStateQuery = useGetPointQuery(pointId || "", {
-    skip: !pointId,
-  });
 
 
   return (
@@ -111,25 +101,12 @@ export default function MissionBasicInfoStep({
             name="pointId"
             control={control}
             render={({ field }) => (
-              <SearchableAutocomplete<Point>
-                useQuery={useGetPointsQuery}
-                getOptionLabel={(option) => option.title || ""}
+              <PointAutocomplete
                 valueId={field.value || null}
-                onChange={(value) => field.onChange(value?.id || "")}
-                label="شناسه امتیاز"
-                error={!!errors.pointId || !!pointDetailsStateQuery.error}
-                helperText={
-                  errors.pointId?.message ||
-                  (pointDetailsStateQuery.error
-                    ? "خطا در بارگذاری مقدار ثبت شده"
-                    : undefined)
-                }
-                searchPlaceholder="جستجوی امتیاز..."
-                limit={25}
-                queryParams={{ isActive: true }}
-                initialValue={pointDetailsStateQuery.data}
-                initialValueMarkerLabel="انتخاب اولیه"
-                loadingOverride={pointDetailsStateQuery.isLoading}
+                onChange={(valueId) => field.onChange(valueId || "")}
+                error={!!errors.pointId}
+                helperText={errors.pointId?.message}
+                initialId={pointId || null}
                 fullWidth
               />
             )}
@@ -138,35 +115,17 @@ export default function MissionBasicInfoStep({
           <Controller
             name="suplayerId"
             control={control}
-            render={({ field }) => {
-              return (
-                <SearchableAutocomplete<AdminProvider>
-                  useQuery={useGetAdminProvidersQuery}
-                  getOptionLabel={(option) =>
-                    `${option.company_name} - ${option.user.name} ${option.user.family}`
-                  }
-                  isOptionEqualToValue={(option, value) =>
-                    option.id === value.id
-                  }
-                  valueId={field.value ? field.value : null}
-                  onChange={(newValue) => {
-                    field.onChange(newValue ? newValue.id : "");
-                  }}
-                  label="شناسه ساپلایر"
-                  // error={!!errors.suplayerId || !!providersError}
-                  // helperText={
-                  //   errors.suplayerId?.message ||
-                  //   (providersError ? 'خطا در بارگذاری لیست تامین‌کنندگان' : undefined)
-                  // }
-                  searchPlaceholder="جستجوی کاربر..."
-                  limit={25}
-                  // initialValue={initialSupplier || null}
-                  // initialValueMarkerLabel="انتخاب اولیه"
-                  // loadingOverride={loadingProviders}
-                  fullWidth
-                />
-              );
-            }}
+            render={({ field }) => (
+              <SupplierAutocomplete
+                valueId={field.value || null}
+                onChange={(valueId) => field.onChange(valueId || "")}
+                label="شناسه ساپلایر"
+                error={!!errors.suplayerId}
+                helperText={errors.suplayerId?.message}
+                initialId={suplayerId || null}
+                fullWidth
+              />
+            )}
           />
         </Box>
       )}

@@ -6,13 +6,13 @@ import {
   useGetMissionsQuery, 
   useDeleteMissionMutation,
   useUpdateMissionStatusMutation,
-  useGetMissionConfigsQuery,
 } from "@/store/api/missions";
 import { useAppDispatch } from "@/store/hooks";
 import {
   openEditMissionDialog,
   openConfirmationDialog,
   openCreateMissionDialog,
+  openStatusChangeMissionDialog,
 } from "@/store/actions";
 import { useDebounce } from "@/hooks/useDebounce";
 import {
@@ -31,31 +31,17 @@ import {
   CircularProgress,
   Pagination,
   TextField,
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
 } from "@mui/material";
 import { toast } from "sonner";
 import { missionsTableColumns } from "./MissionsTableColumns";
 import EditMissionDialog from "./EditMissionDialog";
 import CreateMissionDialog from "./CreateMissionDialog";
+import ChangeMissionStatusDialog from "./ChangeMissionStatusDialog";
 import ConfirmationDialog from "@/components/global/ConfirmationDialog";
 import { Search } from "@mui/icons-material";
 import { SYSTEM_ERRORS } from "@/utils/errors/registry";
 import { getReadableError } from "@/utils/errors/appErrors";
-import { getValidStatusTransitions, getStatusTransitionRequirements, getStatusTransitionReason } from "@/utils/mission-status-state-machine";
-
-const STATUS_OPTIONS: { value: MissionStatus; label: string }[] = [
-  { value: 'PENDING', label: 'در انتظار' },
-  { value: 'CHECKED', label: 'بررسی شده' },
-  { value: 'CHECKPAUSED', label: 'بررسی متوقف' },
-  { value: 'ACTIVE', label: 'فعال' },
-  { value: 'UPDATABLE', label: 'قابل بروزرسانی' },
-  { value: 'PAUSED', label: 'متوقف شده' },
-  { value: 'COMPLETED', label: 'تکمیل شده' },
-  { value: 'CANCELLED', label: 'لغو شده' },
-];
+import { getStatusLabel as getStatusLabelFromConstants } from "@/constants/missionStatus";
 
 export default function MissionsTable() {
   const dispatch = useAppDispatch();
@@ -72,7 +58,6 @@ export default function MissionsTable() {
     error,
   } = useGetMissionsQuery(filters);
   
-  const { data: missionConfigs } = useGetMissionConfigsQuery();
   const [deleteMission] = useDeleteMissionMutation();
   const [updateMissionStatus] = useUpdateMissionStatusMutation();
 
@@ -100,25 +85,6 @@ export default function MissionsTable() {
     setFilters({ ...filters, page: newPage });
   };
 
-  const handleStatusFilter = (status: string) => {
-    if (status === 'all') {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { status: _, ...rest } = filters;
-      setFilters({ ...rest, page: 1 });
-    } else {
-      setFilters({ ...filters, status: status as MissionStatus, page: 1 });
-    }
-  };
-
-  const handleMissionTypeFilter = (missionTypeId: string) => {
-    if (missionTypeId === 'all') {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { missionTypeId: _, ...rest } = filters;
-      setFilters({ ...rest, page: 1 });
-    } else {
-      setFilters({ ...filters, missionTypeId, page: 1 });
-    }
-  };
 
   const handleEdit = (mission: Mission) => {
     dispatch(openEditMissionDialog(mission.id));
@@ -142,44 +108,12 @@ export default function MissionsTable() {
     );
   };
 
-  const handleStatusChange = async (mission: Mission, newStatus: MissionStatus) => {
-    // Validate transition using state machine
-    const validTransitions = getValidStatusTransitions(mission.status);
-    if (!validTransitions.includes(newStatus)) {
-      toast.error(`تغییر وضعیت از "${getStatusLabel(mission.status)}" به "${getStatusLabel(newStatus)}" مجاز نیست`);
-      return;
-    }
-
-    // Check requirements
-    const requirements = getStatusTransitionRequirements(mission.status, newStatus);
-    
-    if (requirements.requiresPointId && !mission.pointId) {
-      toast.error('برای تغییر وضعیت به "بررسی شده"، ماموریت باید دارای شناسه امتیاز باشد');
-      return;
-    }
-
-    try {
-      await updateMissionStatus({
-        id: mission.id,
-        data: { status: newStatus },
-      }).unwrap();
-      const reason = getStatusTransitionReason(mission.status, newStatus);
-      toast.success(reason || 'وضعیت ماموریت با موفقیت تغییر کرد');
-    } catch (error) {
-      console.error('Error updating mission status:', error);
-      const errorMessage = getReadableError(error);
-      toast.error(errorMessage || 'خطا در تغییر وضعیت ماموریت');
-    }
+  const handleStatusChangeClick = (mission: Mission) => {
+    dispatch(openStatusChangeMissionDialog(mission.id));
   };
 
-  const getStatusLabel = (status: MissionStatus) => {
-    return STATUS_OPTIONS.find(s => s.value === status)?.label || status;
-  };
+  const getStatusLabel = getStatusLabelFromConstants;
 
-  const getMissionTypeName = (typeId: string | null) => {
-    if (!typeId) return '-';
-    return missionConfigs?.missionTypes.find(t => t.id === typeId)?.name || typeId;
-  };
 
   return (
     <Card sx={{ borderRadius: 2, boxShadow: 2 }}>
@@ -224,42 +158,6 @@ export default function MissionsTable() {
           </Button>
         </Box>
 
-        {/* Filters */}
-        <Box sx={{ display: "flex", gap: 2, mb: 3, flexWrap: "wrap" }}>
-          <FormControl size="small" sx={{ minWidth: 150 }}>
-            <InputLabel>وضعیت</InputLabel>
-            <Select
-              value={filters.status || 'all'}
-              onChange={(e) => handleStatusFilter(e.target.value)}
-              label="وضعیت"
-            >
-              <MenuItem value="all">همه وضعیت‌ها</MenuItem>
-              {STATUS_OPTIONS.map((option) => (
-                <MenuItem key={option.value} value={option.value}>
-                  {option.label}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-
-          {missionConfigs && (
-            <FormControl size="small" sx={{ minWidth: 150 }}>
-              <InputLabel>نوع ماموریت</InputLabel>
-              <Select
-                value={filters.missionTypeId || 'all'}
-                onChange={(e) => handleMissionTypeFilter(e.target.value)}
-                label="نوع ماموریت"
-              >
-                <MenuItem value="all">همه انواع</MenuItem>
-                {missionConfigs.missionTypes.map((type) => (
-                  <MenuItem key={type.id} value={type.id}>
-                    {type.name}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          )}
-        </Box>
 
         {/* Table */}
         <TableContainer
@@ -341,9 +239,8 @@ export default function MissionsTable() {
                           mission,
                           handleEdit,
                           handleDelete,
-                          handleStatusChange,
-                          getStatusLabel,
-                          getMissionTypeName
+                          handleStatusChangeClick,
+                          getStatusLabel
                         )}
                       </TableCell>
                     ))}
@@ -396,6 +293,7 @@ export default function MissionsTable() {
 
       <EditMissionDialog />
       <CreateMissionDialog />
+      <ChangeMissionStatusDialog />
       <ConfirmationDialog />
     </Card>
   );

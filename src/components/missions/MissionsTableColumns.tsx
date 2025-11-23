@@ -1,8 +1,8 @@
-import { Typography, Chip, IconButton, Box, Select, MenuItem, FormControl } from '@mui/material';
-import { Edit, Trash2 } from 'lucide-react';
+import { Typography, Chip, IconButton, Box } from '@mui/material';
+import { Edit, Trash2, RefreshCw } from 'lucide-react';
 import { Mission, MissionStatus } from '@/interfaces/mission';
 import { formatPersianDate } from '@/utils/persian-date';
-import { getValidStatusTransitions } from '@/utils/mission-status-state-machine';
+import { STATUS_COLORS } from '@/constants/missionStatus';
 
 export interface MissionsTableColumn {
   key: string;
@@ -11,33 +11,11 @@ export interface MissionsTableColumn {
     mission: Mission,
     onEdit?: (mission: Mission) => void,
     onDelete?: (mission: Mission) => void,
-    onStatusChange?: (mission: Mission, newStatus: MissionStatus) => void,
-    getStatusLabel?: (status: MissionStatus) => string,
-    getMissionTypeName?: (typeId: string | null) => string
+    onStatusChangeClick?: (mission: Mission) => void,
+    getStatusLabel?: (status: MissionStatus) => string
   ) => React.ReactNode;
 }
 
-const STATUS_OPTIONS: { value: MissionStatus; label: string }[] = [
-  { value: 'PENDING', label: 'در انتظار' },
-  { value: 'CHECKED', label: 'بررسی شده' },
-  { value: 'CHECKPAUSED', label: 'بررسی متوقف' },
-  { value: 'ACTIVE', label: 'فعال' },
-  { value: 'UPDATABLE', label: 'قابل بروزرسانی' },
-  { value: 'PAUSED', label: 'متوقف شده' },
-  { value: 'COMPLETED', label: 'تکمیل شده' },
-  { value: 'CANCELLED', label: 'لغو شده' },
-];
-
-const STATUS_COLORS: Record<MissionStatus, 'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning'> = {
-  PENDING: 'warning',
-  CHECKED: 'info',
-  CHECKPAUSED: 'warning',
-  ACTIVE: 'success',
-  UPDATABLE: 'secondary',
-  PAUSED: 'default',
-  COMPLETED: 'success',
-  CANCELLED: 'error',
-};
 
 const getStatusBadge = (status: MissionStatus, getStatusLabel: (status: MissionStatus) => string) => {
   return (
@@ -72,55 +50,12 @@ export const missionsTableColumns: MissionsTableColumn[] = [
     ),
   },
   {
-    key: 'type',
-    label: 'نوع',
-    render: (mission: Mission, _onEdit, _onDelete, _onStatusChange, _getStatusLabel, getMissionTypeName) => (
-      <Typography variant="body2">
-        {getMissionTypeName ? getMissionTypeName(mission.typeId) : mission.typeId || '-'}
-      </Typography>
-    ),
-  },
-  {
     key: 'status',
     label: 'وضعیت',
-    render: (mission: Mission, _onEdit, _onDelete, onStatusChange, getStatusLabel) => {
-      const validTransitions = getValidStatusTransitions(mission.status);
-      const canChangeStatus = validTransitions.length > 0;
-      
+    render: (mission: Mission, _onEdit, _onDelete, _onStatusChangeClick, getStatusLabel) => {
       return (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {getStatusBadge(mission.status, getStatusLabel || ((s) => s))}
-          {canChangeStatus && onStatusChange && (
-            <FormControl size="small" sx={{ minWidth: 120 }}>
-              <Select
-                value={mission.status}
-                onChange={(e) => onStatusChange(mission, e.target.value as MissionStatus)}
-                size="small"
-                sx={{
-                  height: '28px',
-                  fontSize: '0.75rem',
-                  '& .MuiSelect-select': {
-                    py: 0.5,
-                  },
-                }}
-              >
-                <MenuItem value={mission.status} disabled>
-                  {getStatusLabel ? getStatusLabel(mission.status) : mission.status} (فعلی)
-                </MenuItem>
-                {validTransitions
-                  .filter((status) => status !== mission.status)
-                  .map((status) => {
-                    const option = STATUS_OPTIONS.find(opt => opt.value === status);
-                    return option ? (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ) : null;
-                  })
-                  .filter(Boolean)}
-              </Select>
-            </FormControl>
-          )}
         </Box>
       );
     },
@@ -166,7 +101,7 @@ export const missionsTableColumns: MissionsTableColumn[] = [
   {
     key: 'actions',
     label: 'عملیات',
-    render: (mission: Mission, onEdit, onDelete) => (
+    render: (mission: Mission, onEdit, onDelete, onStatusChangeClick) => (
       <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center' }}>
         <IconButton
           size="small"
@@ -180,6 +115,19 @@ export const missionsTableColumns: MissionsTableColumn[] = [
           title="ویرایش"
         >
           <Edit size={18} />
+        </IconButton>
+        <IconButton
+          size="small"
+          onClick={() => onStatusChangeClick?.(mission)}
+          sx={{
+            color: '#800020',
+            '&:hover': {
+              bgcolor: 'rgba(128, 0, 32, 0.1)',
+            },
+          }}
+          title="تغییر وضعیت"
+        >
+          <RefreshCw size={18} />
         </IconButton>
         <IconButton
           size="small"
