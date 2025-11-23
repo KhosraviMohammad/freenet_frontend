@@ -10,6 +10,10 @@ export interface Form {
 export interface GetFormsRequest {
   page?: number;
   limit?: number;
+  title?: string;
+  description?: string;
+  formTypeId?: ["DEFAULT", "MISSION_REWARD", "API_FORM"];
+  isActive?: boolean;
 }
 
 export interface GetFormsResponse {

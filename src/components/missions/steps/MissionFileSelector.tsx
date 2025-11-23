@@ -1,6 +1,11 @@
-'use client';
+"use client";
 
-import { Controller, Control, UseFormSetValue } from 'react-hook-form';
+import {
+  Controller,
+  Control,
+  UseFormSetValue,
+  FieldErrors,
+} from "react-hook-form";
 import {
   Box,
   FormControl,
@@ -8,28 +13,33 @@ import {
   Select,
   MenuItem,
   Typography,
-} from '@mui/material';
-import { fileService } from '@/services/files';
-import { useGetMyFilesQuery } from '@/store/api/media';
+  FormHelperText,
+} from "@mui/material";
+import { fileService } from "@/services/files";
+import { useGetMyFilesQuery } from "@/store/api/media";
 
-import type { CreateMissionFormData } from '../schemas/missionFormSchema';
+import type { CreateMissionFormData } from "../schemas/missionFormSchema";
 
 interface MissionFileSelectorProps {
   control: Control<CreateMissionFormData>;
   setValue: UseFormSetValue<CreateMissionFormData>;
+  errors: FieldErrors<CreateMissionFormData>;
 }
 
 export default function MissionFileSelector({
   control,
   setValue,
+  errors,
 }: MissionFileSelectorProps) {
   // Redux API query
   const filesStateQuery = useGetMyFilesQuery();
 
   const handleFileSelect = (fileName: string) => {
-    const selectedFile = filesStateQuery.data?.files?.find(f => f.fileName === fileName);
+    const selectedFile = filesStateQuery.data?.files?.find(
+      (f) => f.fileName === fileName
+    );
     if (selectedFile) {
-      setValue('media', {
+      setValue("media", {
         name: selectedFile.fileName,
         source: selectedFile.publicUrl,
         metaType: selectedFile.mimeType,
@@ -38,7 +48,7 @@ export default function MissionFileSelector({
   };
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
       {/* File Selection */}
       <Box>
         <Typography variant="body2" fontWeight="medium" sx={{ mb: 1 }}>
@@ -51,7 +61,7 @@ export default function MissionFileSelector({
             <FormControl fullWidth size="small">
               <InputLabel>انتخاب فایل</InputLabel>
               <Select
-                value={field.value?.name || ''}
+                value={field.value?.name || ""}
                 label="انتخاب فایل"
                 onChange={(e) => {
                   handleFileSelect(e.target.value);
@@ -60,10 +70,14 @@ export default function MissionFileSelector({
               >
                 {filesStateQuery.data?.files?.map?.((file) => (
                   <MenuItem key={file.fileName} value={file.fileName}>
-                    {file.originalName || file.fileName} ({fileService.formatFileSize(file.size)})
+                    {file.originalName || file.fileName} (
+                    {fileService.formatFileSize(file.size)})
                   </MenuItem>
                 ))}
               </Select>
+              {errors.media && (
+                <FormHelperText error>{errors.media.message}</FormHelperText>
+              )}
             </FormControl>
           )}
         />
@@ -71,4 +85,3 @@ export default function MissionFileSelector({
     </Box>
   );
 }
-
