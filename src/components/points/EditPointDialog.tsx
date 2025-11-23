@@ -49,7 +49,8 @@ export default function EditPointDialog() {
       const errorMessage = getReadableError(errorData || pointStateQuery.error);
       toast.error(errorMessage || SYSTEM_ERRORS.UNKNOWN.message);
     }
-  }, [pointStateQuery.isError]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pointStateQuery.isError, pointStateQuery.error]);
 
   useEffect(() => {
     if (pointStateUpdateMutation.error) {
@@ -57,7 +58,8 @@ export default function EditPointDialog() {
       const errorMessage = getReadableError(errorData || pointStateUpdateMutation.error);
       toast.error(errorMessage || SYSTEM_ERRORS.UNKNOWN.message);
     }
-  }, [pointStateUpdateMutation.isError]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pointStateUpdateMutation.isError, pointStateUpdateMutation.error]);
 
   const {
     control,

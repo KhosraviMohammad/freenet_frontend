@@ -5,6 +5,7 @@ import { Mission, MissionStatus, GetMissionsRequest } from '@/interfaces';
 import { missionService } from '@/services/mission';
 import { formatPersianDate } from '@/utils/persian-date';
 import { getValidStatusTransitions, getStatusTransitionRequirements, getStatusTransitionReason } from '@/utils/mission-status-state-machine';
+import { STATUS_OPTIONS, getStatusLabel } from '@/constants/missionStatus';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -19,23 +20,11 @@ interface MissionsTableProps {
   onCreate?: () => void;
 }
 
-const STATUS_OPTIONS: { value: MissionStatus; label: string }[] = [
-  { value: 'PENDING', label: 'در انتظار' },
-  { value: 'CHECKED', label: 'بررسی شده' },
-  { value: 'CHECKPAUSED', label: 'بررسی متوقف' },
-  { value: 'ACTIVE', label: 'فعال' },
-  { value: 'UPDATABLE', label: 'قابل بروزرسانی' },
-  { value: 'PAUSED', label: 'متوقف شده' },
-  { value: 'COMPLETED', label: 'تکمیل شده' },
-  { value: 'CANCELLED', label: 'لغو شده' },
-];
-
 const STATUS_STYLES: Record<MissionStatus, string> = {
   PENDING: 'bg-yellow-100 text-yellow-800',
-  CHECKED: 'bg-blue-100 text-blue-800',
-  CHECKPAUSED: 'bg-orange-100 text-orange-800',
-  ACTIVE: 'bg-green-100 text-green-800',
-  UPDATABLE: 'bg-purple-100 text-purple-800',
+  CHECKING: 'bg-blue-100 text-blue-800',
+  CHECKING_PAUSED: 'bg-orange-100 text-orange-800',
+  CHECKED: 'bg-green-100 text-green-800',
   PAUSED: 'bg-gray-100 text-gray-800',
   COMPLETED: 'bg-teal-100 text-teal-800',
   CANCELLED: 'bg-red-100 text-red-800',
@@ -245,9 +234,6 @@ export default function MissionsTable({ refreshTrigger, onEdit, onCreate }: Miss
     }
   };
 
-  const getStatusLabel = (status: MissionStatus) => {
-    return STATUS_OPTIONS.find(s => s.value === status)?.label || status;
-  };
 
   const getMissionTypeName = (typeId: string | null) => {
     if (!typeId) return '-';

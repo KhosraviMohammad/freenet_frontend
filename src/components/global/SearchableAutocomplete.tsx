@@ -185,6 +185,7 @@ export default function SearchableAutocomplete<T extends { id: string }>({
     } else {
       _setCurrentValue(null);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [valueId]);
 
   // Handle input change for search

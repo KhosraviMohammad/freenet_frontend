@@ -1,5 +1,8 @@
 import { MissionStatus } from '@/interfaces';
-import { getValidStatusTransitions as getValidStatusTransitionsFromConstants } from '@/constants/missionStatus';
+import { 
+  getValidStatusTransitions as getValidStatusTransitionsFromConstants,
+  isValidStatusTransition as isValidStatusTransitionFromConstants,
+} from '@/constants/missionStatus';
 
 /**
  * State machine for mission status transitions
@@ -18,8 +21,7 @@ export function isValidStatusTransition(
   currentStatus: MissionStatus,
   newStatus: MissionStatus
 ): boolean {
-  const { isValidStatusTransition: isValidFromConstants } = require('@/constants/missionStatus');
-  return isValidFromConstants(currentStatus, newStatus);
+  return isValidStatusTransitionFromConstants(currentStatus, newStatus);
 }
 
 /**

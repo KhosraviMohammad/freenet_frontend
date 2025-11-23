@@ -53,6 +53,7 @@ export default function MissionMediaStep({
         <MissionFormSelector
           control={control}
           selectedTypeId={selectedTypeId}
+          errors={errors}
         />
       ) : (
         <>
@@ -66,6 +67,7 @@ export default function MissionMediaStep({
           <MissionFileSelector
             control={control}
             setValue={setValue}
+            errors={errors}
           />
         </>
       )}
