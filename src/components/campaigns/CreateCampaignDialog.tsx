@@ -30,8 +30,7 @@ import {
 } from "./schemas/campaignFormSchema";
 import PersianDatePicker from "@/components/global/PersianDatePicker";
 import SearchableAutocomplete from "@/components/global/SearchableAutocomplete";
-import { AdminProvider } from "@/interfaces/provider";
-import { useGetAdminProvidersQuery } from "@/store/api/userManagement";
+import SupplierAutocomplete from "@/components/global/SupplierAutocomplete";
 import { useGetCampaignGroupsQuery } from "@/store/api/campaigns";
 import MissionAutocomplete from "./MissionAutocomplete";
 
@@ -48,6 +47,7 @@ export default function CreateCampaignDialog() {
     reset,
     formState: { errors },
     watch,
+    setValue,
   } = useForm<CampaignFormData>({
     resolver: zodResolver(campaignFormSchema),
     defaultValues: getCampaignFormDefaultValues(),
@@ -55,13 +55,31 @@ export default function CreateCampaignDialog() {
 
   const startAtDate = watch("startAtDate");
   const endAtDate = watch("endAtDate");
+  const suplayerId = watch("suplayerId");
+  const missionIds = watch("missionIds");
+
+  // Track previous suplayerId to detect changes
+  const prevSuplayerIdRef = useRef<string | undefined>(undefined);
 
   // Reset form when dialog closes
   useEffect(() => {
     if (!createDialogOpen) {
       reset();
+      prevSuplayerIdRef.current = undefined;
     }
   }, [createDialogOpen, reset]);
+
+  // Clear missionIds when suplayerId changes
+  useEffect(() => {
+    // If suplayerId changed (not just set for the first time), clear missions
+    if (prevSuplayerIdRef.current !== undefined && prevSuplayerIdRef.current !== suplayerId) {
+      if (missionIds && missionIds.length > 0) {
+        setValue("missionIds", []);
+      }
+    }
+    // Update the ref to track current suplayerId
+    prevSuplayerIdRef.current = suplayerId;
+  }, [suplayerId, missionIds, setValue]);
 
   const handleClose = () => {
     dispatch(closeCreateCampaignDialog());
@@ -278,27 +296,14 @@ export default function CreateCampaignDialog() {
             <Controller
               name="suplayerId"
               control={control}
-              render={({ field }) => {
-                return (
-                  <SearchableAutocomplete<AdminProvider>
-                    useQuery={useGetAdminProvidersQuery}
-                    getOptionLabel={(option) =>
-                      `${option.company_name} - ${option.user.name} ${option.user.family}`
-                    }
-                    isOptionEqualToValue={(option, value) =>
-                      option.id === value.id
-                    }
-                    valueId={field.value || null}
-                    onChange={(value) => field.onChange(value?.id || "")}
-                    label="شناسه ساپلایر"
-                    searchPlaceholder="جستجوی ساپلایر..."
-                    noOptionsText="ساپلایری یافت نشد"
-                    loadingText="در حال بارگذاری..."
-                    limit={25}
-                    fullWidth
-                  />
-                );
-              }}
+              render={({ field }) => (
+                <SupplierAutocomplete
+                  valueId={field.value || null}
+                  onChange={(valueId) => field.onChange(valueId || "")}
+                  error={!!errors.suplayerId}
+                  helperText={errors.suplayerId?.message}
+                />
+              )}
             />
 
             <Controller
@@ -308,6 +313,8 @@ export default function CreateCampaignDialog() {
                 <MissionAutocomplete
                   value={field.value || []}
                   onChange={field.onChange}
+                  suplayerId={suplayerId || null}
+                  disabled={!suplayerId}
                 />
               )}
             />

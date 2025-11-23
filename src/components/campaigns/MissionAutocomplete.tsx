@@ -11,6 +11,8 @@ interface MissionAutocompleteProps {
   onChange: (value: string[]) => void;
   error?: boolean;
   helperText?: string;
+  suplayerId?: string | null;
+  disabled?: boolean;
 }
 
 export default function MissionAutocomplete({
@@ -18,13 +20,26 @@ export default function MissionAutocomplete({
   onChange,
   error,
   helperText,
+  suplayerId,
+  disabled = false,
 }: MissionAutocompleteProps) {
   const [missionSearch, setMissionSearch] = useState("");
   const debouncedMissionSearch = useDebounce(missionSearch, 500);
-  const { data: missionsData, isLoading: loadingMissions } = useGetMissionsQuery({
-    title: debouncedMissionSearch || undefined,
-    limit: 100,
-  });
+  
+  // Only fetch missions if suplayerId is provided
+  const { data: missionsData, isLoading: loadingMissions } = useGetMissionsQuery(
+    suplayerId
+      ? {
+          title: debouncedMissionSearch || undefined,
+          suplayerId: suplayerId,
+          status: 'CHECKED',
+          limit: 100,
+        }
+      : undefined,
+    {
+      skip: !suplayerId || disabled,
+    }
+  );
   const missions = missionsData?.data || [];
 
   // Get selected missions based on IDs
@@ -33,6 +48,7 @@ export default function MissionAutocomplete({
   return (
     <Autocomplete
       multiple
+      disabled={disabled || !suplayerId}
       options={missions}
       getOptionLabel={(option) => option.title || ""}
       isOptionEqualToValue={(option, value) => option.id === value.id}
@@ -50,9 +66,17 @@ export default function MissionAutocomplete({
           label="ماموریت‌ها (اختیاری)"
           variant="outlined"
           size="small"
-          placeholder="جستجو و انتخاب ماموریت..."
+          placeholder={
+            disabled || !suplayerId
+              ? "ابتدا ساپلایر را انتخاب کنید"
+              : "جستجو و انتخاب ماموریت..."
+          }
           error={error}
-          helperText={helperText}
+          helperText={
+            disabled || !suplayerId
+              ? "برای انتخاب ماموریت، ابتدا ساپلایر را انتخاب کنید"
+              : helperText
+          }
           sx={{
             "& .MuiOutlinedInput-root": {
               borderRadius: 1,
@@ -76,7 +100,11 @@ export default function MissionAutocomplete({
         </li>
       )}
       fullWidth
-      noOptionsText="ماموریتی یافت نشد"
+      noOptionsText={
+        disabled || !suplayerId
+          ? "ابتدا ساپلایر را انتخاب کنید"
+          : "ماموریتی یافت نشد"
+      }
       loadingText="در حال بارگذاری..."
     />
   );

@@ -7,7 +7,7 @@ export const campaignFormSchema = z.object({
   startAtDate: z.string().min(1, 'تاریخ شروع الزامی است'),
   endAtDate: z.string().min(1, 'تاریخ پایان الزامی است'),
   groupId: z.string().optional(),
-  suplayerId: z.string().optional(),
+  suplayerId: z.string().min(1, 'شناسه ساپلایر الزامی است'),
   missionIds: z.array(z.string()).optional(),
 }).refine((data) => {
   // Validate that endAtDate is after startAtDate
