@@ -2,7 +2,7 @@
 
 import SearchableAutocomplete from "./SearchableAutocomplete";
 import { AdminProvider } from "@/interfaces/provider";
-import { useGetAdminProvidersQuery } from "@/store/api/userManagement";
+import { useGetAdminProvidersQuery, useGetAdminProvidersDetailQuery } from "@/store/api/userManagement";
 
 interface SupplierAutocompleteProps {
   valueId?: string | null;
@@ -16,6 +16,8 @@ interface SupplierAutocompleteProps {
   loadingText?: string;
   limit?: number;
   fullWidth?: boolean;
+  initialId?: string | null;
+  initialValue?: AdminProvider | null;
 }
 
 /**
@@ -40,7 +42,21 @@ export default function SupplierAutocomplete({
   loadingText = "در حال بارگذاری...",
   limit = 25,
   fullWidth = true,
+  initialId,
+  initialValue,
 }: SupplierAutocompleteProps) {
+  // Fetch detail if initialId is provided
+  const { data: providerDetail, isLoading: isLoadingDetail } = useGetAdminProvidersDetailQuery(
+    initialId || '',
+    {
+      skip: !initialId,
+    }
+  );
+
+  // Determine the initial value to use
+  const resolvedInitialValue = initialValue || providerDetail || null;
+  const isLoadingInitial = initialId ? isLoadingDetail : false;
+
   return (
     <SearchableAutocomplete<AdminProvider>
       useQuery={useGetAdminProvidersQuery}
@@ -59,6 +75,9 @@ export default function SupplierAutocomplete({
       error={error}
       helperText={helperText}
       disabled={disabled}
+      initialValue={resolvedInitialValue}
+      initialValueMarkerLabel="انتخاب اولیه"
+      loadingOverride={isLoadingInitial}
     />
   );
 }
