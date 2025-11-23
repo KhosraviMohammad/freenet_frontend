@@ -1,7 +1,8 @@
-import { Typography, Chip, IconButton, Box, Select, MenuItem, FormControl } from '@mui/material';
-import { Edit, Trash2 } from 'lucide-react';
+import { Typography, Chip, IconButton, Box } from '@mui/material';
+import { Edit, Trash2, RefreshCw } from 'lucide-react';
 import { Campaign, CampaignStatus } from '@/interfaces/campaign';
 import { formatPersianDate } from '@/utils/persian-date';
+import { STATUS_COLORS, getStatusLabel } from '@/constants/campaignStatus';
 
 export interface CampaignsTableColumn {
   key: string;
@@ -10,30 +11,10 @@ export interface CampaignsTableColumn {
     campaign: Campaign,
     onEdit?: (campaign: Campaign) => void,
     onDelete?: (campaign: Campaign) => void,
-    onStatusChange?: (campaign: Campaign, newStatus: CampaignStatus) => void,
+    onStatusChangeClick?: (campaign: Campaign) => void,
     getStatusLabel?: (status: CampaignStatus) => string
   ) => React.ReactNode;
 }
-
-const STATUS_OPTIONS: { value: CampaignStatus; label: string }[] = [
-  { value: 'PENDING', label: 'در انتظار' },
-  { value: 'CHECK', label: 'بررسی' },
-  { value: 'CHECKPAUSED', label: 'بررسی متوقف' },
-  { value: 'ACTIVE', label: 'فعال' },
-  { value: 'PAUSED', label: 'متوقف شده' },
-  { value: 'CANCELLED', label: 'لغو شده' },
-  { value: 'COMPLETED', label: 'تکمیل شده' },
-];
-
-const STATUS_COLORS: Record<CampaignStatus, 'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning'> = {
-  PENDING: 'warning',
-  CHECK: 'info',
-  CHECKPAUSED: 'warning',
-  ACTIVE: 'success',
-  PAUSED: 'default',
-  CANCELLED: 'error',
-  COMPLETED: 'success',
-};
 
 const getStatusBadge = (status: CampaignStatus, getStatusLabel: (status: CampaignStatus) => string) => {
   return (
@@ -70,35 +51,10 @@ export const campaignsTableColumns: CampaignsTableColumn[] = [
   {
     key: 'status',
     label: 'وضعیت',
-    render: (campaign: Campaign, _onEdit, _onDelete, onStatusChange, getStatusLabel) => {
+    render: (campaign: Campaign, _onEdit, _onDelete, _onStatusChangeClick, getStatusLabel) => {
       return (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {getStatusBadge(campaign.status, getStatusLabel || ((s) => s))}
-          {onStatusChange && (
-            <FormControl size="small" sx={{ minWidth: 120 }}>
-              <Select
-                value={campaign.status}
-                onChange={(e) => onStatusChange(campaign, e.target.value as CampaignStatus)}
-                size="small"
-                sx={{
-                  height: '28px',
-                  fontSize: '0.75rem',
-                  '& .MuiSelect-select': {
-                    py: 0.5,
-                  },
-                }}
-              >
-                <MenuItem value={campaign.status} disabled>
-                  {getStatusLabel ? getStatusLabel(campaign.status) : campaign.status} (فعلی)
-                </MenuItem>
-                {STATUS_OPTIONS.filter((option) => option.value !== campaign.status).map((option) => (
-                  <MenuItem key={option.value} value={option.value}>
-                    {option.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          )}
         </Box>
       );
     },
@@ -149,7 +105,7 @@ export const campaignsTableColumns: CampaignsTableColumn[] = [
   {
     key: 'actions',
     label: 'عملیات',
-    render: (campaign: Campaign, onEdit, onDelete) => (
+    render: (campaign: Campaign, onEdit, onDelete, onStatusChangeClick) => (
       <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center' }}>
         <IconButton
           size="small"
@@ -176,6 +132,19 @@ export const campaignsTableColumns: CampaignsTableColumn[] = [
           title="حذف"
         >
           <Trash2 size={18} />
+        </IconButton>
+        <IconButton
+          size="small"
+          onClick={() => onStatusChangeClick?.(campaign)}
+          sx={{
+            color: '#800020',
+            '&:hover': {
+              bgcolor: 'rgba(128, 0, 32, 0.1)',
+            },
+          }}
+          title="تغییر وضعیت"
+        >
+          <RefreshCw size={18} />
         </IconButton>
       </Box>
     ),

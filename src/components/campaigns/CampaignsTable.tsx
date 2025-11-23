@@ -12,6 +12,7 @@ import {
   openEditCampaignDialog,
   openConfirmationDialog,
   openCreateCampaignDialog,
+  openStatusChangeCampaignDialog,
 } from "@/store/actions";
 import { useDebounce } from "@/hooks/useDebounce";
 import {
@@ -39,20 +40,12 @@ import { toast } from "sonner";
 import { campaignsTableColumns } from "./CampaignsTableColumns";
 import EditCampaignDialog from "./EditCampaignDialog";
 import CreateCampaignDialog from "./CreateCampaignDialog";
+import ChangeCampaignStatusDialog from "./ChangeCampaignStatusDialog";
 import ConfirmationDialog from "@/components/global/ConfirmationDialog";
 import { Search } from "@mui/icons-material";
 import { SYSTEM_ERRORS } from "@/utils/errors/registry";
 import { getReadableError } from "@/utils/errors/appErrors";
-
-const STATUS_OPTIONS: { value: CampaignStatus; label: string }[] = [
-  { value: 'PENDING', label: 'در انتظار' },
-  { value: 'CHECK', label: 'بررسی' },
-  { value: 'CHECKPAUSED', label: 'بررسی متوقف' },
-  { value: 'ACTIVE', label: 'فعال' },
-  { value: 'PAUSED', label: 'متوقف شده' },
-  { value: 'CANCELLED', label: 'لغو شده' },
-  { value: 'COMPLETED', label: 'تکمیل شده' },
-];
+import { getStatusLabel } from '@/constants/campaignStatus';
 
 export default function CampaignsTable() {
   const dispatch = useAppDispatch();
@@ -70,7 +63,6 @@ export default function CampaignsTable() {
   } = useGetCampaignsQuery(filters);
   
   const [deleteCampaign] = useDeleteCampaignMutation();
-  const [updateCampaignStatus] = useUpdateCampaignStatusMutation();
 
   const campaigns = response?.data || [];
   const totalPages = response?.totalPages || 0;
@@ -128,22 +120,8 @@ export default function CampaignsTable() {
     );
   };
 
-  const handleStatusChange = async (campaign: Campaign, newStatus: CampaignStatus) => {
-    try {
-      await updateCampaignStatus({
-        id: campaign.id,
-        data: { status: newStatus },
-      }).unwrap();
-      toast.success('وضعیت کمپین با موفقیت تغییر کرد');
-    } catch (error) {
-      console.error('Error updating campaign status:', error);
-      const errorMessage = getReadableError(error);
-      toast.error(errorMessage || 'خطا در تغییر وضعیت کمپین');
-    }
-  };
-
-  const getStatusLabel = (status: CampaignStatus) => {
-    return STATUS_OPTIONS.find(s => s.value === status)?.label || status;
+  const handleStatusChangeClick = (campaign: Campaign) => {
+    dispatch(openStatusChangeCampaignDialog(campaign.id));
   };
 
   return (
@@ -199,7 +177,15 @@ export default function CampaignsTable() {
               label="وضعیت"
             >
               <MenuItem value="all">همه وضعیت‌ها</MenuItem>
-              {STATUS_OPTIONS.map((option) => (
+              {[
+                { value: 'PENDING', label: 'در انتظار' },
+                { value: 'CHECK', label: 'بررسی' },
+                { value: 'CHECKPAUSED', label: 'بررسی متوقف' },
+                { value: 'ACTIVE', label: 'فعال' },
+                { value: 'PAUSED', label: 'متوقف شده' },
+                { value: 'CANCELLED', label: 'لغو شده' },
+                { value: 'COMPLETED', label: 'تکمیل شده' },
+              ].map((option) => (
                 <MenuItem key={option.value} value={option.value}>
                   {option.label}
                 </MenuItem>
@@ -288,7 +274,7 @@ export default function CampaignsTable() {
                           campaign,
                           handleEdit,
                           handleDelete,
-                          handleStatusChange,
+                          handleStatusChangeClick,
                           getStatusLabel
                         )}
                       </TableCell>
@@ -342,6 +328,7 @@ export default function CampaignsTable() {
 
       <EditCampaignDialog />
       <CreateCampaignDialog />
+      <ChangeCampaignStatusDialog />
       <ConfirmationDialog />
     </Card>
   );

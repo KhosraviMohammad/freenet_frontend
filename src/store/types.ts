@@ -152,12 +152,14 @@ export const CLOSE_STATUS_CHANGE_MISSION_DIALOG = 'CLOSE_STATUS_CHANGE_MISSION_D
 export interface CampaignsState {
   editDialogOpen: boolean;
   createDialogOpen: boolean;
+  statusChangeDialogOpen: boolean;
   selectedCampaign: string | null;
 }
 
 export const CAMPAIGNS_INITIAL_STATE: CampaignsState = {
   editDialogOpen: false,
   createDialogOpen: false,
+  statusChangeDialogOpen: false,
   selectedCampaign: null,
 };
 
@@ -166,6 +168,8 @@ export const OPEN_EDIT_CAMPAIGN_DIALOG = 'OPEN_EDIT_CAMPAIGN_DIALOG';
 export const CLOSE_EDIT_CAMPAIGN_DIALOG = 'CLOSE_EDIT_CAMPAIGN_DIALOG';
 export const OPEN_CREATE_CAMPAIGN_DIALOG = 'OPEN_CREATE_CAMPAIGN_DIALOG';
 export const CLOSE_CREATE_CAMPAIGN_DIALOG = 'CLOSE_CREATE_CAMPAIGN_DIALOG';
+export const OPEN_STATUS_CHANGE_CAMPAIGN_DIALOG = 'OPEN_STATUS_CHANGE_CAMPAIGN_DIALOG';
+export const CLOSE_STATUS_CHANGE_CAMPAIGN_DIALOG = 'CLOSE_STATUS_CHANGE_CAMPAIGN_DIALOG';
 
 // Campaign Groups types
 export interface CampaignGroupsState {

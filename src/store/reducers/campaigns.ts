@@ -3,6 +3,8 @@ import {
   CLOSE_EDIT_CAMPAIGN_DIALOG,
   OPEN_CREATE_CAMPAIGN_DIALOG,
   CLOSE_CREATE_CAMPAIGN_DIALOG,
+  OPEN_STATUS_CHANGE_CAMPAIGN_DIALOG,
+  CLOSE_STATUS_CHANGE_CAMPAIGN_DIALOG,
   CAMPAIGNS_INITIAL_STATE,
 } from '@/store/types';
 import { CampaignsAction } from '@/store/actions/campaignsActions';
@@ -33,6 +35,20 @@ export const campaignsReducer = (state = CAMPAIGNS_INITIAL_STATE, action: Campai
       return {
         ...state,
         createDialogOpen: false,
+      };
+
+    case OPEN_STATUS_CHANGE_CAMPAIGN_DIALOG:
+      return {
+        ...state,
+        statusChangeDialogOpen: true,
+        selectedCampaign: 'payload' in action ? action.payload : null,
+      };
+
+    case CLOSE_STATUS_CHANGE_CAMPAIGN_DIALOG:
+      return {
+        ...state,
+        statusChangeDialogOpen: false,
+        selectedCampaign: null,
       };
 
     default:

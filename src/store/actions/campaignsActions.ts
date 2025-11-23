@@ -4,6 +4,8 @@ import {
   CLOSE_EDIT_CAMPAIGN_DIALOG,
   OPEN_CREATE_CAMPAIGN_DIALOG,
   CLOSE_CREATE_CAMPAIGN_DIALOG,
+  OPEN_STATUS_CHANGE_CAMPAIGN_DIALOG,
+  CLOSE_STATUS_CHANGE_CAMPAIGN_DIALOG,
 } from '@/store/types';
 
 export interface OpenEditCampaignDialogAction extends Action<typeof OPEN_EDIT_CAMPAIGN_DIALOG> {
@@ -23,11 +25,22 @@ export interface CloseCreateCampaignDialogAction extends Action<typeof CLOSE_CRE
   [key: string]: unknown;
 }
 
+export interface OpenStatusChangeCampaignDialogAction extends Action<typeof OPEN_STATUS_CHANGE_CAMPAIGN_DIALOG> {
+  payload: string; // campaign id
+  [key: string]: unknown;
+}
+
+export interface CloseStatusChangeCampaignDialogAction extends Action<typeof CLOSE_STATUS_CHANGE_CAMPAIGN_DIALOG> {
+  [key: string]: unknown;
+}
+
 export type CampaignsAction = 
   | OpenEditCampaignDialogAction 
   | CloseEditCampaignDialogAction
   | OpenCreateCampaignDialogAction
-  | CloseCreateCampaignDialogAction;
+  | CloseCreateCampaignDialogAction
+  | OpenStatusChangeCampaignDialogAction
+  | CloseStatusChangeCampaignDialogAction;
 
 // Action creators
 export const openEditCampaignDialog = (campaignId: string): OpenEditCampaignDialogAction => ({
@@ -45,5 +58,14 @@ export const openCreateCampaignDialog = (): OpenCreateCampaignDialogAction => ({
 
 export const closeCreateCampaignDialog = (): CloseCreateCampaignDialogAction => ({
   type: CLOSE_CREATE_CAMPAIGN_DIALOG,
+});
+
+export const openStatusChangeCampaignDialog = (campaignId: string): OpenStatusChangeCampaignDialogAction => ({
+  type: OPEN_STATUS_CHANGE_CAMPAIGN_DIALOG,
+  payload: campaignId,
+});
+
+export const closeStatusChangeCampaignDialog = (): CloseStatusChangeCampaignDialogAction => ({
+  type: CLOSE_STATUS_CHANGE_CAMPAIGN_DIALOG,
 });
 

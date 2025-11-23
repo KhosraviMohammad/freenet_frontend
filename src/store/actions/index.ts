@@ -55,6 +55,8 @@ export {
   closeEditCampaignDialog,
   openCreateCampaignDialog,
   closeCreateCampaignDialog,
+  openStatusChangeCampaignDialog,
+  closeStatusChangeCampaignDialog,
 } from './campaignsActions';
 
 // Campaign Groups actions
