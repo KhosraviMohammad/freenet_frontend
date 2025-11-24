@@ -34,11 +34,13 @@ interface MissionConfigStepProps {
   control: Control<CreateMissionFormData>;
   errors: FieldErrors<CreateMissionFormData>;
   triggerValidation?: () => Promise<boolean>;
+  disabledFields?: string[];
 }
 
 export default function MissionConfigStep({
   control,
   errors,
+  disabledFields = [],
 }: MissionConfigStepProps) {
   const selectedTypeId = useWatch({ control, name: "typeId" });
   const isDefault = useWatch({ control, name: "isDefault" });
@@ -76,6 +78,7 @@ export default function MissionConfigStep({
                   {...field}
                   checked={field.value ?? true}
                   color="primary"
+                  disabled={disabledFields.includes('isDefault')}
                 />
               }
               label="کانفیگ پیش‌فرض (بازدید)"
@@ -98,6 +101,7 @@ export default function MissionConfigStep({
                 inputProps={{ min: 1 }}
                 error={!!errors.view}
                 helperText={errors.view?.message}
+                disabled={disabledFields.includes('view')}
                 onChange={(e) =>
                   field.onChange(e.target.value ? Number(e.target.value) : 1)
                 }
@@ -120,6 +124,7 @@ export default function MissionConfigStep({
                   {...field}
                   checked={field.value ?? false}
                   color="primary"
+                  disabled={disabledFields.includes('isRepetition')}
                 />
               }
               label="قابلیت تکرار"
@@ -140,6 +145,7 @@ export default function MissionConfigStep({
                   {...field}
                   checked={field.value ?? false}
                   color="primary"
+                  disabled={disabledFields.includes('isScheduling')}
                 />
               }
               label="زمان‌بندی"
@@ -163,6 +169,7 @@ export default function MissionConfigStep({
                     size="small"
                     error={!!errors.startTime}
                     helperText={errors.startTime?.message}
+                    disabled={disabledFields.includes('startTime')}
                     InputLabelProps={{
                       shrink: true,
                     }}
@@ -192,6 +199,7 @@ export default function MissionConfigStep({
                     size="small"
                     error={!!errors.endTime}
                     helperText={errors.endTime?.message}
+                    disabled={disabledFields.includes('endTime')}
                     InputLabelProps={{
                       shrink: true,
                     }}
@@ -223,6 +231,7 @@ export default function MissionConfigStep({
                   {...field}
                   checked={field.value ?? false}
                   color="primary"
+                  disabled={disabledFields.includes('isConditionable')}
                 />
               }
               label="شرطی"
@@ -242,6 +251,7 @@ export default function MissionConfigStep({
                     {...field}
                     label="شرط زمینه"
                     value={field.value || ""}
+                    disabled={disabledFields.includes('missionContextConditionId')}
                   >
                     {selectedTypeConfig.missionContextConditions.map(
                       (condition) => (
@@ -275,6 +285,7 @@ export default function MissionConfigStep({
                         {...field}
                         label="عملیات *"
                         value={field.value || ""}
+                        disabled={disabledFields.includes('missionOperationId')}
                       >
                         {selectedCondition?.operation.map((op) => (
                           <MenuItem key={op.id} value={op.id}>
@@ -304,6 +315,7 @@ export default function MissionConfigStep({
                   size="small"
                   error={!!errors.missionConditionValue}
                   helperText={errors.missionConditionValue?.message}
+                  disabled={disabledFields.includes('missionConditionValue')}
                   onChange={(e) =>
                     field.onChange(e.target.value ? Number(e.target.value) : 0)
                   }
@@ -326,6 +338,7 @@ export default function MissionConfigStep({
                   {...field}
                   checked={field.value ?? false}
                   color="primary"
+                  disabled={disabledFields.includes('isMarketingSelection')}
                 />
               }
               label="انتخاب بازاریابی (گروه‌های کاربری)"
@@ -366,6 +379,7 @@ export default function MissionConfigStep({
                             control={
                               <Checkbox
                                 checked={isSelected}
+                                disabled={disabledFields.includes('userGroupIds')}
                                 onChange={(e) => {
                                   const checked = e.target.checked;
                                   const currentIds = field.value || [];

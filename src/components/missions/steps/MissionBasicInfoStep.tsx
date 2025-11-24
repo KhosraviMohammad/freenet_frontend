@@ -30,6 +30,7 @@ interface MissionBasicInfoStepProps {
   pointId?: string | null;
   suplayerId?: string | null;
   typeId?: string | null;
+  disabledFields?: string[];
 }
 
 export default function MissionBasicInfoStep({
@@ -38,6 +39,7 @@ export default function MissionBasicInfoStep({
   pointId,
   typeId,
   suplayerId,
+  disabledFields = [],
 }: MissionBasicInfoStepProps) {
   const { role } = usePermissions();
   const isAdmin = role === "SYSTEM_ADMIN";
@@ -79,7 +81,7 @@ export default function MissionBasicInfoStep({
                 {...field}
                 label="نوع ماموریت *"
                 value={field.value}
-                disabled={loadingConfigs}
+                disabled={loadingConfigs || disabledFields.includes('typeId')}
               >
                 {missionConfigs?.missionTypes.map((type) => (
                   <MenuItem key={type.id} value={type.id}>
