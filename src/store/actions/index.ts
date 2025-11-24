@@ -57,6 +57,8 @@ export {
   closeCreateCampaignDialog,
   openStatusChangeCampaignDialog,
   closeStatusChangeCampaignDialog,
+  openPaymentCampaignDialog,
+  closePaymentCampaignDialog,
 } from './campaignsActions';
 
 // Campaign Groups actions

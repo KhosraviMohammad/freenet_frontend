@@ -74,7 +74,8 @@ export const menuGroups: MenuGroup[] = [
         title: "ماموریت",
         icon: Flag,
         path: "/admin/mission",
-        permission: PERMISSIONS.MISSION_MANAGEMENT.GET_MISSIONS,
+        // permission: PERMISSIONS.MISSION_MANAGEMENT.GET_MISSIONS,
+        showIfHasAnyPermission: true,
       },
       {
         title: "جوایز",

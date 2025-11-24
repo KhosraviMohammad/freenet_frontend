@@ -1,5 +1,5 @@
 import { Typography, Chip, IconButton, Box } from '@mui/material';
-import { Edit, Trash2, RefreshCw } from 'lucide-react';
+import { Edit, Trash2, RefreshCw, CreditCard } from 'lucide-react';
 import { Campaign, CampaignStatus } from '@/interfaces/campaign';
 import { formatPersianDate } from '@/utils/persian-date';
 import { STATUS_COLORS, getStatusLabel } from '@/constants/campaignStatus';
@@ -12,6 +12,7 @@ export interface CampaignsTableColumn {
     onEdit?: (campaign: Campaign) => void,
     onDelete?: (campaign: Campaign) => void,
     onStatusChangeClick?: (campaign: Campaign) => void,
+    onPaymentClick?: (campaign: Campaign) => void,
     getStatusLabel?: (status: CampaignStatus) => string
   ) => React.ReactNode;
 }
@@ -51,10 +52,10 @@ export const campaignsTableColumns: CampaignsTableColumn[] = [
   {
     key: 'status',
     label: 'وضعیت',
-    render: (campaign: Campaign, _onEdit, _onDelete, _onStatusChangeClick, getStatusLabel) => {
+    render: (campaign: Campaign, _onEdit, _onDelete, _onStatusChangeClick, _onPaymentClick, getStatusLabel) => {
       return (
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          {getStatusBadge(campaign.status, getStatusLabel || ((s) => s))}
+          {getStatusBadge(campaign.status, getStatusLabel || ((s: CampaignStatus) => s))}
         </Box>
       );
     },
@@ -83,17 +84,6 @@ export const campaignsTableColumns: CampaignsTableColumn[] = [
     ),
   },
   {
-    key: 'isAutoCreated',
-    label: 'نوع',
-    render: (campaign: Campaign) => (
-      <Chip
-        label={campaign.isAutoCreated ? 'خودکار' : 'دستی'}
-        color={campaign.isAutoCreated ? 'info' : 'default'}
-        size="small"
-      />
-    ),
-  },
-  {
     key: 'createdAt',
     label: 'تاریخ ایجاد',
     render: (campaign: Campaign) => (
@@ -105,7 +95,7 @@ export const campaignsTableColumns: CampaignsTableColumn[] = [
   {
     key: 'actions',
     label: 'عملیات',
-    render: (campaign: Campaign, onEdit, onDelete, onStatusChangeClick) => (
+    render: (campaign: Campaign, onEdit, onDelete, onStatusChangeClick, onPaymentClick) => (
       <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center' }}>
         <IconButton
           size="small"
@@ -145,6 +135,19 @@ export const campaignsTableColumns: CampaignsTableColumn[] = [
           title="تغییر وضعیت"
         >
           <RefreshCw size={18} />
+        </IconButton>
+        <IconButton
+          size="small"
+          onClick={() => onPaymentClick?.(campaign)}
+          sx={{
+            color: '#16a34a',
+            '&:hover': {
+              bgcolor: 'rgba(22, 163, 74, 0.1)',
+            },
+          }}
+          title="پرداخت"
+        >
+          <CreditCard size={18} />
         </IconButton>
       </Box>
     ),

@@ -13,6 +13,7 @@ import {
   openConfirmationDialog,
   openCreateCampaignDialog,
   openStatusChangeCampaignDialog,
+  openPaymentCampaignDialog,
 } from "@/store/actions";
 import { useDebounce } from "@/hooks/useDebounce";
 import {
@@ -41,6 +42,7 @@ import { campaignsTableColumns } from "./CampaignsTableColumns";
 import EditCampaignDialog from "./EditCampaignDialog";
 import CreateCampaignDialog from "./CreateCampaignDialog";
 import ChangeCampaignStatusDialog from "./ChangeCampaignStatusDialog";
+import CampaignPaymentDialog from "./CampaignPaymentDialog";
 import ConfirmationDialog from "@/components/global/ConfirmationDialog";
 import { Search } from "@mui/icons-material";
 import { SYSTEM_ERRORS } from "@/utils/errors/registry";
@@ -122,6 +124,10 @@ export default function CampaignsTable() {
 
   const handleStatusChangeClick = (campaign: Campaign) => {
     dispatch(openStatusChangeCampaignDialog(campaign.id));
+  };
+
+  const handlePaymentClick = (campaign: Campaign) => {
+    dispatch(openPaymentCampaignDialog(campaign.id));
   };
 
   return (
@@ -275,6 +281,7 @@ export default function CampaignsTable() {
                           handleEdit,
                           handleDelete,
                           handleStatusChangeClick,
+                          handlePaymentClick,
                           getStatusLabel
                         )}
                       </TableCell>
@@ -329,6 +336,7 @@ export default function CampaignsTable() {
       <EditCampaignDialog />
       <CreateCampaignDialog />
       <ChangeCampaignStatusDialog />
+      <CampaignPaymentDialog />
       <ConfirmationDialog />
     </Card>
   );

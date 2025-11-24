@@ -106,6 +106,35 @@ export const campaignsApi = createApi({
       }),
       invalidatesTags: ['CampaignGroups', 'Campaigns'],
     }),
+    calcCampaignPrice: builder.query<{
+      campaignId: string;
+      totalPrice: number;
+      campaignDays: number;
+      missionPrices: Array<{
+        missionId: string;
+        campaignConfigPrice: number;
+        campaignPrice: number;
+        existingBudget: number;
+        totalPrice: number;
+      }>;
+    }, string>({
+      query: (campaignId) => `payment/campaign/${campaignId}/calc-price`,
+    }),
+    createPayment: builder.mutation<{ message: string }, {
+      campaignId: string;
+      amount: number;
+      missionSnapshots?: Array<{
+        missionId?: string;
+        view?: number;
+      }>;
+    }>({
+      query: (data) => ({
+        url: 'payment',
+        method: 'POST',
+        body: data,
+      }),
+      invalidatesTags: ['Campaigns'],
+    }),
   }),
 });
 
@@ -121,5 +150,7 @@ export const {
   useCreateCampaignGroupMutation,
   useUpdateCampaignGroupMutation,
   useDeleteCampaignGroupMutation,
+  useCalcCampaignPriceQuery,
+  useCreatePaymentMutation,
 } = campaignsApi;
 

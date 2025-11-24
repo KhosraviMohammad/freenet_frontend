@@ -5,6 +5,8 @@ import {
   CLOSE_CREATE_CAMPAIGN_DIALOG,
   OPEN_STATUS_CHANGE_CAMPAIGN_DIALOG,
   CLOSE_STATUS_CHANGE_CAMPAIGN_DIALOG,
+  OPEN_PAYMENT_CAMPAIGN_DIALOG,
+  CLOSE_PAYMENT_CAMPAIGN_DIALOG,
   CAMPAIGNS_INITIAL_STATE,
 } from '@/store/types';
 import { CampaignsAction } from '@/store/actions/campaignsActions';
@@ -49,6 +51,21 @@ export const campaignsReducer = (state = CAMPAIGNS_INITIAL_STATE, action: Campai
         ...state,
         statusChangeDialogOpen: false,
         selectedCampaign: null,
+      };
+
+    case OPEN_PAYMENT_CAMPAIGN_DIALOG:
+      return {
+        ...state,
+        paymentDialogOpen: true,
+        selectedCampaign: 'payload' in action ? action.payload : null,
+      };
+
+    case CLOSE_PAYMENT_CAMPAIGN_DIALOG:
+      return {
+        ...state,
+        paymentDialogOpen: false,
+        // Don't clear selectedCampaign here to avoid conflicts with other dialogs
+        // It will be cleared when another dialog opens or when explicitly needed
       };
 
     default:
