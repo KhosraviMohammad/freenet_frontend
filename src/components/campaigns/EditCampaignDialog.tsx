@@ -331,8 +331,9 @@ export default function EditCampaignDialog() {
                   render={({ field }) => (
                     <MissionAutocomplete
                       value={field.value || []}
+                      campaignId={selectedCampaign}
                       onChange={field.onChange}
-                      suplayerId={suplayerId || null}
+                      suplayerId={suplayerId}
                       disabled={!suplayerId}
                     />
                   )}
