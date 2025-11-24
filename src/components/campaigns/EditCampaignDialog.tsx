@@ -321,6 +321,7 @@ export default function EditCampaignDialog() {
                       onChange={(valueId) => field.onChange(valueId || "")}
                       error={!!errors.suplayerId}
                       helperText={errors.suplayerId?.message}
+                      initialId={campaign?.suplayerId}
                     />
                   )}
                 />
