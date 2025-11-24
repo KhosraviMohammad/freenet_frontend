@@ -176,6 +176,12 @@ export default function SearchableAutocomplete<T extends { id: string }>({
 
   const [_currentValue, _setCurrentValue] = useState<T | null>(getCurrentValue());
 
+  useEffect(() => {
+    if (initialValue) {
+      _setCurrentValue(initialValue);
+      setSearchTerm(getOptionLabel(initialValue));
+    }
+  }, [initialValue]);
 
   useEffect(() => {
     const currentValue = getCurrentValue();
@@ -185,7 +191,6 @@ export default function SearchableAutocomplete<T extends { id: string }>({
     } else {
       _setCurrentValue(null);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [valueId]);
 
   // Handle input change for search
