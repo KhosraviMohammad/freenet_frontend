@@ -28,6 +28,7 @@ import { campaignsApi } from './api/campaigns';
 import { userManagementApi } from './api/userManagement';
 import { formBuilderApi } from './api/formBuilder';
 import { mediaApi } from './api/media';
+import { walletApi } from './api/wallet';
 
 // Combine reducers
 const rootReducer = combineReducers({
@@ -60,9 +61,10 @@ const rootReducer = combineReducers({
   [rewardsApi.reducerPath]: rewardsApi.reducer,
   [missionsApi.reducerPath]: missionsApi.reducer,
   [campaignsApi.reducerPath]: campaignsApi.reducer,
-  [userManagementApi.reducerPath]: userManagementApi.reducer,
-  [formBuilderApi.reducerPath]: formBuilderApi.reducer,
-  [mediaApi.reducerPath]: mediaApi.reducer,
+    [userManagementApi.reducerPath]: userManagementApi.reducer,
+    [formBuilderApi.reducerPath]: formBuilderApi.reducer,
+    [mediaApi.reducerPath]: mediaApi.reducer,
+    [walletApi.reducerPath]: walletApi.reducer,
 });
 
 // Check if we're in browser environment
@@ -86,6 +88,7 @@ function makeStore() {
     userManagementApi.middleware,
     formBuilderApi.middleware,
     mediaApi.middleware,
+    walletApi.middleware,
   ];
   // Example: rtkQueryMiddleware.push(authApi.middleware);
 

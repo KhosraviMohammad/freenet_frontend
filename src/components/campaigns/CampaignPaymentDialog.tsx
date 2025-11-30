@@ -23,6 +23,8 @@ import {
   useCalcCampaignPriceQuery,
   useCreatePaymentMutation,
 } from "@/store/api/campaigns";
+import { useGetAdminProvidersDetailQuery } from "@/store/api/userManagement";
+import { useGetUserBalanceQuery } from "@/store/api/wallet";
 import { toast } from "sonner";
 import { getReadableError } from "@/utils/errors/appErrors";
 import { SYSTEM_ERRORS } from "@/utils/errors/registry";
@@ -57,6 +59,24 @@ export default function CampaignPaymentDialog() {
     skip: !selectedCampaign || !paymentDialogOpen,
   });
 
+  // Fetch supplier details to get nationalCode
+  const {
+    data: supplier,
+    isLoading: isLoadingSupplier,
+    error: supplierError,
+  } = useGetAdminProvidersDetailQuery(campaign?.suplayerId || "", {
+    skip: !campaign?.suplayerId || !paymentDialogOpen,
+  });
+
+  // Fetch wallet balance using nationalCode from supplier
+  const {
+    data: balanceData,
+    isLoading: isLoadingBalance,
+    error: balanceError,
+  } = useGetUserBalanceQuery(supplier?.user?.national_code || "", {
+    skip: !supplier?.user?.national_code || !paymentDialogOpen,
+  });
+
   const [createPayment, { isLoading: isPaying }] = useCreatePaymentMutation();
 
   const handleClose = () => {
@@ -70,6 +90,7 @@ export default function CampaignPaymentDialog() {
       await createPayment({
         campaignId: selectedCampaign,
         amount: priceData.totalPrice,
+        nationalCode: supplier?.user?.national_code || "",
       }).unwrap();
 
       toast.success("پرداخت با موفقیت انجام شد");
@@ -80,10 +101,10 @@ export default function CampaignPaymentDialog() {
     }
   };
 
-  const isLoading = isLoadingCampaign || isLoadingPrice;
+  const isLoading =
+    isLoadingCampaign || isLoadingPrice || isLoadingSupplier || isLoadingBalance;
   const totalPrice = priceData?.totalPrice || 0;
-  // TODO: Get user balance from API - for now using placeholder
-  const userBalance = 0; // This should come from user profile/wallet API
+  const userBalance = balanceData?.balance || 0;
 
   // Don't render if dialog is not open or no campaign is selected
   if (!paymentDialogOpen || !selectedCampaign) {
@@ -137,11 +158,15 @@ export default function CampaignPaymentDialog() {
           <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
             <CircularProgress size={32} />
           </Box>
-        ) : priceError ? (
+        ) : priceError || supplierError || balanceError ? (
           <Alert severity="error">
-            خطا در محاسبه قیمت کمپین. لطفاً دوباره تلاش کنید.
+            {priceError
+              ? "خطا در محاسبه قیمت کمپین. لطفاً دوباره تلاش کنید."
+              : supplierError
+                ? "خطا در دریافت اطلاعات ساپلایر. لطفاً دوباره تلاش کنید."
+                : "خطا در دریافت موجودی. لطفاً دوباره تلاش کنید."}
           </Alert>
-        ) : campaign && priceData ? (
+        ) : campaign && priceData && supplier ? (
           <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
             <Box>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
@@ -156,10 +181,12 @@ export default function CampaignPaymentDialog() {
 
             <Box>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                نام کاربر:
+                نام ساپلایر:
               </Typography>
               <Typography variant="body1" fontWeight="medium">
-                {user_id || "کاربر"}
+                {supplier?.user?.name && supplier?.user?.family
+                  ? `${supplier.user.name} ${supplier.user.family}`
+                  : supplier?.user?.name || supplier?.representative_name || "ساپلایر"}
               </Typography>
             </Box>
 

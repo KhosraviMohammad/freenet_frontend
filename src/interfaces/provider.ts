@@ -38,6 +38,7 @@ export interface AdminProviderUser {
   family: string;
   mobile: string;
   status: string;
+  national_code: string;
 }
 
 export interface AdminProvider {

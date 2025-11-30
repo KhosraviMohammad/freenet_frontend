@@ -1,9 +1,9 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { 
-  GetCampaignsRequest, 
-  GetCampaignsResponse, 
-  Campaign, 
-  CreateCampaignRequest, 
+import {
+  GetCampaignsRequest,
+  GetCampaignsResponse,
+  Campaign,
+  CreateCampaignRequest,
   UpdateCampaignRequest,
   UpdateCampaignStatusRequest,
   CampaignGroup,
@@ -20,7 +20,7 @@ export const campaignsApi = createApi({
     getCampaigns: builder.query<GetCampaignsResponse, GetCampaignsRequest | void>({
       query: (params) => {
         const queryParams = new URLSearchParams();
-        
+
         if (params) {
           for (const [key, value] of Object.entries(params)) {
             if (value !== undefined && value !== null) {
@@ -32,10 +32,10 @@ export const campaignsApi = createApi({
             }
           }
         }
-        
+
         const queryString = queryParams.toString();
         const url = queryString ? `campaigns/campaign?${queryString}` : `campaigns/campaign`;
-        
+
         return { url };
       },
       providesTags: ['Campaigns'],
@@ -123,6 +123,7 @@ export const campaignsApi = createApi({
     createPayment: builder.mutation<{ message: string }, {
       campaignId: string;
       amount: number;
+      nationalCode: string;
       missionSnapshots?: Array<{
         missionId?: string;
         view?: number;
