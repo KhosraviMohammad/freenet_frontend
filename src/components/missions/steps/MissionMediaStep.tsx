@@ -72,6 +72,8 @@ export default function MissionMediaStep({
             control={control}
             setValue={setValue}
             errors={errors}
+            initialId={media?.source || undefined}
+
           />
         </>
       )}

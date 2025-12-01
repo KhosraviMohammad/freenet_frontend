@@ -227,9 +227,11 @@ export default function SearchableAutocomplete<T extends { id: string }>({
       noOptionsText={noOptionsText}
       loadingText={loadingText}
       renderOption={(props, option) => {
+        // @ts-ignore - We know T has id property for unique key
+        const optionId = option?.id || Math.random().toString();
         const { key, ...restProps } = props;
         return (
-          <li key={key} {...restProps}>
+          <li key={optionId} {...restProps}>
             <Box
               sx={{
                 display: "flex",
