@@ -27,6 +27,7 @@ export default function MissionAutocomplete({
 }: MissionAutocompleteProps) {
   const [missionSearch, setMissionSearch] = useState("");
   const debouncedMissionSearch = useDebounce(missionSearch, 500);
+  const [_currentValue, _setCurrentValue] = useState<Mission[]>([])
   // Fetch missions for campaign if campaignId is provided
   const { data: campaignMissionsData, isLoading: loadingCampaignMissions } = useGetMissionsQuery(
     campaignId
@@ -58,39 +59,36 @@ export default function MissionAutocomplete({
   const campaignMissions = campaignMissionsData?.data || [];
 
   // Use campaign missions if campaignId is provided, otherwise use suplayerId missions
-  const availableMissions = campaignId ? campaignMissions : missions;
+  const availableMissions = missions;
   const isLoading = campaignId ? loadingCampaignMissions : loadingMissions;
 
   // Auto-select campaign missions when campaignId is provided and missions are loaded
   useEffect(() => {
     if (campaignId && campaignMissions.length > 0) {
-      const campaignMissionIds = campaignMissions.map((m) => m.id);
-      // Only update if current value doesn't match campaign missions
-      const currentIds = value || [];
-      const idsMatch = 
-        campaignMissionIds.length === currentIds.length &&
-        campaignMissionIds.every((id) => currentIds.includes(id));
-      
-      if (!idsMatch) {
-        onChange(campaignMissionIds);
-      }
-    }
-  }, [campaignId, campaignMissions, value, onChange]);
+      onChange(campaignMissions.map(m => m.id))
+    } 
+  }, [campaignMissions]);
+
+    useEffect(() => {
+    if (value) {
+      const ns = availableMissions.filter(m => value.includes(m.id)) 
+      const os = _currentValue.filter(m => value.includes(m.id))
+      _setCurrentValue([...ns, ...os])
+    } 
+  }, [value]);
 
   // Get selected missions based on IDs from available missions
   // If campaignId is provided, use campaign missions, otherwise filter from available missions
-  const selectedMissions = campaignId
-    ? campaignMissions.filter((m) => value?.includes(m.id))
-    : availableMissions.filter((m) => value?.includes(m.id));
-
+  
+  console.log("selectedMissions", availableMissions, value)
   return (
     <Autocomplete
       multiple
-      disabled={disabled || (!suplayerId && !campaignId)}
+      disabled={disabled}
       options={availableMissions}
       getOptionLabel={(option) => option.title || ""}
       isOptionEqualToValue={(option, value) => option.id === value.id}
-      value={selectedMissions}
+      value={_currentValue}
       onChange={(_, newValue) => {
         onChange(newValue.map((m) => m.id));
       }}
