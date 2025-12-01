@@ -307,6 +307,7 @@ export default function EditMissionDialog() {
           errors={errors}
           watch={watch}
           setValue={setValue}
+          media={mission?.media}
           triggerValidation={async () => {
             return await trigger(['media']);
           }}

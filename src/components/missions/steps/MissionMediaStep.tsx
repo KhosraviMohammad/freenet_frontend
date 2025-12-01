@@ -4,6 +4,7 @@ import { Control, FieldErrors, UseFormSetValue, UseFormWatch } from 'react-hook-
 import { Box } from '@mui/material';
 import { useGetMissionConfigsQuery, useGetMissionTypeConfigQuery } from '@/store/api/missions';
 import { useGetMyFilesQuery } from '@/store/api/media';
+import { MissionMedia } from '@/interfaces/mission';
 import MissionFileUploader from './MissionFileUploader';
 import MissionFileSelector from './MissionFileSelector';
 import MissionFormSelector from './MissionFormSelector';
@@ -16,6 +17,7 @@ interface MissionMediaStepProps {
   watch: UseFormWatch<CreateMissionFormData>;
   setValue: UseFormSetValue<CreateMissionFormData>;
   triggerValidation?: () => Promise<boolean>;
+  media?: MissionMedia | null
 }
 
 export default function MissionMediaStep({
@@ -23,6 +25,7 @@ export default function MissionMediaStep({
   errors,
   watch,
   setValue,
+  media
 }: MissionMediaStepProps) {
   const selectedTypeId = watch('typeId');
 
@@ -54,6 +57,7 @@ export default function MissionMediaStep({
           control={control}
           selectedTypeId={selectedTypeId}
           errors={errors}
+          initialId={media?.source || undefined}
         />
       ) : (
         <>

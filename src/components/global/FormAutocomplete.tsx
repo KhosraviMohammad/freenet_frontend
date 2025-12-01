@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import SearchableAutocomplete from "./SearchableAutocomplete";
 import { Form } from "@/interfaces/form";
-import { useGetFormsQuery } from "@/store/api/formBuilder";
+import { useGetFormsQuery, useGetFormDetailQuery } from "@/store/api/formBuilder";
 
 interface FormAutocompleteProps {
   valueId?: string | null;
@@ -49,6 +49,12 @@ export default function FormAutocomplete({
   initialValue,
   queryParams,
 }: FormAutocompleteProps) {
+  // Fetch form detail if initialId is provided
+  console.log('initialId', initialId)
+  const { data: formDetailData } = useGetFormDetailQuery(initialId || '', {
+    skip: !initialId,
+  });
+
   // If initialId is provided, fetch that specific form
   const { data: formsData, isLoading: isLoadingForms } = useGetFormsQuery(
     initialId 

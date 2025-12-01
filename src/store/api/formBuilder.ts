@@ -28,8 +28,15 @@ export const formBuilderApi = createApi({
       },
       providesTags: ['Forms'],
     }),
+    getFormDetail: builder.query<Form, string>({
+      query: (id) => ({
+        url: `creator/forms/${id}`,
+        method: 'GET',
+      }),
+      providesTags: (result, error, id) => [{ type: 'Forms', id }],
+    }),
   }),
 });
 
-export const { useGetFormsQuery } = formBuilderApi;
+export const { useGetFormsQuery, useGetFormDetailQuery } = formBuilderApi;
 

@@ -12,14 +12,15 @@ interface MissionFormSelectorProps {
   control: Control<CreateMissionFormData>;
   selectedTypeId?: string | null;
   errors: FieldErrors<CreateMissionFormData>;
+  initialId?: string | null;
 }
 
 export default function MissionFormSelector({
   control,
   selectedTypeId,
   errors,
+  initialId,
 }: MissionFormSelectorProps) {
-
 
   const handleCreateForm = () => {
     const token =
@@ -76,6 +77,7 @@ export default function MissionFormSelector({
             label="فرم موجود"
             searchPlaceholder="جستجوی فرم..."
             fullWidth
+            initialId={initialId}
           />
         )}
       />
