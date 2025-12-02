@@ -20,8 +20,15 @@ export const mediaApi = createApi({
       }),
       providesTags: ['Files'],
     }),
+    getPresignedUrl: builder.query<{ presignedUrl: string }, { fileName: string }>({
+      query: ({ fileName }) => ({
+        url: 'files/presigned',
+        method: 'GET',
+        params: { fileName },
+      }),
+    }),
   }),
 });
 
-export const { useGetMyFilesQuery } = mediaApi;
+export const { useGetMyFilesQuery, useLazyGetPresignedUrlQuery } = mediaApi;
 

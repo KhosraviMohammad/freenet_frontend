@@ -16,6 +16,7 @@ interface MissionFileSelectorProps {
   setValue: UseFormSetValue<CreateMissionFormData>;
   errors: FieldErrors<CreateMissionFormData>;
   initialId?: string | null;
+  contentType?: string; // "video" | "file" | "link";
 }
 
 export default function MissionFileSelector({
@@ -23,7 +24,9 @@ export default function MissionFileSelector({
   setValue,
   errors,
   initialId,
+  contentType,
 }: MissionFileSelectorProps) {
+  
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
       {/* File Selection */}
