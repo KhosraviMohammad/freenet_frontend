@@ -42,6 +42,8 @@ import { Search } from "@mui/icons-material";
 import { SYSTEM_ERRORS } from "@/utils/errors/registry";
 import { getReadableError } from "@/utils/errors/appErrors";
 import { getStatusLabel as getStatusLabelFromConstants } from "@/constants/missionStatus";
+import { usePermissions } from "@/hooks/usePermissions";
+
 
 export default function MissionsTable() {
   const dispatch = useAppDispatch();
@@ -51,7 +53,8 @@ export default function MissionsTable() {
   });
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
-
+  const permission = usePermissions()
+  const isContentProvider = permission?.role === "CONTENT_PROVIDER"
   const {
     data: response,
     isLoading: loading,
@@ -240,7 +243,8 @@ export default function MissionsTable() {
                           handleEdit,
                           handleDelete,
                           handleStatusChangeClick,
-                          getStatusLabel
+                          getStatusLabel,
+                          isContentProvider
                         )}
                       </TableCell>
                     ))}

@@ -23,6 +23,8 @@ import { toast } from "sonner";
 import { getReadableError } from "@/utils/errors/appErrors";
 import { SYSTEM_ERRORS } from "@/utils/errors/registry";
 import { UpdateCampaignRequest } from "@/interfaces/campaign";
+import { usePermissions } from "@/hooks/usePermissions";
+import { authService } from "@/services/auth";
 import {
   campaignFormSchema,
   getCampaignFormDefaultValues,
@@ -37,6 +39,8 @@ import MissionAutocomplete from "./MissionAutocomplete";
 export default function EditCampaignDialog() {
   const dispatch = useAppDispatch();
   const { editDialogOpen, selectedCampaign } = useAppSelector((state) => state.campaigns);
+  const permission = usePermissions();
+  const isContentProvider = permission?.role === "CONTENT_PROVIDER";
 
   const { data: campaign, isLoading: isLoadingCampaign } = useGetCampaignQuery(selectedCampaign || '', {
     skip: !selectedCampaign,
@@ -65,19 +69,20 @@ export default function EditCampaignDialog() {
   // Load campaign data into form
   useEffect(() => {
     if (campaign) {
+      const userId = isContentProvider ? authService.getUserId() : undefined;
       reset({
         title: campaign.title || '',
         description: campaign.description || '',
         startAtDate: campaign.startAtDate || '',
         endAtDate: campaign.endAtDate || '',
         groupId: campaign.groupId || '',
-        suplayerId: campaign.suplayerId || '',
+        suplayerId: isContentProvider && userId ? userId : (campaign.suplayerId || ''),
         missionIds: [], // Will be loaded separately if needed
       });
       // Set initial suplayerId ref
-      prevSuplayerIdRef.current = campaign.suplayerId || undefined;
+      prevSuplayerIdRef.current = isContentProvider && userId ? userId : (campaign.suplayerId || undefined);
     }
-  }, [campaign, reset]);
+  }, [campaign, reset, isContentProvider]);
 
   // Reset ref when dialog closes
   useEffect(() => {
@@ -311,8 +316,9 @@ export default function EditCampaignDialog() {
                     );
                   }}
                 />
-
-                <Controller
+                {
+                  !isContentProvider && 
+                  <Controller
                   name="suplayerId"
                   control={control}
                   render={({ field }) => (
@@ -325,6 +331,8 @@ export default function EditCampaignDialog() {
                     />
                   )}
                 />
+                }
+                
 
                 <Controller
                   name="missionIds"
@@ -335,7 +343,7 @@ export default function EditCampaignDialog() {
                       campaignId={selectedCampaign}
                       onChange={field.onChange}
                       suplayerId={suplayerId}
-                      disabled={!suplayerId}
+                      disabled={!suplayerId && !isContentProvider}
                     />
                   )}
                 />

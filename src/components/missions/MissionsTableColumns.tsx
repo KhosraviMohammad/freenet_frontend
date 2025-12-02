@@ -12,7 +12,8 @@ export interface MissionsTableColumn {
     onEdit?: (mission: Mission) => void,
     onDelete?: (mission: Mission) => void,
     onStatusChangeClick?: (mission: Mission) => void,
-    getStatusLabel?: (status: MissionStatus) => string
+    getStatusLabel?: (status: MissionStatus) => string,
+    isContentProvider?: boolean
   ) => React.ReactNode;
 }
 
@@ -101,7 +102,7 @@ export const missionsTableColumns: MissionsTableColumn[] = [
   {
     key: 'actions',
     label: 'عملیات',
-    render: (mission: Mission, onEdit, onDelete, onStatusChangeClick) => (
+    render: (mission: Mission, onEdit, onDelete, onStatusChangeClick, _getStatusLabel, isContentProvider) => (
       <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center' }}>
         <IconButton
           size="small"
@@ -116,19 +117,21 @@ export const missionsTableColumns: MissionsTableColumn[] = [
         >
           <Edit size={18} />
         </IconButton>
-        <IconButton
-          size="small"
-          onClick={() => onStatusChangeClick?.(mission)}
-          sx={{
-            color: '#800020',
-            '&:hover': {
-              bgcolor: 'rgba(128, 0, 32, 0.1)',
-            },
-          }}
-          title="تغییر وضعیت"
-        >
-          <RefreshCw size={18} />
-        </IconButton>
+        {!isContentProvider && (
+          <IconButton
+            size="small"
+            onClick={() => onStatusChangeClick?.(mission)}
+            sx={{
+              color: '#800020',
+              '&:hover': {
+                bgcolor: 'rgba(128, 0, 32, 0.1)',
+              },
+            }}
+            title="تغییر وضعیت"
+          >
+            <RefreshCw size={18} />
+          </IconButton>
+        )}
         <IconButton
           size="small"
           onClick={() => onDelete?.(mission)}

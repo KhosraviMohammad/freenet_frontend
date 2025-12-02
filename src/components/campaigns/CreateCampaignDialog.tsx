@@ -33,6 +33,8 @@ import SearchableAutocomplete from "@/components/global/SearchableAutocomplete";
 import SupplierAutocomplete from "@/components/global/SupplierAutocomplete";
 import { useGetCampaignGroupsQuery } from "@/store/api/campaigns";
 import MissionAutocomplete from "./MissionAutocomplete";
+import { usePermissions } from "@/hooks/usePermissions";
+import { authService } from "@/services/auth";
 
 export default function CreateCampaignDialog() {
   const dispatch = useAppDispatch();
@@ -40,6 +42,8 @@ export default function CreateCampaignDialog() {
   const dialogContentRef = useRef<HTMLDivElement>(null);
   const [createCampaign, { isLoading: isCreating }] =
     useCreateCampaignMutation();
+  const permission = usePermissions();
+  const isContentProvider = permission?.role === "CONTENT_PROVIDER";
 
   const {
     control,
@@ -66,8 +70,15 @@ export default function CreateCampaignDialog() {
     if (!createDialogOpen) {
       reset();
       prevSuplayerIdRef.current = undefined;
+    } else if (isContentProvider) {
+      // Auto-set suplayerId for content providers
+      const userId = authService.getUserId();
+      if (userId) {
+        setValue("suplayerId", userId);
+        prevSuplayerIdRef.current = userId;
+      }
     }
-  }, [createDialogOpen, reset]);
+  }, [createDialogOpen, reset, isContentProvider, setValue]);
 
   // Clear missionIds when suplayerId changes
   useEffect(() => {
@@ -292,19 +303,21 @@ export default function CreateCampaignDialog() {
                 );
               }}
             />
-
-            <Controller
-              name="suplayerId"
-              control={control}
-              render={({ field }) => (
-                <SupplierAutocomplete
-                  valueId={field.value || null}
-                  onChange={(valueId) => field.onChange(valueId || "")}
-                  error={!!errors.suplayerId}
-                  helperText={errors.suplayerId?.message}
-                />
-              )}
-            />
+          
+            {!isContentProvider && (
+              <Controller
+                name="suplayerId"
+                control={control}
+                render={({ field }) => (
+                  <SupplierAutocomplete
+                    valueId={field.value || null}
+                    onChange={(valueId) => field.onChange(valueId || "")}
+                    error={!!errors.suplayerId}
+                    helperText={errors.suplayerId?.message}
+                  />
+                )}
+              />
+            )}
 
             <Controller
               name="missionIds"
@@ -314,7 +327,7 @@ export default function CreateCampaignDialog() {
                   value={field.value || []}
                   onChange={field.onChange}
                   suplayerId={suplayerId || null}
-                  disabled={!suplayerId}
+                  disabled={!suplayerId && !isContentProvider}
                 />
               )}
             />

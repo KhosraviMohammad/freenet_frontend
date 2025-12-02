@@ -13,7 +13,8 @@ export interface CampaignsTableColumn {
     onDelete?: (campaign: Campaign) => void,
     onStatusChangeClick?: (campaign: Campaign) => void,
     onPaymentClick?: (campaign: Campaign) => void,
-    getStatusLabel?: (status: CampaignStatus) => string
+    getStatusLabel?: (status: CampaignStatus) => string,
+    isContentProvider?: boolean
   ) => React.ReactNode;
 }
 
@@ -95,7 +96,7 @@ export const campaignsTableColumns: CampaignsTableColumn[] = [
   {
     key: 'actions',
     label: 'عملیات',
-    render: (campaign: Campaign, onEdit, onDelete, onStatusChangeClick, onPaymentClick) => (
+    render: (campaign: Campaign, onEdit, onDelete, onStatusChangeClick, onPaymentClick, _getStatusLabel, isContentProvider) => (
       <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center' }}>
         <IconButton
           size="small"
@@ -123,19 +124,21 @@ export const campaignsTableColumns: CampaignsTableColumn[] = [
         >
           <Trash2 size={18} />
         </IconButton>
-        <IconButton
-          size="small"
-          onClick={() => onStatusChangeClick?.(campaign)}
-          sx={{
-            color: '#800020',
-            '&:hover': {
-              bgcolor: 'rgba(128, 0, 32, 0.1)',
-            },
-          }}
-          title="تغییر وضعیت"
-        >
-          <RefreshCw size={18} />
-        </IconButton>
+        {!isContentProvider && (
+          <IconButton
+            size="small"
+            onClick={() => onStatusChangeClick?.(campaign)}
+            sx={{
+              color: '#800020',
+              '&:hover': {
+                bgcolor: 'rgba(128, 0, 32, 0.1)',
+              },
+            }}
+            title="تغییر وضعیت"
+          >
+            <RefreshCw size={18} />
+          </IconButton>
+        )}
         <IconButton
           size="small"
           onClick={() => onPaymentClick?.(campaign)}

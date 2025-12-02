@@ -48,6 +48,7 @@ import { Search } from "@mui/icons-material";
 import { SYSTEM_ERRORS } from "@/utils/errors/registry";
 import { getReadableError } from "@/utils/errors/appErrors";
 import { getStatusLabel } from '@/constants/campaignStatus';
+import { usePermissions } from "@/hooks/usePermissions";
 
 export default function CampaignsTable() {
   const dispatch = useAppDispatch();
@@ -57,6 +58,8 @@ export default function CampaignsTable() {
   });
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
+  const permission = usePermissions();
+  const isContentProvider = permission?.role === "CONTENT_PROVIDER";
 
   const {
     data: response,
@@ -282,7 +285,8 @@ export default function CampaignsTable() {
                           handleDelete,
                           handleStatusChangeClick,
                           handlePaymentClick,
-                          getStatusLabel
+                          getStatusLabel,
+                          isContentProvider
                         )}
                       </TableCell>
                     ))}
