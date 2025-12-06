@@ -117,13 +117,13 @@ export default function ProviderDashboardPage() {
           • از منوی سمت راست می‌توانید به بخش‌های مختلف دسترسی داشته باشید
         </Typography>
         <Typography variant="body1" sx={{ mb: 1 }}>
-          • برای مدیریت کمپین‌ها به بخش "کمپین‌ها" مراجعه کنید
+          • برای مدیریت کمپین‌ها به بخش &ldquo;کمپین‌ها&rdquo; مراجعه کنید
         </Typography>
         <Typography variant="body1" sx={{ mb: 1 }}>
-          • برای مدیریت ماموریت‌ها به بخش "ماموریت‌ها" مراجعه کنید
+          • برای مدیریت ماموریت‌ها به بخش &ldquo;ماموریت‌ها&rdquo; مراجعه کنید
         </Typography>
         <Typography variant="body1">
-          • برای ویرایش اطلاعات شخصی به بخش "پروفایل من" مراجعه کنید
+          • برای ویرایش اطلاعات شخصی به بخش &ldquo;پروفایل من&rdquo; مراجعه کنید
         </Typography>
       </Paper>
     </Box>
