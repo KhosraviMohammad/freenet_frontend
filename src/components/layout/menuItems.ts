@@ -38,6 +38,7 @@ export interface MenuGroup {
   items: MenuItem[];
 }
 
+// Admin Menu Items
 export const menuItems: MenuItem[] = [
   {
     title: "داشبورد",
@@ -49,6 +50,34 @@ export const menuItems: MenuItem[] = [
     title: "پروفایل من",
     icon: UserCircle,
     path: "/admin/profile",
+    alwaysVisible: true,
+  },
+];
+
+// Provider Menu Items
+export const providerMenuItems: MenuItem[] = [
+  {
+    title: "داشبورد",
+    icon: LayoutDashboard,
+    path: "/providers/dashboard",
+    alwaysVisible: true,
+  },
+  {
+    title: "پروفایل من",
+    icon: UserCircle,
+    path: "/providers/profile",
+    alwaysVisible: true,
+  },
+  {
+    title: "کمپین‌ها",
+    icon: Megaphone,
+    path: "/providers/campaigns",
+    alwaysVisible: true,
+  },
+  {
+    title: "ماموریت‌ها",
+    icon: Flag,
+    path: "/providers/mission",
     alwaysVisible: true,
   },
 ];

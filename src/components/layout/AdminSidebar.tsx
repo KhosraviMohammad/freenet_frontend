@@ -24,7 +24,7 @@ import {
   LogOut,
   ArrowLeftRight,
 } from "lucide-react";
-import { menuItems, serviceItems, menuGroups } from "./menuItems";
+import { menuItems, providerMenuItems, serviceItems, menuGroups } from "./menuItems";
 import { authService } from "@/services/auth";
 import { userService } from "@/services/users";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -43,7 +43,11 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const [isImpersonating, setIsImpersonating] = useState(false);
-  const { hasPermission, permissions } = usePermissions();
+  const { hasPermission, permissions, role } = usePermissions();
+  
+  // Determine which menu to show based on role
+  const isProvider = role === "CONTENT_PROVIDER";
+  const currentMenuItems = isProvider ? providerMenuItems : menuItems;
   
   // Initialize open group based on current pathname (only one group can be open at a time)
   const getInitialOpenGroup = (): string | null => {
@@ -211,13 +215,13 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
           </Box>
         </Link>
         <Typography variant="h6" sx={{ textAlign: "center", fontWeight: "bold" }}>
-          پنل مدیریت
+          {isProvider ? "پنل تامین‌کننده" : "پنل مدیریت"}
         </Typography>
         <Typography
           variant="caption"
           sx={{ textAlign: "center", display: "block", mt: 0.5, opacity: 0.8 }}
         >
-          مدیریت سیستم
+          {isProvider ? "مدیریت محتوا" : "مدیریت سیستم"}
         </Typography>
         <Divider sx={{ mt: 2, bgcolor: "rgba(255, 255, 255, 0.2)" }} />
       </Box>
@@ -236,7 +240,7 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
         }}
       >
         <List sx={{ p: 0 }}>
-          {menuItems.map((item) => {
+          {currentMenuItems.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.path;
             return (
@@ -277,7 +281,7 @@ export default function AdminSidebar({ mobileOpen, onMobileClose }: AdminSidebar
             );
           })}
 
-          {permissions.length > 0 && (
+          {!isProvider && permissions.length > 0 && (
             <>
               <Divider sx={{ my: 2 }} />
               <Typography
