@@ -29,6 +29,8 @@ import { userManagementApi } from './api/userManagement';
 import { formBuilderApi } from './api/formBuilder';
 import { mediaApi } from './api/media';
 import { walletApi } from './api/wallet';
+import { rewardCategoriesApi } from './api/rewardCategories';
+import rewardCategoriesReducer from './reducers/rewardCategories';
 
 // Combine reducers
 const rootReducer = combineReducers({
@@ -52,6 +54,8 @@ const rootReducer = combineReducers({
   campaigns: campaignsReducer,
   // Campaign Groups reducer
   campaignGroups: campaignGroupsReducer,
+  // reward category reducer
+  rewardCategories: rewardCategoriesReducer,
   // Add your reducers here when you create them
   // Example:
   // user: userReducer,
@@ -61,10 +65,11 @@ const rootReducer = combineReducers({
   [rewardsApi.reducerPath]: rewardsApi.reducer,
   [missionsApi.reducerPath]: missionsApi.reducer,
   [campaignsApi.reducerPath]: campaignsApi.reducer,
-    [userManagementApi.reducerPath]: userManagementApi.reducer,
-    [formBuilderApi.reducerPath]: formBuilderApi.reducer,
-    [mediaApi.reducerPath]: mediaApi.reducer,
-    [walletApi.reducerPath]: walletApi.reducer,
+  [userManagementApi.reducerPath]: userManagementApi.reducer,
+  [formBuilderApi.reducerPath]: formBuilderApi.reducer,
+  [mediaApi.reducerPath]: mediaApi.reducer,
+  [walletApi.reducerPath]: walletApi.reducer,
+  [rewardCategoriesApi.reducerPath]: rewardCategoriesApi.reducer
 });
 
 // Check if we're in browser environment
@@ -89,6 +94,7 @@ function makeStore() {
     formBuilderApi.middleware,
     mediaApi.middleware,
     walletApi.middleware,
+    rewardCategoriesApi.middleware
   ];
   // Example: rtkQueryMiddleware.push(authApi.middleware);
 
@@ -121,7 +127,7 @@ function makeStore() {
                 'OPEN_CONFIRMATION_DIALOG', // Allow non-serializable callbacks in confirmation dialog
               ],
               ignoredActionPaths: [
-                'payload.onConfirm', 
+                'payload.onConfirm',
                 'payload.onCancel',
                 'meta.baseQueryMeta.request', // Ignore Request object in RTK Query meta
                 'meta.baseQueryMeta.response', // Ignore Response object in RTK Query meta
@@ -155,7 +161,7 @@ function makeStore() {
             'OPEN_CONFIRMATION_DIALOG', // Allow non-serializable callbacks in confirmation dialog
           ],
           ignoredActionPaths: [
-            'payload.onConfirm', 
+            'payload.onConfirm',
             'payload.onCancel',
             'meta.baseQueryMeta.request', // Ignore Request object in RTK Query meta
             'meta.baseQueryMeta.response', // Ignore Response object in RTK Query meta

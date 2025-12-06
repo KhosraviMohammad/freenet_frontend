@@ -10,16 +10,16 @@ export const placeholderAction = () => ({ type: 'PLACEHOLDER' });
 export { setHeaderTitle, clearHeader } from './headerActions';
 
 // Points actions
-export { 
-  openEditPointDialog, 
+export {
+  openEditPointDialog,
   closeEditPointDialog,
   openCreatePointDialog,
   closeCreatePointDialog,
 } from './pointsActions';
 
 // Point types actions
-export { 
-  openEditPointTypeDialog, 
+export {
+  openEditPointTypeDialog,
   closeEditPointTypeDialog,
   openCreatePointTypeDialog,
   closeCreatePointTypeDialog,
@@ -38,6 +38,14 @@ export {
   openEditRewardDialog,
   closeEditRewardDialog,
 } from './rewardsActions';
+
+// Reward Categories actions
+export {
+  openCreateRewardCategoryDialog,
+  closeCreateRewardCategoryDialog,
+  openEditRewardCategoryDialog,
+  closeEditRewardCategoryDialog,
+} from './rewardCategoriesActions';
 
 // Missions actions
 export {

@@ -12,23 +12,31 @@ import {
 } from "@mui/material";
 import SearchableAutocomplete from "@/components/global/SearchableAutocomplete";
 import { useGetPointTypesQuery, useGetPointTypeQuery } from "@/store/api/pointTypes";
+import { useGetRewardCategoriesQuery, useGetRewardCategoryQuery } from "@/store/api/rewardCategories";
 import { RewardFormData, RewardStatus } from "@/schemas/reward";
 import { PointType } from "@/interfaces/point";
+import { RewardCategory } from "@/interfaces/reward";
 
 interface BasicRewardInfoProps {
   control: Control<RewardFormData>;
   errors: FieldErrors<RewardFormData>;
   initialPointTypeId?: string | null;
+  initialCategoryId?: string | null;
 }
 
 export default function BasicRewardInfo({
   control,
   errors,
   initialPointTypeId = null,
+  initialCategoryId = null,
 }: BasicRewardInfoProps) {
 
   const statePointTypeQuery = useGetPointTypeQuery(initialPointTypeId || "", {
     skip: !initialPointTypeId,
+  });
+
+  const stateCategoryQuery = useGetRewardCategoryQuery(initialCategoryId || "", {
+    skip: !initialCategoryId,
   });
 
   return (
@@ -79,7 +87,7 @@ export default function BasicRewardInfo({
           </Box>
         </Box>
 
-        {/* ردیف 2: مقدار امتیاز و وضعیت در کنار هم */}
+        {/* ردیف 2: مقدار امتیاز و دسته‌بندی در کنار هم */}
         <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
           <Box sx={{ flex: 1 }}>
             <Controller
@@ -105,22 +113,44 @@ export default function BasicRewardInfo({
 
           <Box sx={{ flex: 1 }}>
             <Controller
-              name="status"
+              name="categoryId"
               control={control}
               render={({ field }) => (
-                <FormControl fullWidth size="small">
-                  <InputLabel>وضعیت</InputLabel>
-                  <Select {...field} label="وضعیت">
-                    <MenuItem value={RewardStatus.PENDING}>در انتظار</MenuItem>
-                    <MenuItem value={RewardStatus.ACTIVE}>فعال</MenuItem>
-                  </Select>
-                </FormControl>
+                <SearchableAutocomplete<RewardCategory>
+                  useQuery={useGetRewardCategoriesQuery}
+                  getOptionLabel={(option) => option.name || ""}
+                  valueId={field.value || null}
+                  onChange={(value) => field.onChange(value?.id || "")}
+                  loadingOverride={stateCategoryQuery.isLoading}
+                  label="دسته‌بندی (اختیاری)"
+                  error={!!errors.categoryId || !!stateCategoryQuery.error}
+                  helperText={errors.categoryId?.message || stateCategoryQuery.error ? "خطا در بارگذاری مقدار ثبت شده" : undefined}
+                  searchPlaceholder="جستجوی دسته‌بندی"
+                  initialValue={stateCategoryQuery.data || null}
+                />
               )}
             />
           </Box>
         </Box>
 
-        {/* ردیف 3: توضیحات به صورت تکی */}
+        {/* ردیف 3: وضعیت */}
+        <Box>
+          <Controller
+            name="status"
+            control={control}
+            render={({ field }) => (
+              <FormControl fullWidth size="small">
+                <InputLabel>وضعیت</InputLabel>
+                <Select {...field} label="وضعیت">
+                  <MenuItem value={RewardStatus.PENDING}>در انتظار</MenuItem>
+                  <MenuItem value={RewardStatus.ACTIVE}>فعال</MenuItem>
+                </Select>
+              </FormControl>
+            )}
+          />
+        </Box>
+
+        {/* ردیف 4: توضیحات به صورت تکی */}
         <Box>
           <Controller
             name="description"
@@ -144,3 +174,4 @@ export default function BasicRewardInfo({
     </Box>
   );
 }
+

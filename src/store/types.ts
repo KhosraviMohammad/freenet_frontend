@@ -125,6 +125,25 @@ export const CLOSE_EDIT_REWARD_DIALOG = 'CLOSE_EDIT_REWARD_DIALOG';
 export const OPEN_CREATE_REWARD_DIALOG = 'OPEN_CREATE_REWARD_DIALOG';
 export const CLOSE_CREATE_REWARD_DIALOG = 'CLOSE_CREATE_REWARD_DIALOG';
 
+// Reward Categories types
+export interface RewardCategoriesState {
+  editDialogOpen: boolean;
+  createDialogOpen: boolean;
+  selectedRewardCategory: string | null;
+}
+
+export const REWARD_CATEGORIES_INITIAL_STATE: RewardCategoriesState = {
+  editDialogOpen: false,
+  createDialogOpen: false,
+  selectedRewardCategory: null,
+};
+
+// Reward Categories action types
+export const OPEN_EDIT_REWARD_CATEGORY_DIALOG = 'OPEN_EDIT_REWARD_CATEGORY_DIALOG';
+export const CLOSE_EDIT_REWARD_CATEGORY_DIALOG = 'CLOSE_EDIT_REWARD_CATEGORY_DIALOG';
+export const OPEN_CREATE_REWARD_CATEGORY_DIALOG = 'OPEN_CREATE_REWARD_CATEGORY_DIALOG';
+export const CLOSE_CREATE_REWARD_CATEGORY_DIALOG = 'CLOSE_CREATE_REWARD_CATEGORY_DIALOG';
+
 // Missions types
 export interface MissionsState {
   editDialogOpen: boolean;

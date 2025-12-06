@@ -45,6 +45,7 @@ export default function EditRewardDialog() {
       description: '',
       pointAmount: 0,
       pointTypeId: '',
+      categoryId: null,
       status: RewardStatus.PENDING,
       config: {
         url: '',
@@ -64,6 +65,7 @@ export default function EditRewardDialog() {
         description: reward.description || '',
         pointAmount: reward.pointAmount || 0,
         pointTypeId: reward.pointTypeId || '',
+        categoryId: reward.categoryId || null,
         status: reward.status || RewardStatus.PENDING,
         config: reward.config ? {
           url: reward.config.url || '',
@@ -174,6 +176,7 @@ export default function EditRewardDialog() {
                 control={control}
                 errors={errors}
                 initialPointTypeId={reward?.pointTypeId || null}
+                initialCategoryId={reward?.categoryId || null}
               />
               <RewardConfigSection control={control} errors={errors} />
             </Box>

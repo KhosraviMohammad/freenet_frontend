@@ -38,12 +38,22 @@ export interface RewardConfig {
   metadata?: RewardConfigMetadata;
 }
 
+export interface RewardCategory {
+  id: string;
+  name: string;
+  description?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface Reward {
   id: string;
   name: string;
   description?: string;
   pointAmount: number;
   pointTypeId: string;
+  categoryId?: string | null;
+  category?: RewardCategory | null;
   status: RewardStatus;
   softDelete: boolean;
   createdAt: string;
@@ -72,6 +82,7 @@ export interface CreateRewardRequest {
   description?: string;
   pointAmount: number;
   pointTypeId: string;
+  categoryId?: string;
   status?: RewardStatus;
   config: RewardConfig;
 }
@@ -81,7 +92,33 @@ export interface UpdateRewardRequest {
   description?: string;
   pointAmount?: number;
   pointTypeId?: string;
+  categoryId?: string;
   status?: RewardStatus;
   config?: RewardConfig;
 }
+
+export interface GetRewardCategoriesRequest {
+  page?: number;
+  limit?: number;
+  search?: string;
+}
+
+export interface GetRewardCategoriesResponse {
+  data: RewardCategory[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface CreateRewardCategoryRequest {
+  name: string;
+  description?: string;
+}
+
+export interface UpdateRewardCategoryRequest {
+  name?: string;
+  description?: string;
+}
+
 
