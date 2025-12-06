@@ -425,7 +425,7 @@ export default function EditMissionDialog() {
                       borderRadius: 1,
                     }}
                   >
-                    ⚠️ ویرایش فقط برای ماموریت‌های با وضعیت "در انتظار" امکان‌پذیر است
+                    ⚠️ ویرایش فقط برای ماموریت‌های با وضعیت &ldquo;در انتظار&rdquo; امکان‌پذیر است
                   </Typography>
                 </Box>
               )}
