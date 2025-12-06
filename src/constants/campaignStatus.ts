@@ -28,8 +28,8 @@ export const STATUS_COLORS: Record<CampaignStatus, 'default' | 'primary' | 'seco
  */
 export const STATUS_TRANSITIONS: Record<CampaignStatus, CampaignStatus[]> = {
   PENDING: ['CHECK', 'CHECKPAUSED', 'CANCELLED'],
-  CHECK: ['PENDING', 'CHECKPAUSED', 'CANCELLED'],
-  CHECKPAUSED: ['PENDING', 'CHECK', 'CANCELLED'],
+  CHECK: ['CHECKPAUSED', 'CANCELLED'],
+  CHECKPAUSED: ['CHECK', 'CANCELLED'],
   ACTIVE: ['PAUSED', 'COMPLETED', 'CANCELLED'],
   PAUSED: ['ACTIVE', 'CANCELLED'],
   CANCELLED: [], // Final state - no transitions allowed

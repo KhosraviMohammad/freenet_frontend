@@ -26,6 +26,7 @@ import { getReadableError } from '@/utils/errors/appErrors';
 import { SYSTEM_ERRORS } from '@/utils/errors/registry';
 import { getStatusLabel } from '@/constants/missionStatus';
 import { UpdateMissionRequest } from '@/interfaces/mission';
+import { usePermissions } from '@/hooks/usePermissions';
 import {
   createMissionFormSchema,
   basicInfoStepSchema,
@@ -45,6 +46,8 @@ export default function EditMissionDialog() {
   const dispatch = useAppDispatch();
   const { editDialogOpen, selectedMission } = useAppSelector((state) => state.missions);
   const [activeStep, setActiveStep] = useState(0);
+  const { role } = usePermissions();
+  const isProvider = role === 'CONTENT_PROVIDER';
 
   const { data: mission, isLoading: isLoadingMission } = useGetMissionQuery(selectedMission || '', {
     skip: !selectedMission,
@@ -405,9 +408,28 @@ export default function EditMissionDialog() {
                 bgcolor: 'background.paper',
                 zIndex: 1,
                 display: 'flex',
-                justifyContent: 'space-between',
+                flexDirection: 'column',
+                gap: 1,
               }}
             >
+              {isProvider && mission?.status !== 'PENDING' && (
+                <Box sx={{ width: '100%', mb: 1 }}>
+                  <Typography 
+                    variant="caption" 
+                    sx={{ 
+                      color: 'warning.main',
+                      display: 'block',
+                      textAlign: 'center',
+                      bgcolor: 'warning.lighter',
+                      p: 1,
+                      borderRadius: 1,
+                    }}
+                  >
+                    ⚠️ ویرایش فقط برای ماموریت‌های با وضعیت "در انتظار" امکان‌پذیر است
+                  </Typography>
+                </Box>
+              )}
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
               <Box sx={{ display: 'flex', gap: 1 }}>
                 {activeStep > 0 && (
                   <Button
@@ -447,7 +469,11 @@ export default function EditMissionDialog() {
                     key="submit"
                     type="submit"
                     variant="contained"
-                    disabled={isUpdating || isLoadingMission}
+                    disabled={
+                      isUpdating || 
+                      isLoadingMission || 
+                      (isProvider && mission?.status !== 'PENDING')
+                    }
                     sx={{
                       bgcolor: '#800020',
                       '&:hover': {
@@ -477,6 +503,7 @@ export default function EditMissionDialog() {
               >
                 انصراف
               </Button>
+              </Box>
             </DialogActions>
           </>
         )}

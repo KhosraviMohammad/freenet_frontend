@@ -27,8 +27,8 @@ export const STATUS_COLORS: Record<MissionStatus, 'default' | 'primary' | 'secon
  */
 export const STATUS_TRANSITIONS: Record<MissionStatus, MissionStatus[]> = {
   PENDING: ['CHECKING', 'CHECKING_PAUSED', 'CANCELLED'],
-  CHECKING: ['CHECKING_PAUSED', 'PENDING', 'CHECKED', 'CANCELLED'],
-  CHECKING_PAUSED: ['CHECKING', 'CANCELLED', 'PENDING'],
+  CHECKING: ['CHECKING_PAUSED', 'CHECKED', 'CANCELLED'],
+  CHECKING_PAUSED: ['CHECKING', 'CANCELLED'],
   CHECKED: ['PAUSED', 'CANCELLED', 'COMPLETED'],
   PAUSED: ['CHECKED', 'CANCELLED', 'COMPLETED'],
   COMPLETED: [], // Final state - no transitions allowed

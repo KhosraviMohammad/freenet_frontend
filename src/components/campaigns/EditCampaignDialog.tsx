@@ -361,9 +361,28 @@ export default function EditCampaignDialog() {
                 bgcolor: "background.paper",
                 zIndex: 1,
                 display: "flex",
-                justifyContent: "space-between",
+                flexDirection: "column",
+                gap: 1,
               }}
             >
+              {isContentProvider && campaign?.status !== 'PENDING' && (
+                <Box sx={{ width: '100%', mb: 1 }}>
+                  <Typography 
+                    variant="caption" 
+                    sx={{ 
+                      color: 'warning.main',
+                      display: 'block',
+                      textAlign: 'center',
+                      bgcolor: 'warning.lighter',
+                      p: 1,
+                      borderRadius: 1,
+                    }}
+                  >
+                    ⚠️ ویرایش فقط برای کمپین‌های با وضعیت &ldquo;در انتظار&rdquo; امکان‌پذیر است
+                  </Typography>
+                </Box>
+              )}
+              <Box sx={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
               <Button
                 onClick={handleClose}
                 variant="outlined"
@@ -381,7 +400,11 @@ export default function EditCampaignDialog() {
               <Button
                 type="submit"
                 variant="contained"
-                disabled={isUpdating || isLoadingCampaign}
+                disabled={
+                  isUpdating || 
+                  isLoadingCampaign || 
+                  (isContentProvider && campaign?.status !== 'PENDING')
+                }
                 sx={{
                   bgcolor: "#800020",
                   "&:hover": {
@@ -395,6 +418,7 @@ export default function EditCampaignDialog() {
                   "ذخیره"
                 )}
               </Button>
+              </Box>
             </DialogActions>
           </>
         )}

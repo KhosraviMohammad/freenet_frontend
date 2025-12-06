@@ -59,8 +59,8 @@ export default function MissionMediaStep({
   const handleOpenPreview = async () => {
     if (!selectedFile) return;
     try {
-      const { presignedUrl } = await triggerGetPresignedUrl({ fileName: selectedFile.fileName }).unwrap();
-      setPreviewUrl(presignedUrl);
+      const { publicUrl } = await triggerGetPresignedUrl({ fileName: selectedFile.fileName }).unwrap();
+      setPreviewUrl(publicUrl);
       setPreviewOpen(true);
     } catch (error) {
       console.error('Failed to get presigned URL:', error);

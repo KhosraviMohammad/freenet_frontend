@@ -20,9 +20,9 @@ export const mediaApi = createApi({
       }),
       providesTags: ['Files'],
     }),
-    getPresignedUrl: builder.query<{ presignedUrl: string }, { fileName: string }>({
+    getPresignedUrl: builder.query<{ publicUrl: string }, { fileName: string }>({
       query: ({ fileName }) => ({
-        url: 'files/presigned',
+        url: 'files/public',
         method: 'GET',
         params: { fileName },
       }),
