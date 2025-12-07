@@ -76,7 +76,7 @@ export default function EditCampaignDialog() {
         startAtDate: campaign.startAtDate || '',
         endAtDate: campaign.endAtDate || '',
         groupId: campaign.groupId || '',
-        suplayerId: isContentProvider && userId ? userId : (campaign.suplayerId || ''),
+        suplayerId: campaign.suplayerId || '',
         missionIds: [], // Will be loaded separately if needed
       });
       // Set initial suplayerId ref

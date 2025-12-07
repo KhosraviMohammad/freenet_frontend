@@ -80,7 +80,6 @@ export default function MissionAutocomplete({
   // Get selected missions based on IDs from available missions
   // If campaignId is provided, use campaign missions, otherwise filter from available missions
   
-  console.log("selectedMissions", availableMissions, value)
   return (
     <Autocomplete
       multiple
