@@ -50,7 +50,7 @@ export const rewardBaseSchema = z.object({
   description: z.string().max(1024, 'توضیحات نمی‌تواند بیشتر از 1024 کاراکتر باشد').optional(),
   pointAmount: z.number().int('مقدار امتیاز باید عدد صحیح باشد').min(1, 'مقدار امتیاز باید بیشتر از 0 باشد'),
   pointTypeId: z.string().min(1, 'نوع امتیاز الزامی است'),
-  categoryId: z.string().optional().nullable(),
+  categoryId: z.string().optional(),
   status: z.nativeEnum(RewardStatus).default(RewardStatus.PENDING),
 });
 
