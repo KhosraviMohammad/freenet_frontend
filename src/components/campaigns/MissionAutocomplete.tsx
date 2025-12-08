@@ -73,7 +73,7 @@ export default function MissionAutocomplete({
     if (value) {
       const ns = availableMissions.filter(m => value.includes(m.id)) 
       const os = _currentValue.filter(m => value.includes(m.id))
-      _setCurrentValue([...ns, ...os])
+      _setCurrentValue([...new Set([...ns, ...os])])
     } 
   }, [value]);
 

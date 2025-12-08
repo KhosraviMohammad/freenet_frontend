@@ -71,12 +71,12 @@ export default function CreateCampaignDialog() {
       reset();
       prevSuplayerIdRef.current = undefined;
     } else if (isContentProvider) {
-      // Auto-set suplayerId for content providers
-      const userId = authService.getUserId();
-      if (userId) {
-        setValue("suplayerId", userId);
-        prevSuplayerIdRef.current = userId;
-      }
+      // // Auto-set suplayerId for content providers
+      // const userId = authService.getUserId();
+      // if (userId) {
+      //   setValue("suplayerId", userId);
+      //   prevSuplayerIdRef.current = userId;
+      // }
     }
   }, [createDialogOpen, reset, isContentProvider, setValue]);
 
