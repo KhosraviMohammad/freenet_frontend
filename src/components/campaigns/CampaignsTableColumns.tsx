@@ -140,9 +140,11 @@ export const campaignsTableColumns: CampaignsTableColumn[] = [
             },
           }}
           title="ویرایش"
+          disabled={campaign.status !== "PENDING"}
         >
           <Edit size={18} />
         </IconButton>
+
         <IconButton
           size="small"
           onClick={() => onDelete?.(campaign)}
@@ -153,6 +155,7 @@ export const campaignsTableColumns: CampaignsTableColumn[] = [
             },
           }}
           title="حذف"
+          disabled={campaign.status !== "CANCELLED"}
         >
           <Trash2 size={18} />
         </IconButton>
@@ -171,19 +174,21 @@ export const campaignsTableColumns: CampaignsTableColumn[] = [
             <RefreshCw size={18} />
           </IconButton>
         )}
-        <IconButton
-          size="small"
-          onClick={() => onPaymentClick?.(campaign)}
-          sx={{
-            color: "#16a34a",
-            "&:hover": {
-              bgcolor: "rgba(22, 163, 74, 0.1)",
-            },
-          }}
-          title="پرداخت"
-        >
-          <CreditCard size={18} />
-        </IconButton>
+          <IconButton
+            size="small"
+            onClick={() => onPaymentClick?.(campaign)}
+            sx={{
+              color: "#16a34a",
+              "&:hover": {
+                bgcolor: "rgba(22, 163, 74, 0.1)",
+              },
+            }}
+            title="پرداخت"
+            disabled={!(campaign.status === "PENDING" || campaign.status === "PAUSED")}
+          >
+            <CreditCard size={18} />
+          </IconButton>
+
         <IconButton
           size="small"
           onClick={() => onViewClick?.(campaign)}

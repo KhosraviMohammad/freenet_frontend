@@ -2,8 +2,8 @@ import { CampaignStatus } from '@/interfaces/campaign';
 
 export const STATUS_OPTIONS: { value: CampaignStatus; label: string }[] = [
   { value: 'PENDING', label: 'در انتظار' },
-  { value: 'CHECK', label: 'بررسی' },
-  { value: 'CHECKPAUSED', label: 'بررسی متوقف' },
+  { value: 'CHECK', label: 'پرداخت شده' },
+  { value: 'CHECKPAUSED', label: 'فعال متوقف' },
   { value: 'ACTIVE', label: 'فعال' },
   { value: 'PAUSED', label: 'متوقف شده' },
   { value: 'CANCELLED', label: 'لغو شده' },
@@ -27,10 +27,10 @@ export const STATUS_COLORS: Record<CampaignStatus, 'default' | 'primary' | 'seco
  * Based on backend state machine rules
  */
 export const STATUS_TRANSITIONS: Record<CampaignStatus, CampaignStatus[]> = {
-  PENDING: ['CHECK', 'CHECKPAUSED', 'CANCELLED'],
-  CHECK: ['CHECKPAUSED', 'CANCELLED'],
-  CHECKPAUSED: ['CHECK', 'CANCELLED'],
-  ACTIVE: ['PAUSED', 'COMPLETED', 'CANCELLED'],
+  PENDING: ['CANCELLED'],
+  CHECK: ['ACTIVE', 'CANCELLED'],
+  CHECKPAUSED: ['ACTIVE', 'CANCELLED'],
+  ACTIVE: ['COMPLETED', 'CANCELLED'],
   PAUSED: ['ACTIVE', 'CANCELLED'],
   CANCELLED: [], // Final state - no transitions allowed
   COMPLETED: [], // Final state - no transitions allowed
