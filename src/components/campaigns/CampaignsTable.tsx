@@ -1,9 +1,13 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Campaign, CampaignStatus, GetCampaignsRequest } from "@/interfaces/campaign";
-import { 
-  useGetCampaignsQuery, 
+import {
+  Campaign,
+  CampaignStatus,
+  GetCampaignsRequest,
+} from "@/interfaces/campaign";
+import {
+  useGetCampaignsQuery,
   useDeleteCampaignMutation,
   useUpdateCampaignStatusMutation,
 } from "@/store/api/campaigns";
@@ -14,6 +18,7 @@ import {
   openCreateCampaignDialog,
   openStatusChangeCampaignDialog,
   openPaymentCampaignDialog,
+  openViewCampaignDialog,
 } from "@/store/actions";
 import { useDebounce } from "@/hooks/useDebounce";
 import {
@@ -43,11 +48,12 @@ import EditCampaignDialog from "./EditCampaignDialog";
 import CreateCampaignDialog from "./CreateCampaignDialog";
 import ChangeCampaignStatusDialog from "./ChangeCampaignStatusDialog";
 import CampaignPaymentDialog from "./CampaignPaymentDialog";
+import ViewCampaignDialog from "./ViewCampaignDialog";
 import ConfirmationDialog from "@/components/global/ConfirmationDialog";
 import { Search } from "@mui/icons-material";
 import { SYSTEM_ERRORS } from "@/utils/errors/registry";
 import { getReadableError } from "@/utils/errors/appErrors";
-import { getStatusLabel } from '@/constants/campaignStatus';
+import { getStatusLabel } from "@/constants/campaignStatus";
 import { usePermissions } from "@/hooks/usePermissions";
 
 export default function CampaignsTable() {
@@ -66,7 +72,7 @@ export default function CampaignsTable() {
     isLoading: loading,
     error,
   } = useGetCampaignsQuery(filters);
-  
+
   const [deleteCampaign] = useDeleteCampaignMutation();
 
   const campaigns = response?.data || [];
@@ -94,7 +100,7 @@ export default function CampaignsTable() {
   };
 
   const handleStatusFilter = (status: string) => {
-    if (status === 'all') {
+    if (status === "all") {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { status: _, ...rest } = filters;
       setFilters({ ...rest, page: 1 });
@@ -111,7 +117,7 @@ export default function CampaignsTable() {
     dispatch(
       openConfirmationDialog(
         "حذف کمپین",
-        `آیا از حذف کمپین "${campaign.title || 'بدون عنوان'}" اطمینان دارید؟`,
+        `آیا از حذف کمپین "${campaign.title || "بدون عنوان"}" اطمینان دارید؟`,
         async () => {
           try {
             await deleteCampaign(campaign.id).unwrap();
@@ -131,6 +137,10 @@ export default function CampaignsTable() {
 
   const handlePaymentClick = (campaign: Campaign) => {
     dispatch(openPaymentCampaignDialog(campaign.id));
+  };
+
+  const handleView = (campaign: Campaign) => {
+    dispatch(openViewCampaignDialog(campaign.id));
   };
 
   return (
@@ -181,19 +191,19 @@ export default function CampaignsTable() {
           <FormControl size="small" sx={{ minWidth: 150 }}>
             <InputLabel>وضعیت</InputLabel>
             <Select
-              value={filters.status || 'all'}
+              value={filters.status || "all"}
               onChange={(e) => handleStatusFilter(e.target.value)}
               label="وضعیت"
             >
               <MenuItem value="all">همه وضعیت‌ها</MenuItem>
               {[
-                { value: 'PENDING', label: 'در انتظار' },
-                { value: 'CHECK', label: 'بررسی' },
-                { value: 'CHECKPAUSED', label: 'بررسی متوقف' },
-                { value: 'ACTIVE', label: 'فعال' },
-                { value: 'PAUSED', label: 'متوقف شده' },
-                { value: 'CANCELLED', label: 'لغو شده' },
-                { value: 'COMPLETED', label: 'تکمیل شده' },
+                { value: "PENDING", label: "در انتظار" },
+                { value: "CHECK", label: "بررسی" },
+                { value: "CHECKPAUSED", label: "بررسی متوقف" },
+                { value: "ACTIVE", label: "فعال" },
+                { value: "PAUSED", label: "متوقف شده" },
+                { value: "CANCELLED", label: "لغو شده" },
+                { value: "COMPLETED", label: "تکمیل شده" },
               ].map((option) => (
                 <MenuItem key={option.value} value={option.value}>
                   {option.label}
@@ -285,6 +295,7 @@ export default function CampaignsTable() {
                           handleDelete,
                           handleStatusChangeClick,
                           handlePaymentClick,
+                          handleView,
                           getStatusLabel,
                           isContentProvider
                         )}
@@ -341,8 +352,8 @@ export default function CampaignsTable() {
       <CreateCampaignDialog />
       <ChangeCampaignStatusDialog />
       <CampaignPaymentDialog />
+      <ViewCampaignDialog />
       <ConfirmationDialog />
     </Card>
   );
 }
-

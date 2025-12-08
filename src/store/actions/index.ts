@@ -58,16 +58,7 @@ export {
 } from './missionsActions';
 
 // Campaigns actions
-export {
-  openEditCampaignDialog,
-  closeEditCampaignDialog,
-  openCreateCampaignDialog,
-  closeCreateCampaignDialog,
-  openStatusChangeCampaignDialog,
-  closeStatusChangeCampaignDialog,
-  openPaymentCampaignDialog,
-  closePaymentCampaignDialog,
-} from './campaignsActions';
+export * from './campaignsActions';
 
 // Campaign Groups actions
 export {

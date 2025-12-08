@@ -173,6 +173,7 @@ export interface CampaignsState {
   createDialogOpen: boolean;
   statusChangeDialogOpen: boolean;
   paymentDialogOpen: boolean;
+  viewDialogOpen: boolean;
   selectedCampaign: string | null;
 }
 
@@ -181,6 +182,7 @@ export const CAMPAIGNS_INITIAL_STATE: CampaignsState = {
   createDialogOpen: false,
   statusChangeDialogOpen: false,
   paymentDialogOpen: false,
+  viewDialogOpen: false,
   selectedCampaign: null,
 };
 
@@ -193,6 +195,8 @@ export const OPEN_STATUS_CHANGE_CAMPAIGN_DIALOG = 'OPEN_STATUS_CHANGE_CAMPAIGN_D
 export const CLOSE_STATUS_CHANGE_CAMPAIGN_DIALOG = 'CLOSE_STATUS_CHANGE_CAMPAIGN_DIALOG';
 export const OPEN_PAYMENT_CAMPAIGN_DIALOG = 'OPEN_PAYMENT_CAMPAIGN_DIALOG';
 export const CLOSE_PAYMENT_CAMPAIGN_DIALOG = 'CLOSE_PAYMENT_CAMPAIGN_DIALOG';
+export const OPEN_VIEW_CAMPAIGN_DIALOG = 'OPEN_VIEW_CAMPAIGN_DIALOG';
+export const CLOSE_VIEW_CAMPAIGN_DIALOG = 'CLOSE_VIEW_CAMPAIGN_DIALOG';
 
 // Campaign Groups types
 export interface CampaignGroupsState {
