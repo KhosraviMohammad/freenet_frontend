@@ -11,7 +11,7 @@ export const userManagementApi = createApi({
   endpoints: (builder) => ({
     getGroups: builder.query<Group[], void>({
       query: () => ({
-        url: 'admin/groups',  
+        url: 'admin/groups',
         method: 'GET',
       }),
       providesTags: ['Groups'],
@@ -55,13 +55,20 @@ export const userManagementApi = createApi({
       },
       providesTags: (result, error, id) => [{ type: 'Providers', id }],
     }),
+    getSelfProvidersDetail: builder.query<AdminProvider, void>({
+      query: (id) => ({
+        url: `providers/me`,
+        method: 'GET',
+      })
+    }),
   }),
 });
 
-export const { 
-  useGetGroupsQuery, 
-  useGetAdminUsersQuery, 
+export const {
+  useGetGroupsQuery,
+  useGetAdminUsersQuery,
   useGetAdminProvidersQuery,
   useGetAdminProvidersDetailQuery,
+  useGetSelfProvidersDetailQuery
 } = userManagementApi;
 

@@ -23,11 +23,13 @@ import {
   useCalcCampaignPriceQuery,
   useCreatePaymentMutation,
 } from "@/store/api/campaigns";
-import { useGetAdminProvidersDetailQuery } from "@/store/api/userManagement";
-import { useGetUserBalanceQuery } from "@/store/api/wallet";
+import { useGetAdminProvidersDetailQuery, useGetSelfProvidersDetailQuery } from "@/store/api/userManagement";
+import { useGetSelfUserBalanceQuery, useGetUserBalanceQuery } from "@/store/api/wallet";
 import { toast } from "sonner";
 import { getReadableError } from "@/utils/errors/appErrors";
 import { SYSTEM_ERRORS } from "@/utils/errors/registry";
+import { usePermissions } from "@/hooks/usePermissions";
+
 // Format currency helper
 const formatCurrency = (amount: number): string => {
   return new Intl.NumberFormat("fa-IR", {
@@ -43,6 +45,9 @@ export default function CampaignPaymentDialog() {
     (state) => state.campaigns
   );
   const { user_id } = useAppSelector((state) => state.auth);
+
+  const permission = usePermissions();
+  const isContentProvider = permission?.role === "CONTENT_PROVIDER";
 
   const { data: campaign, isLoading: isLoadingCampaign } = useGetCampaignQuery(
     selectedCampaign || "",
@@ -74,8 +79,23 @@ export default function CampaignPaymentDialog() {
     isLoading: isLoadingBalance,
     error: balanceError,
   } = useGetUserBalanceQuery(supplier?.user?.national_code || "", {
-    skip: !supplier?.user?.national_code || !paymentDialogOpen,
+    skip: !supplier?.user?.national_code || !paymentDialogOpen || isContentProvider,
   });
+
+  const {
+    data: selfBalanceData,
+    isLoading: isLoadingSelfBalance,
+    error: selfBalanceError,
+  } = useGetSelfUserBalanceQuery(undefined, {
+    skip: !paymentDialogOpen || !isContentProvider,
+  });
+
+  // const {data: providerData} = useGetSelfProvidersDetailQuery(
+  //   undefined, {
+  //     skip: !isContentProvider
+  //   }
+  // )
+
 
   const [createPayment, { isLoading: isPaying }] = useCreatePaymentMutation();
 
@@ -102,9 +122,13 @@ export default function CampaignPaymentDialog() {
   };
 
   const isLoading =
-    isLoadingCampaign || isLoadingPrice || isLoadingSupplier || isLoadingBalance;
+    isLoadingCampaign ||
+    isLoadingPrice ||
+    isLoadingSupplier ||
+    isLoadingSelfBalance ||
+    isLoadingBalance;
   const totalPrice = priceData?.totalPrice || 0;
-  const userBalance = balanceData?.balance || 0;
+  const userBalance = balanceData?.balance || selfBalanceData?.balance || 0;
 
   // Don't render if dialog is not open or no campaign is selected
   if (!paymentDialogOpen || !selectedCampaign) {
@@ -163,8 +187,8 @@ export default function CampaignPaymentDialog() {
             {priceError
               ? "خطا در محاسبه قیمت کمپین. لطفاً دوباره تلاش کنید."
               : supplierError
-                ? "خطا در دریافت اطلاعات ساپلایر. لطفاً دوباره تلاش کنید."
-                : "خطا در دریافت موجودی. لطفاً دوباره تلاش کنید."}
+              ? "خطا در دریافت اطلاعات ساپلایر. لطفاً دوباره تلاش کنید."
+              : "خطا در دریافت موجودی. لطفاً دوباره تلاش کنید."}
           </Alert>
         ) : campaign && priceData && supplier ? (
           <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
@@ -186,7 +210,9 @@ export default function CampaignPaymentDialog() {
               <Typography variant="body1" fontWeight="medium">
                 {supplier?.user?.name && supplier?.user?.family
                   ? `${supplier.user.name} ${supplier.user.family}`
-                  : supplier?.user?.name || supplier?.representative_name || "ساپلایر"}
+                  : supplier?.user?.name ||
+                    supplier?.representative_name ||
+                    "ساپلایر"}
               </Typography>
             </Box>
 
@@ -208,7 +234,9 @@ export default function CampaignPaymentDialog() {
               <Typography
                 variant="h6"
                 fontWeight="bold"
-                color={userBalance >= totalPrice ? "success.main" : "error.main"}
+                color={
+                  userBalance >= totalPrice ? "success.main" : "error.main"
+                }
               >
                 {formatCurrency(userBalance)}
               </Typography>
@@ -292,4 +320,3 @@ export default function CampaignPaymentDialog() {
     </Dialog>
   );
 }
-

@@ -14,10 +14,18 @@ export const walletApi = createApi({
       }),
       providesTags: (result, error, nationalCode) => [{ type: 'WalletBalance', id: nationalCode }],
     }),
+    getSelfUserBalance: builder.query<WalletBalance, void>({
+      query: () => ({
+        url: `wallet/me/balance`,
+        method: 'GET',
+      }),
+      providesTags: (result, error) => [{ type: 'WalletBalance' }],
+    }),
   }),
 });
 
 export const { 
   useGetUserBalanceQuery,
+  useGetSelfUserBalanceQuery,
 } = walletApi;
 

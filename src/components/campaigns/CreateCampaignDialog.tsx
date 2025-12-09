@@ -35,6 +35,8 @@ import { useGetCampaignGroupsQuery } from "@/store/api/campaigns";
 import MissionAutocomplete from "./MissionAutocomplete";
 import { usePermissions } from "@/hooks/usePermissions";
 import { authService } from "@/services/auth";
+import { useGetAdminProvidersDetailQuery, useGetSelfProvidersDetailQuery } from "@/store/api/userManagement";
+
 
 export default function CreateCampaignDialog() {
   const dispatch = useAppDispatch();
@@ -44,6 +46,10 @@ export default function CreateCampaignDialog() {
     useCreateCampaignMutation();
   const permission = usePermissions();
   const isContentProvider = permission?.role === "CONTENT_PROVIDER";
+
+  const { data: providerData } = useGetSelfProvidersDetailQuery(undefined, {
+    skip: !isContentProvider,
+  });
 
   const {
     control,
@@ -80,10 +86,18 @@ export default function CreateCampaignDialog() {
     }
   }, [createDialogOpen, reset, isContentProvider, setValue]);
 
+  useEffect(()=> {
+    if (providerData?.id) {
+      setValue("suplayerId", providerData?.id);
+    }
+  },[providerData])
   // Clear missionIds when suplayerId changes
   useEffect(() => {
     // If suplayerId changed (not just set for the first time), clear missions
-    if (prevSuplayerIdRef.current !== undefined && prevSuplayerIdRef.current !== suplayerId) {
+    if (
+      prevSuplayerIdRef.current !== undefined &&
+      prevSuplayerIdRef.current !== suplayerId
+    ) {
       if (missionIds && missionIds.length > 0) {
         setValue("missionIds", []);
       }
@@ -303,7 +317,7 @@ export default function CreateCampaignDialog() {
                 );
               }}
             />
-          
+
             {!isContentProvider && (
               <Controller
                 name="suplayerId"
