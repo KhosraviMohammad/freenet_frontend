@@ -7,6 +7,8 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
+  console.log("p")
+
   return <AdminLayoutContent>{children}</AdminLayoutContent>;
 }
 

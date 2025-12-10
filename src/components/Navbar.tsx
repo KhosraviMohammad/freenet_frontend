@@ -167,7 +167,7 @@ export default function Navbar() {
                     ورود به حساب کاربری
                   </Button>
                 </Link>
-                <Link href="/providers/register">
+                <Link href="/register">
                   <Button
                     variant="outline"
                     className="px-6 py-2 rounded-full border-2 border-purple-400 text-purple-700 hover:border-purple-600 hover:text-purple-900 hover:bg-purple-50 transition-all duration-300 transform hover:scale-105"
@@ -266,7 +266,7 @@ export default function Navbar() {
                       ورود به حساب کاربری
                     </Button>
                   </Link>
-                  <Link href="/providers/register" onClick={() => setIsOpen(false)}>
+                  <Link href="/register" onClick={() => setIsOpen(false)}>
                     <Button 
                       variant="outline" 
                       className="w-full border-2 border-purple-400 text-purple-700 hover:border-purple-600 hover:text-purple-900 hover:bg-purple-50 py-3 rounded-full"

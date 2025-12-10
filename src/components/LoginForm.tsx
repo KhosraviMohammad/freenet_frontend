@@ -671,7 +671,7 @@ export default function LoginForm() {
 
       <p className="text-center text-sm text-gray-600 mt-2">
         حساب ندارید؟ {" "}
-        <Link href="/providers/register" className="text-purple-600 hover:text-purple-700 font-medium">ثبت‌نام</Link>
+        <Link href="/register" className="text-purple-600 hover:text-purple-700 font-medium">ثبت‌نام</Link>
       </p>
       {/* Toast component - with proper colors for success (green) and error (red) */}
       <Toaster theme="light" richColors className="toaster"/>
