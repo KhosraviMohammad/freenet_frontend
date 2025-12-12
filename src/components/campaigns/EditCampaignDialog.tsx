@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useForm, Controller, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import {
   Dialog,
   DialogTitle,
@@ -16,6 +17,7 @@ import {
   IconButton,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import VisibilityIcon from "@mui/icons-material/Visibility";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { closeEditCampaignDialog } from "@/store/actions";
 import { useGetCampaignQuery, useUpdateCampaignMutation } from "@/store/api/campaigns";
@@ -38,6 +40,7 @@ import MissionAutocomplete from "./MissionAutocomplete";
 
 export default function EditCampaignDialog() {
   const dispatch = useAppDispatch();
+  const router = useRouter();
   const { editDialogOpen, selectedCampaign } = useAppSelector((state) => state.campaigns);
   const permission = usePermissions();
   const isContentProvider = permission?.role === "CONTENT_PROVIDER";
@@ -334,19 +337,43 @@ export default function EditCampaignDialog() {
                 }
                 
 
-                <Controller
-                  name="missionIds"
-                  control={control}
-                  render={({ field }) => (
-                    <MissionAutocomplete
-                      value={field.value || []}
-                      campaignId={selectedCampaign}
-                      onChange={field.onChange}
-                      suplayerId={suplayerId}
-                      disabled={!suplayerId && !isContentProvider}
-                    />
+                <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                  <Controller
+                    name="missionIds"
+                    control={control}
+                    render={({ field }) => (
+                      <MissionAutocomplete
+                        value={field.value || []}
+                        campaignId={selectedCampaign}
+                        onChange={field.onChange}
+                        suplayerId={suplayerId}
+                        disabled={!suplayerId && !isContentProvider}
+                      />
+                    )}
+                  />
+                  {missionIds && missionIds.length > 0 && (
+                    <Button
+                      variant="outlined"
+                      startIcon={<VisibilityIcon />}
+                      onClick={() => {
+                        const idsParam = missionIds.join(',');
+                        router.push(`/admin/mission?ids=${idsParam}`);
+                      }}
+                      size="small"
+                      sx={{
+                        alignSelf: "flex-start",
+                        color: "#800020",
+                        borderColor: "#800020",
+                        "&:hover": {
+                          borderColor: "#600010",
+                          bgcolor: "rgba(128, 0, 32, 0.05)",
+                        },
+                      }}
+                    >
+                      مشاهده ماموریت‌ها
+                    </Button>
                   )}
-                />
+                </Box>
               </Box>
             </DialogContent>
 

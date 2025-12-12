@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { Mission, MissionStatus, GetMissionsRequest } from "@/interfaces/mission";
 import { 
   useGetMissionsQuery, 
@@ -47,6 +48,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 
 export default function MissionsTable() {
   const dispatch = useAppDispatch();
+  const searchParams = useSearchParams();
   const [filters, setFilters] = useState<GetMissionsRequest>({
     page: 1,
     limit: 15,
@@ -55,6 +57,11 @@ export default function MissionsTable() {
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
   const permission = usePermissions()
   const isContentProvider = permission?.role === "CONTENT_PROVIDER"
+
+  // Get mission IDs from URL query params
+  const missionIdsFromUrl = searchParams.get('ids');
+  const missionIdsArray = missionIdsFromUrl ? missionIdsFromUrl.split(',').filter(Boolean) : [];
+
   const {
     data: response,
     isLoading: loading,
@@ -67,6 +74,16 @@ export default function MissionsTable() {
   const missions = response?.data || [];
   const totalPages = response?.totalPages || 0;
   const total = response?.total || 0;
+
+  // Set mission IDs filter from URL on mount
+  useEffect(() => {
+    if (missionIdsArray.length > 0) {
+      setFilters((prev) => ({
+        ...prev,
+        ids: missionIdsArray,
+      }));
+    }
+  }, [missionIdsFromUrl]);
 
   useEffect(() => {
     if (error) {

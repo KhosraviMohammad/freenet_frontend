@@ -178,6 +178,7 @@ export interface GetMissionsRequest {
   userGroupIds?: string[];
   createdAtFrom?: string;
   createdAtTo?: string;
+  ids?: string[];
   page?: number;
   limit?: number;
 }
